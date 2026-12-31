@@ -72,14 +72,6 @@ The sync checks for the committed placeholder through Caddy under `@GroveHost Ma
 
 Verify a known page after the sync. For a protected address, check a page with authorization as well as the password prompt. Check any program route separately. If the reader stops, restore it and check the page again. Falling back to files on disk could expose drafts.
 
-#### The Home Folder
-
-Caddy can reach the `@Orchard` through its view of the disk, so keep the home folder closed to other accounts. If an earlier installation granted access with `o+x` or broader permissions, wait until the Caddy service uses its configured view of the disk, then restore the permissions set by the `@Operating System`.
-
-#### A `@GroveHost Program` Under the Systemd of `@The User`
-
-An earlier installation may have left a systemd user unit named `grovehost-<Url Name>.service` for each `@GroveHost Program`. Disable and stop each such unit, remove its file and reload the systemd user manager for `@The User`. The next sync starts each `@GroveHost Program` from the service template. Lingering is no longer required, but leave the decision to keep or disable lingering to `@The User`.
-
 #### What Is `@The User`'s
 
 On a `@Remote Machine`, `@The User` opens the required ports in the provider's firewall.
@@ -102,7 +94,7 @@ All checks pass and each part meets `@GroveHost Machine Entry Point Standard`. `
 
 The installation exposed nothing private on the `@Machine`. The original configuration from the package remains beside its replacement.
 
-No `@GroveHost Program` runs under the systemd user manager for `@The User`. Each `@GroveHost Program` that the sync runs uses the service template. When the `@GroveHost Machine Entry Point - Address` is a domain, `@The User` knew before the first sync which `@Grove`s would be public and under what names.
+When the `@GroveHost Machine Entry Point - Address` is a domain, `@The User` knew before the first sync which `@Grove`s would be public and under what names.
 
 If installation stopped early or is waiting for `@The User`, they know what the `@Machine` still needs and that the next run will resume where installation stopped.
 
