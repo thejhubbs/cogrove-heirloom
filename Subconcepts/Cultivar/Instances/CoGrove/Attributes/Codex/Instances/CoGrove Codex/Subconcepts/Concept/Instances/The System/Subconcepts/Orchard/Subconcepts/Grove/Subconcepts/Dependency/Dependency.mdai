@@ -34,7 +34,9 @@ The provider gives the groups it accepts and says what each name and body mean. 
 
 ## While Packages Are in Use
 
-Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. Several calls can share the installation until the last one finishes.
+Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. For npm those requests include the `@Ts - Node and Npm Minimums`. Any file can raise a minimum under `@MachineAI - Commands`, so work with npm packages also stops when the `@Command`s of a file cannot be listed or its request for `node` or `npm` cannot be read.
+
+Several calls can share the installation until the last one finishes.
 
 Work that replaces a set, or moves the commit that chose it, runs inside `@Dependency Py Module Wrapper - changing_packages`. Services get ten seconds to finish their current requests and new calls are held off. If the installation is still in use after 30 seconds, it stays in place. Try again when the calls finish.
 

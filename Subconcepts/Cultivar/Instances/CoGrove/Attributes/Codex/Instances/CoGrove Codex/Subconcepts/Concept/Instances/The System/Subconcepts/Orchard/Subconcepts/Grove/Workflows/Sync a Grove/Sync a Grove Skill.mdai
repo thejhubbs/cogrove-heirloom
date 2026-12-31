@@ -132,7 +132,7 @@ Once `@The User` agrees, use `@Move Files` to move each folder and file to the n
 
 `artifacts_wanted` names each `@Artifact` the newer copy asks for and the `@Grove` lacks. Fill in each `@Artifact` still missing after the moves with `@The User` as described in `@Set Up a Grove Skill`.
 
-Each `@Artifact` in a `@Work Grove` is a copy, so resolve any issues with the copies there to let the `@Quality Gate` run. Once the `@Dev Branch` in the `@Grove - Primary` contains the `@Landing`, `@Retire a Work Grove Skill` settles the differences there.
+Each `@Artifact` in a `@Work Grove` is a copy, and the `@Quality Gate` there reads the snapshot from planting. Settle an issue with an `@Artifact` in the `@Grove - Primary`, commit the `@Artifact` there and refresh the snapshot with `@Plant a Work Grove Py Script Wrapper - Refresh Invocation`. Once the `@Dev Branch` in the `@Grove - Primary` contains the `@Landing`, `@Retire a Work Grove Skill` settles the differences there.
 
 ### Land It
 

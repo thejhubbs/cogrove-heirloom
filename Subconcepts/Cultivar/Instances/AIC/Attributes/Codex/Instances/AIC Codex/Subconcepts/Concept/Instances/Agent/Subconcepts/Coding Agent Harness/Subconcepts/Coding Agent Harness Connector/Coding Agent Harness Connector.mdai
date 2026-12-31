@@ -12,7 +12,7 @@ A caller asks for a service by the name `@The System` uses for it, such as `Gmai
 
 ## Turned On
 
-A caller can find out which services the chosen harness reports as connected and where `@The User` can manage the connections. If the harness cannot be checked, the caller learns that the answer is unknown.
+A caller names the services it needs and learns which of them the harness under `@Coding Agent Harness - Declaration of Use - Default` has not connected and where `@The User` can turn them on. If the harness cannot be checked, the caller learns that the answer is unknown.
 
 A connection belongs to the person signed in. Access to a particular message or document still depends on what that account can reach.
 

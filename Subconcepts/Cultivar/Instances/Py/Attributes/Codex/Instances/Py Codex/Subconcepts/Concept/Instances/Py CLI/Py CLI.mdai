@@ -116,9 +116,9 @@ On each call, `@Py CLI` takes the definition and implementation of each `## Comm
 
 The copy supplies the `@Cultivar`s to search, each `@Py Script Wrapper` and `@Py Service Wrapper` to list, and the executable beside it. Commit a new executable with its `@Executable Wrapper` to make it available by `@Concept - Programmatic Name`. Help, accepted arguments and defaults come from the same copy.
 
-`@Py CLI` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there, and leaves the caller’s own Python settings out. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
+`@Py CLI` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there, and drops the caller’s `PYTHONHOME` and `PYTHONPYCACHEPREFIX`. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
 
-The launcher waits for the `@Py Script` or `@Py Service` to exit before removing its copy. A call already running keeps its code through a later commit.
+The launcher passes a stop signal on, and a stopped `@Py Script` can still put back what it had set aside. Whatever else the `@Py Script` had changed by then stays. The launcher waits for the `@Py Script` or `@Py Service` to exit before removing its copy. A call already running keeps its code through a later commit.
 
 ---
 
@@ -134,7 +134,7 @@ A start that can outlive the caller needs a lasting path. `@Py - Virtualenv` kee
 .venv/bin/python -I .venv/bin/pycli_launcher.py <py_cli_command> [args...]
 ```
 
-`@Py CLI Py Module Wrapper - LOCAL_PYCLI` holds these words for a timer or a service. That file holds only the launcher. Each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
+`@Py CLI Py Module Wrapper - LOCAL_PYCLI` holds these words for a timer or a service. `.venv/bin/pycli_launcher.py` holds only the launcher, and each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
 
 ---
 

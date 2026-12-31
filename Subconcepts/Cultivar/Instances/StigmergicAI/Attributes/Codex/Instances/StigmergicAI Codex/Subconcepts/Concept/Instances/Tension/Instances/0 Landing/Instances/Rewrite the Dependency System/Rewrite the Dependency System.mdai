@@ -16,7 +16,7 @@ Who asks, who supplies, who checks and who finishes an interrupted update is set
 
 ### Plan Status
 
-Carried out, apart from the question for `@The User` under What may a plain install write.
+Carried out, apart from the question for `@The User` under What should a plain install do.
 
 ### Work Status
 
@@ -80,9 +80,17 @@ To try it, commit a higher minimum for `node` in `@Ts Language` and inspect. `no
 
 A second pass over the same question looked at the code around the providers. Programs imported the whole installer just to keep the packages still while they ran. The words that start `pycli` were written out wherever something had to start it. Part of each exchange with a remote sat in `@Git`, and the script behind `@CoGrove IDE Extension` had its own way to install an extension. Some modules imported one another in a circle.
 
-`@Dependency` now keeps the packages still, `@Py CLI` starts every call, `@Remote Repository` carries out every exchange with a remote and `@IDE Extension Management` installs every extension. `@Py Linter` reports each circle of imports under `@Executable Module - Dependency Direction`.
+`@Dependency` now keeps the packages still, `@Py CLI` starts every call, `@Version Control Remote` carries out every exchange with a remote and `@IDE Extension Management` installs every extension. `@Py Linter` reports each circle of imports under `@Executable Module - Dependency Direction`.
 
 To try it, import `@Install Dependencies Py Module` inside a function of `@Dependency Py Module`, commit that in a `@Trial Work Grove` and run the fast `@Quality Gate`. `dependency-direction` names each file in the circle.
+
+### After every update ended the same way
+
+`@Agent`s who had not written the code then read the whole of it. The work around an update still had several ends. Planting, syncing and bringing staging in each finished an installation in its own words, and only some of them named a missing `@Artifact`. An update that was cut off after the files arrived stayed unfinished. Stopping a call with SIGTERM skipped every undo, and an install that had to wait could put earlier versions over a newer commit.
+
+Each of those now ends in `@Install What Arrived`, which names what is missing and finishes an update that was cut off. A stopped call puts back what it had moved, and an install stops when a commit changes the versions it fetched. `@Py Lib` holds the one way to refuse that several modules had copied.
+
+To try it, delete the `.dist-info` folder of one package from `.venv` in a `@Trial Work Grove`, run `pycli install_dependencies_py_script` and stop it with SIGTERM while pip works. The previous environment comes back, and `.cache` keeps no half-made folder.
 
 ### Related work
 
@@ -191,11 +199,15 @@ Only a Mac needs `terminal-notifier`. `@Operating System Notification` is what u
 
 ## What still needs investigation
 
-### What may a plain install write?
+### What should a plain install do?
 
 `pycli install_dependencies_py_script` without options takes the committed choices. It also writes the files that follow from the requests and belong in shared history, such as `.gitignore` and `.nvmrc`. A `@Landing`, a planting and each update therefore look for files the install left behind, and an `@Heirloom` needs an exception.
 
-If only `--resolve` wrote them, that search and the exception could go, and an author would commit the request together with the file. After a merge whose combined minimum differs from both sides, an install would stop and name the command. Today it writes the file. The choice is `@The User`'s.
+If only `--resolve` wrote them, that search and the exception could go, and an author would commit the request together with the file. After a merge whose combined minimum differs from both sides, an install would stop and name the command. Today it writes the file.
+
+The same call ends with an inspection. No code reads that report, and the last step of every update is `--check`, so an update inspects twice. Without the inspection, an install would only install, and `--check` would only inspect.
+
+Both choices are `@The User`'s.
 
 ### Two names kept for a running listener
 
@@ -227,4 +239,4 @@ For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dep
 
 `@Make a Landing Skill - The Steps - Land It - The Title and the Summary` puts such steps at the end of the summary. This is the draft.
 
-Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes `needs(source)` on the Py Module of the Cultivar. The installer says nothing about peers left under Uses, and the Quality Gate names them. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed and run `pycli install_what_arrived_py_script`. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 does this in place of the step in #12. Nothing names its own files under Attributes/Dependency/Instances, so it moves what they ask for before it commits anything else. Until their ignore lines have moved, a private file can show up as new and be committed by mistake. The files of a Cultivar that copy had removed come back as conflicts and can be removed again. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine. An editor that still lists local.mdai-ide holds an early copy of the CoGrove extension beside the current one, and the early one can be uninstalled there.
+Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes an answer to `@Dependency - Provides a Heading Hook - Manages Dependencies` on the Promise Facet of the Cultivar, with `needs(source)` on its Py Module. The installer says nothing about peers left under Uses, and the Quality Gate names them. Python of your own that used `install_dependencies_py_module.using_packages` now uses `py_py_module.PACKAGES.using()` or `ts_py_module.PACKAGES.using()`, and a check in a Quality Gate of your own lists those sets under `packages` instead of `"python"` and `"npm"`. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed and run `pycli install_what_arrived_py_script`. A Work Grove planted before this still reads the settings it was given then. Once its primary folder has this update and the moved settings, run `pycli plant_a_work_grove_py_script <name> --refresh-artifacts` inside the Work Grove and repeat `pycli install_what_arrived_py_script` there. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 takes these steps in place of the first step in #12, the move of its declarations, and then takes the other steps of #12. Nothing names the files that such a copy added itself under Attributes/Dependency/Instances, so move what those files ask for before committing anything else. Until the ignore lines have moved, a private file can show up as new and be committed by mistake. The files of a Cultivar that the copy had removed come back, some without a conflict. Remove the whole folder of that Cultivar again and take the name of the Cultivar off each Cultivars list the installer then names. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine.

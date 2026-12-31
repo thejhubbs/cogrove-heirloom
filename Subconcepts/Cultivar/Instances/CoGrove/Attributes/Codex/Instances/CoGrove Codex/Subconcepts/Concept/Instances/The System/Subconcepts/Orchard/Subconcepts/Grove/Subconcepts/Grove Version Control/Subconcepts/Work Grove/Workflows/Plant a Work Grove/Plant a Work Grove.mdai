@@ -22,7 +22,7 @@ Before opening the `@Work Grove`, check the entry in its starting commit under `
 
 `@Plant a Work Grove` copies `.env` from the `@Grove - Primary` and takes a snapshot of `@Artifact History` at one commit. Only an `@Artifact` whose `@Concept` has a `@Folder` in the starting commit gets a place in the snapshot.
 
-The `@Work Grove` runs the code of its starting commit on the settings of today. Before committing a setting in a form only newer code reads, land that code.
+The `@Work Grove` runs the code of its starting commit on the settings of today. Where newer code reads both forms of a setting, land that code before committing the setting in its new form. Where newer code refuses the earlier form, commit the setting in the `@Grove - Primary` just before the `@Landing` and refresh the snapshot of the `@Work Grove` that the code lands from.
 
 The `@Work Grove` keeps the snapshot apart from the copies an author edits. Each file is a separate copy, so removing the `@Work Grove` leaves the originals untouched.
 

@@ -212,7 +212,7 @@ Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install De
 
 ### One Installation Across Calls
 
-Under `@Dependency - While Packages Are in Use`, calls can share an installation while the versions agree. A change waits for the last call. In an isolated `@Heirloom`, the last reply finished on Uvicorn `0.54.0` and the first new reply used `0.58.0` throughout. Reconsider a second installation if a `@Grove` needs to keep accepting work during the wait.
+Under `@Dependency - While Packages Are in Use`, calls can share an installation while the versions agree. A change waits for the last call. In an isolated `@Heirloom`, the last reply finished on Uvicorn `0.54.0` and the first new reply used `0.58.0` throughout. Reconsider a second installation if a `@Grove` needs to keep accepting work during the wait. If a commit changes the chosen versions while an install fetches them, the install stops and the next one takes the newer versions. `@Install Dependencies Py Module Test` keeps that case.
 
 At `facbff4f` the page reader and listener on `@WSL OS` kept serving from their earlier instructions. One restart each put both under the same lock. We checked both pages against their commits through Caddy.
 
