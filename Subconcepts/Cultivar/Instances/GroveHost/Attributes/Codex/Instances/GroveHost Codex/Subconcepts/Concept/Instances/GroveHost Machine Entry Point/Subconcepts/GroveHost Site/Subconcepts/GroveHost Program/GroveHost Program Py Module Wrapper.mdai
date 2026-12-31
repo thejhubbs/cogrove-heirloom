@@ -201,6 +201,16 @@ list[str]
 
 ---
 
+## STOP_SECONDS
+
+How long a request already accepted has to finish once its service is stopped or gives up the installation.
+
+### Type
+
+int
+
+---
+
 ## serve
 
 Listen on the assigned port of the serving `@Grove`. For each connection from Caddy, take the current commit as soon as the request arrives. Until its response ends, the request keeps its service at that commit. Another request can already use a later commit. See `@GroveHost Program Standard - Service`.

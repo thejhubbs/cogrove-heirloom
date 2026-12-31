@@ -92,7 +92,7 @@ When the `@GroveHost Machine Entry Point - Address` is a domain, the sync publis
 
 A running service keeps the configuration it loaded at startup. Restart Caddy when its main configuration or view changes. Restart the reader when its unit or its own code changes. Use `@Restart a GroveHost Program` for a change to the listener itself. A commit to a page, route or the server that runs the route needs no restart.
 
-Under `@Dependency - While Packages Are in Use`, each reader and listener finishes its replies and starts again on its own when the installation changes.
+Under `@Dependency - While Packages Are in Use`, each reader and listener starts again on its own when the installation changes.
 
 ---
 

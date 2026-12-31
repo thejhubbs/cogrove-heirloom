@@ -134,7 +134,8 @@ def service_words(grovehost_program: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 
 _START_SECONDS = 8
-_STOP_SECONDS = 10
+# An install waits longer than this for its turn, so one visitor cannot hold it up.
+STOP_SECONDS = 10
 _UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 
 
@@ -180,7 +181,7 @@ class _Server:
 			if process.returncode is None:
 				process.terminate()
 				try:
-					await asyncio.wait_for(process.wait(), timeout=_STOP_SECONDS)
+					await asyncio.wait_for(process.wait(), timeout=STOP_SECONDS)
 				except TimeoutError:
 					# The launcher stops its whole call and removes the code.
 					process.send_signal(signal.SIGALRM)
@@ -324,14 +325,12 @@ async def _listen(*, service: str, arguments: Sequence[str], port: int, changing
 					await asyncio.wait_for(stop.wait(), timeout=0.2)
 		finally:
 			server.close()
-			if requests:
-				# An install can wait or give up. Only a stop from the
-				# operating system puts a deadline on an accepted request.
-				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS if stop.is_set() else None)
-				for task in left:
-					task.cancel()
-				await asyncio.gather(*left, return_exceptions=True)
-			await server.wait_closed()
+			# A connection counts until its visitor has read the whole reply.
+			with contextlib.suppress(TimeoutError):
+				await asyncio.wait_for(server.wait_closed(), timeout=STOP_SECONDS)
+			for task in requests:
+				task.cancel()
+			await asyncio.gather(*requests, return_exceptions=True)
 			await listener.close()
 
 

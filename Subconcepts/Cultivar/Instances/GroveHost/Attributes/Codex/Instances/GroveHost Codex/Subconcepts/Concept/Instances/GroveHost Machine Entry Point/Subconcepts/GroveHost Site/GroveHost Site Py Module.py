@@ -452,7 +452,10 @@ async def _read_pages(orchard: Path, *, changing: Callable[[], bool]) -> None:
 			# On systemd the reader runs with Caddy's group. On launchd
 			# both ends run under the same account.
 			path.chmod(operating_system_service_py_module.reader_socket_mode())
-			config = uvicorn.Config(_app(orchard), access_log=False, lifespan="off", ws="none", proxy_headers=False)
+			config = uvicorn.Config(
+				_app(orchard), access_log=False, lifespan="off", ws="none", proxy_headers=False,
+				timeout_graceful_shutdown=grovehost_program_py_module.STOP_SECONDS,
+			)
 			# Uvicorn raises the stop signal again after the last request.
 			# Let Python finish the cleanup before this process goes away.
 			previous = signal.signal(signal.SIGTERM, _stop)
