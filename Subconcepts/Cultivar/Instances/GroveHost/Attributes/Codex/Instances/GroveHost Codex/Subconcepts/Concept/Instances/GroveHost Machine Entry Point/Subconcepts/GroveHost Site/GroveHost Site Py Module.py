@@ -36,7 +36,6 @@ _PAGE_FOLDER = "Assets"
 _ENV_FILE = ".env"
 _PASSWORD_KEY = "GROVEHOST_SITE_PASSWORD"
 
-_LOCALHOST = "localhost"
 # Where the sync writes, in the `@Heirloom`, each `@Grove` it found with its address.
 _LIST_FILE = ".cache/grovehost-sites.json"
 # A path is written between double quotes, where each of these is Caddy's own.

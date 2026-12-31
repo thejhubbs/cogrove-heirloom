@@ -1067,12 +1067,6 @@ def _flatten_chunks(chunks: Sequence[list[str]]) -> list[str]:
 	return lines
 
 
-def _mdai_heading_node_lines(node: MdaiHeadingNode) -> list[str]:
-	chunks: list[list[str]] = []
-	_extend_mdai_heading_chunks(node, chunks=chunks, revision=None)
-	return _flatten_chunks(chunks)
-
-
 def _build_region(
 	lines: Sequence[str], *, line_offset: int | None, strict: bool
 ) -> list[object]:
