@@ -9,7 +9,6 @@ import artifact_history_py_module
 import plant_a_work_grove_py_module
 import retire_a_work_grove_py_module
 import retire_a_work_grove_py_script
-import work_grove_py_module
 
 
 _KEPT = "Subconcepts/Cultivar/Instances/Kept"
@@ -50,7 +49,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stand_in_for_work_gro
 	_write(root / f"{_NOTE}/Note.mdai", text="# Note\n")
 	_write(root / f"{_NOTE}/Assets/inner.txt", text="inner")
 	_write(root / f"{_CARD}/Card.mdai", text="# Card\n")
-	artifact_history_py_module.commit_paths(work_grove_py_module.artifact_files(root), message="Save the notes", root=root)
+	artifact_history_py_module.commit_paths(artifact_history_py_module.artifact_files(root), message="Save the notes", root=root)
 	plant_a_work_grove_py_module.plant("alpha", root=root)
 	return root
 

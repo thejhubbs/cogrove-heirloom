@@ -1,10 +1,6 @@
-import os
-import shutil
 import sys
-import tempfile
 from pathlib import Path
 
-import py_bootstrap
 import pycli_launcher
 
 import artifact_history_py_module
@@ -20,7 +16,6 @@ import work_grove_py_module
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
 _ENV_FILE = ".env"
-_MARKER = ".commit"
 
 
 def _step(message: str) -> None:
@@ -67,194 +62,6 @@ def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: 
 
 
 # ---------------------------------------------------------------------------
-# Copying what is `@Grove Version Control Standard - Left Undone by a Merge`
-# ---------------------------------------------------------------------------
-
-def _copy_missing(*, source: Path, target: Path) -> bool:
-	# A concurrent edit takes precedence even if it appeared while the copy ran.
-	if target.exists():
-		return False
-	target.parent.mkdir(parents=True, exist_ok=True)
-	with tempfile.TemporaryDirectory(dir=target.parent) as stage:
-		partial = Path(stage) / "copy"
-		shutil.copy2(source, partial)
-		try:
-			os.link(partial, target)
-		except FileExistsError:
-			return False
-		except OSError:
-			# A filesystem without hard links. Only the moment between the
-			# check and the rename is left for an edit to appear in.
-			if target.exists():
-				return False
-			partial.replace(target)
-	return True
-
-
-def _local(folder: Path, *, path: str) -> Path:
-	target = folder / path
-	if not target.is_relative_to(folder) or ".." in target.parts:
-		raise RuntimeError(f"Cannot copy outside {folder}: {path}")
-	return target
-
-
-def _held_concepts(*, source: Path, commit: str) -> set[str]:
-	return {".", *version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source)}
-
-
-def _left_behind(snapshot: artifact_history_py_module.ArtifactSnapshot, *, held: set[str]) -> list[str]:
-	return sorted({
-		artifact for concept, artifact in map(work_grove_py_module.artifact_of, snapshot.paths()) if concept not in held
-	})
-
-
-def _stage_snapshot(*, source: Path, commit: str, stage: Path) -> tuple[list[str], dict[str, bytes], str | None]:
-	held = _held_concepts(source=source, commit=commit)
-	snapshot = artifact_history_py_module.snapshot(root=source)
-	staged = {}
-	for path in snapshot.paths():
-		concept, _artifact = work_grove_py_module.artifact_of(path)
-		if concept not in held:
-			continue
-		data = snapshot.read_bytes(path)
-		if data is None:
-			raise RuntimeError(f"The snapshot lacks {path}")
-		target = _local(stage, path=path)
-		target.parent.mkdir(parents=True, exist_ok=True)
-		py_lib_py_module.write_closed(target, content=data)
-		staged[path] = data
-	(stage / _MARKER).write_text(snapshot.commit or "", encoding="ascii")
-	return _left_behind(snapshot, held=held), staged, snapshot.commit
-
-
-def _copy_artifacts(*, source: Path, folder: Path, commit: str) -> dict:
-	# Publish the whole snapshot before making the first editable copy. A
-	# second run after an interruption fills gaps from that same snapshot.
-	cache = artifact_history_py_module.snapshot_folder(root=folder)
-	_local(folder, path=cache.relative_to(folder).as_posix())
-	if not cache.exists():
-		cache.parent.mkdir(parents=True, exist_ok=True)
-		with tempfile.TemporaryDirectory(dir=cache.parent) as temporary:
-			stage = Path(temporary) / "snapshot"
-			stage.mkdir()
-			left_behind, _, _ = _stage_snapshot(source=source, commit=commit, stage=stage)
-			stage.rename(cache)
-		snapshot = artifact_history_py_module.snapshot(root=folder)
-	else:
-		# A rerun reports what the first run left behind: the source at the
-		# version the snapshot holds, against the same starting commit.
-		snapshot = artifact_history_py_module.snapshot(root=folder)
-		try:
-			taken = (
-				artifact_history_py_module.snapshot(root=source, commit=snapshot.commit)
-				if snapshot.commit is not None else snapshot
-			)
-		except ValueError:
-			# A `@Work Grove` used as the source of a trial may have refreshed
-			# its own snapshot since. Its current one is the nearest account.
-			taken = artifact_history_py_module.snapshot(root=source)
-		left_behind = _left_behind(taken, held=_held_concepts(source=source, commit=commit))
-	copied: set[str] = set()
-	files = 0
-	for path in snapshot.paths():
-		_, artifact = work_grove_py_module.artifact_of(path)
-		copied.add(artifact)
-		if _copy_missing(source=cache / path, target=_local(folder, path=path)):
-			files += 1
-	return {"copied": len(copied), "files": files, "left_behind": left_behind}
-
-
-def _publish_refresh(*, cache: Path, stage: Path) -> None:
-	# A reader checks the marker before and after reading. Keep the folder
-	# in place so an interrupted refresh cannot look like an empty snapshot.
-	previous = stage.parent / "previous"
-	previous.mkdir()
-	moves = [
-		(cache / _MARKER, previous / _MARKER),
-		*((path, previous / path.name) for path in cache.iterdir() if path.name != _MARKER),
-		*((path, cache / path.name) for path in stage.iterdir() if path.name != _MARKER),
-		(stage / _MARKER, cache / _MARKER),
-	]
-	try:
-		for source, target in moves:
-			source.rename(target)
-	except BaseException:
-		# Even an interrupt puts the old snapshot back before the temporary
-		# folder that holds it is removed. Judge each step by what is on disk,
-		# since the interrupt can fall between a rename and the next line.
-		for source, target in reversed(moves):
-			if not source.exists() and target.exists():
-				target.rename(source)
-		raise
-
-
-def _refresh_copy(*, source: Path, target: Path, ready: Path, old: bytes | None, new: bytes | None) -> bool:
-	if old is None:
-		return _copy_missing(source=source, target=target)
-	if not target.is_file() or target.read_bytes() != old:
-		return False
-	if new is None:
-		target.unlink()
-	else:
-		py_lib_py_module.write_closed(ready, content=new)
-		if not target.is_file() or target.read_bytes() != old:
-			return False
-		ready.replace(target)
-	return True
-
-
-def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
-	folder = version_control_worktree_py_module.worktree_root(root=root)
-	if (
-		folder is None or folder != work_grove_py_module.work_grove_folder(name, root=root)
-		or version_control_branch_py_module.current_version_control_branch(root=folder) != work_grove_py_module.work_grove_branch(name)
-	):
-		raise RuntimeError(f"Refresh from inside the `@Work Grove` named {name}.")
-	source = py_lib_py_module.primary_grove_folder(root=folder)
-	cache = artifact_history_py_module.snapshot_folder(root=folder)
-	_local(folder, path=cache.relative_to(folder).as_posix())
-	if not cache.exists():
-		raise RuntimeError(
-			f"This `@Work Grove` has no snapshot at {cache}. Run plant_a_work_grove_py_script {name} again to take one."
-		)
-	if not (cache / _MARKER).is_file():
-		raise RuntimeError(f"The snapshot at {cache} is incomplete.")
-	before = artifact_history_py_module.snapshot(root=folder)
-	commit = version_control_py_module.current_commit(root=folder)
-	refreshed = []
-	kept = []
-	with tempfile.TemporaryDirectory(dir=cache.parent) as temporary:
-		stage = Path(temporary) / "snapshot"
-		stage.mkdir()
-		ready = Path(temporary) / "copy"
-		_, after, selected = _stage_snapshot(source=source, commit=commit, stage=stage)
-		# Keep the old snapshot until every untouched copy is ready. On a
-		# retry, files that reached their destination already need no work.
-		for path in sorted(set(before.paths()) | set(after)):
-			old = before.read_bytes(path)
-			new = after.get(path)
-			if old == new:
-				continue
-			target = _local(folder, path=path)
-			if _refresh_copy(source=stage / path, target=target, ready=ready, old=old, new=new):
-				refreshed.append(path)
-			elif (target.read_bytes() if target.is_file() else None) != new:
-				kept.append(path)
-		try:
-			_publish_refresh(cache=cache, stage=stage)
-		except BaseException:
-			# Publication restored the old snapshot. Restore only the copies
-			# we changed that still match our writes.
-			for path in refreshed:
-				_refresh_copy(
-					source=cache / path, target=_local(folder, path=path), ready=ready,
-					old=after.get(path), new=before.read_bytes(path),
-				)
-			raise
-	return {"commit": selected, "refreshed": refreshed, "kept": kept}
-
-
-# ---------------------------------------------------------------------------
 # Plant
 # ---------------------------------------------------------------------------
 
@@ -284,8 +91,8 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		_step(f"{name}: copying {_ENV_FILE} and each @Artifact")
 		env = (source / _ENV_FILE).is_file()
 		if env:
-			_copy_missing(source=source / _ENV_FILE, target=folder / _ENV_FILE)
-		artifacts = _copy_artifacts(source=source, folder=folder, commit=start)
+			py_lib_py_module.copy_missing(source / _ENV_FILE, target=folder / _ENV_FILE)
+		artifacts = artifact_history_py_module.take_snapshot(folder, source=source, commit=start)
 	except (RuntimeError, OSError) as exc:
 		again = f"plant_a_work_grove_py_script {name}" + (" --trial" if trial else "")
 		raise RuntimeError(
@@ -307,3 +114,17 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		"artifacts": artifacts,
 	}
 	return install_what_arrived_py_module.install_in_updated_grove(planted, root=folder)
+
+
+# ---------------------------------------------------------------------------
+# Refresh
+# ---------------------------------------------------------------------------
+
+def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
+	folder = version_control_worktree_py_module.worktree_root(root=root)
+	if (
+		folder is None or folder != work_grove_py_module.work_grove_folder(name, root=root)
+		or version_control_branch_py_module.current_version_control_branch(root=folder) != work_grove_py_module.work_grove_branch(name)
+	):
+		raise RuntimeError(f"Refresh from inside the `@Work Grove` named {name}.")
+	return artifact_history_py_module.refresh_snapshot(folder, source=py_lib_py_module.primary_grove_folder(root=folder))

@@ -375,6 +375,49 @@ bytes
 
 ---
 
+## copy_missing
+
+Copies `source` to `target` with its mode and time, unless something already stands at `target`. A file that appears there while the copy runs stays as it is. A missing `@Folder` is made on the way.
+
+### Use
+
+```
+copy_missing(
+	<source>,
+	target=<target>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### target
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+Whether this call put the file there.
+
+#### Type
+
+bool
+
+---
+
 ## primary_grove_folder
 
 The `@Grove - Primary` `@Folder` of the `@Grove` at `root`: `root` itself, or the one a `@Work Grove` belongs to. Raises `RuntimeError` outside a `@Version Control Repository`.

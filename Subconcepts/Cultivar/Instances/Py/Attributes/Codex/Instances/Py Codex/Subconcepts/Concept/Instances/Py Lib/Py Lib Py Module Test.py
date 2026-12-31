@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import signal
 import stat
 import subprocess
@@ -245,6 +246,32 @@ def test_a_file_that_cannot_be_replaced_stays_as_it_was(tmp_path: Path, monkeypa
 		py_lib_py_module.write_whole(menu, text="Cake\n")
 	assert menu.read_bytes() == b"Bread\n"
 	assert list(tmp_path.iterdir()) == [menu]
+
+
+# A copy of the menu goes up at the door. At the window somebody hangs their own while
+# the copy is still being made. Not every disk can give one file two names.
+@pytest.mark.parametrize("links", [True, False])
+def test_a_copy_lands_only_where_nothing_stands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, links: bool) -> None:
+	menu, door, window = (tmp_path / place / "menu.txt" for place in ("desk", "door", "window"))
+	py_lib_py_module.write_whole(menu, text="Bread\n")
+	if not links:
+		monkeypatch.setattr(py_lib_py_module.os, "link", _refused_link)
+	assert py_lib_py_module.copy_missing(menu, target=door)
+	copy = shutil.copy2
+
+	def hang_another(source: Path, target: Path) -> None:
+		copy(source, target)
+		window.write_text("Cake\n", encoding="utf-8")
+
+	monkeypatch.setattr(py_lib_py_module.shutil, "copy2", hang_another)
+	for _ in range(2):
+		assert not py_lib_py_module.copy_missing(menu, target=window)
+	assert (door.read_text(encoding="utf-8"), window.read_text(encoding="utf-8")) == ("Bread\n", "Cake\n")
+	assert [list(place.parent.iterdir()) for place in (door, window)] == [[door], [window]]
+
+
+def _refused_link(source: Path, target: Path) -> None:
+	raise PermissionError("no links on this disk")
 
 
 def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

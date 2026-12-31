@@ -12,6 +12,8 @@ import version_control_py_module
 
 
 _HISTORY_FOLDER = "artifacts"
+# Holds the commit a snapshot was taken from.
+_MARKER = ".commit"
 
 
 class NoSnapshot(RuntimeError):
@@ -24,6 +26,24 @@ class NoSnapshot(RuntimeError):
 
 def history_folder(*, root: Path | None = None) -> Path:
 	return version_control_repository_py_module.private_history_folder(_HISTORY_FOLDER, root=root)
+
+
+# ---------------------------------------------------------------------------
+# The working files
+# ---------------------------------------------------------------------------
+
+def artifact_files(folder: Path) -> list[str]:
+	return sorted(version_control_py_module.ignored_paths(
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=py_lib_py_module.ARTIFACTS_COLLECTOR, root=folder
+	))
+
+
+def artifact_of(path: str) -> tuple[str, str]:
+	# The `@Concept - Folder` holds the collector; the `@Artifact` is the
+	# collector's child the file sits in.
+	parts = path.split("/")
+	at = parts.index(py_lib_py_module.ARTIFACTS_COLLECTOR)
+	return "/".join(parts[:at]) or ".", "/".join(parts[: at + 2])
 
 
 # ---------------------------------------------------------------------------
@@ -64,7 +84,7 @@ def snapshot_folder(*, root: Path | None = None) -> Path:
 
 
 def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
-	marker = folder / ".commit"
+	marker = folder / _MARKER
 	if not folder.exists():
 		# Reading a missing snapshot as empty would make every setting look unfilled.
 		raise NoSnapshot(
@@ -128,6 +148,132 @@ def snapshot(*, root: Path | None = None, commit: str | None = None) -> Artifact
 	if commit is not None and view.commit != commit:
 		raise ValueError(f"This operation already selected commit {view.commit} of `@Artifact History`")
 	return view
+
+
+# ---------------------------------------------------------------------------
+# The snapshot of a `@Work Grove`
+# ---------------------------------------------------------------------------
+
+def _held_concepts(source: Path, *, commit: str) -> set[str]:
+	return {".", *version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source)}
+
+
+def _left_behind(view: ArtifactSnapshot, *, held: set[str]) -> list[str]:
+	return sorted({artifact for concept, artifact in map(artifact_of, view.paths()) if concept not in held})
+
+
+def _stage_snapshot(stage: Path, *, source: Path, commit: str) -> tuple[ArtifactSnapshot, list[str]]:
+	held = _held_concepts(source, commit=commit)
+	view = snapshot(root=source)
+	staged = {path: data for path, data in view._files.items() if artifact_of(path)[0] in held}
+	stage.mkdir()
+	for path, data in staged.items():
+		target = _file(stage, rel=path)
+		target.parent.mkdir(parents=True, exist_ok=True)
+		py_lib_py_module.write_closed(target, content=data)
+	(stage / _MARKER).write_text(view.commit or "", encoding="ascii")
+	return ArtifactSnapshot(view.commit, staged), _left_behind(view, held=held)
+
+
+def take_snapshot(folder: Path, *, source: Path, commit: str) -> dict:
+	# Publish the whole snapshot before making the first editable copy. A
+	# second run after an interruption fills gaps from that same snapshot.
+	cache = snapshot_folder(root=folder)
+	if not cache.exists():
+		cache.parent.mkdir(parents=True, exist_ok=True)
+		with TemporaryDirectory(dir=cache.parent) as temporary:
+			stage = Path(temporary) / "snapshot"
+			view, left_behind = _stage_snapshot(stage, source=source, commit=commit)
+			stage.rename(cache)
+	else:
+		# A rerun reports what the first run left behind: the source at the
+		# version the snapshot holds, against the same starting commit.
+		view = snapshot(root=folder)
+		try:
+			taken = snapshot(root=source, commit=view.commit) if view.commit is not None else view
+		except ValueError:
+			# A `@Work Grove` used as the source of a trial may have refreshed
+			# its own snapshot since. Its current one is the nearest account.
+			taken = snapshot(root=source)
+		left_behind = _left_behind(taken, held=_held_concepts(source, commit=commit))
+	copies = [
+		py_lib_py_module.copy_missing(_file(cache, rel=path), target=_file(folder, rel=path)) for path in view.paths()
+	]
+	return {"copied": len({artifact_of(path)[1] for path in view.paths()}), "files": sum(copies), "left_behind": left_behind}
+
+
+def _publish_refresh(stage: Path, *, cache: Path) -> None:
+	# A reader checks the marker before and after reading. Keep the folder
+	# in place so an interrupted refresh cannot look like an empty snapshot.
+	previous = stage.parent / "previous"
+	previous.mkdir()
+	moves = [
+		(cache / _MARKER, previous / _MARKER),
+		*((path, previous / path.name) for path in cache.iterdir() if path.name != _MARKER),
+		*((path, cache / path.name) for path in stage.iterdir() if path.name != _MARKER),
+		(stage / _MARKER, cache / _MARKER),
+	]
+	try:
+		for source, target in moves:
+			source.rename(target)
+	except BaseException:
+		# Even an interrupt puts the old snapshot back before the temporary
+		# folder that holds it is removed. Judge each step by what is on disk,
+		# since the interrupt can fall between a rename and the next line.
+		for source, target in reversed(moves):
+			if not source.exists() and target.exists():
+				target.rename(source)
+		raise
+
+
+def _refresh_copy(source: Path, *, target: Path, ready: Path, old: bytes | None, new: bytes | None) -> bool:
+	if old is None:
+		return py_lib_py_module.copy_missing(source, target=target)
+	if not target.is_file() or target.read_bytes() != old:
+		return False
+	if new is None:
+		target.unlink()
+	else:
+		py_lib_py_module.write_closed(ready, content=new)
+		if not target.is_file() or target.read_bytes() != old:
+			return False
+		ready.replace(target)
+	return True
+
+
+def refresh_snapshot(folder: Path, *, source: Path) -> dict:
+	before = snapshot(root=folder)
+	cache = snapshot_folder(root=folder)
+	commit = version_control_py_module.current_commit(root=folder)
+	refreshed = []
+	kept = []
+	with TemporaryDirectory(dir=cache.parent) as temporary:
+		stage = Path(temporary) / "snapshot"
+		ready = Path(temporary) / "copy"
+		after, _ = _stage_snapshot(stage, source=source, commit=commit)
+		# Keep the old snapshot until every untouched copy is ready. On a
+		# retry, files that reached their destination already need no work.
+		for path in sorted({*before.paths(), *after.paths()}):
+			old, new = before.read_bytes(path), after.read_bytes(path)
+			if old == new:
+				continue
+			target = _file(folder, rel=path)
+			if _refresh_copy(stage / path, target=target, ready=ready, old=old, new=new):
+				refreshed.append(path)
+			elif (target.read_bytes() if target.is_file() else None) != new:
+				kept.append(path)
+		try:
+			_publish_refresh(stage, cache=cache)
+		except BaseException:
+			# Publication restored the old snapshot. Restore only the copies
+			# we changed that still match our writes.
+			for path in refreshed:
+				_refresh_copy(
+					cache / path, target=_file(folder, rel=path), ready=ready,
+					old=after.read_bytes(path), new=before.read_bytes(path),
+				)
+			raise
+	return {"commit": after.commit, "refreshed": refreshed, "kept": kept}
 
 
 # ---------------------------------------------------------------------------

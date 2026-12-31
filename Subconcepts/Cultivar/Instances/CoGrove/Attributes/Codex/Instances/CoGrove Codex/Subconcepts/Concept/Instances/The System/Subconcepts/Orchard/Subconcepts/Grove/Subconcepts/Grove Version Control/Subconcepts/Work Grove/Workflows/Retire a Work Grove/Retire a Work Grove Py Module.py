@@ -36,8 +36,8 @@ def _names(name: str, *, root: Path | None) -> dict:
 
 def _by_artifact(folder: Path) -> dict[str, list[str]]:
 	held: dict[str, list[str]] = {}
-	for path in work_grove_py_module.artifact_files(folder):
-		_concept, artifact = work_grove_py_module.artifact_of(path)
+	for path in artifact_history_py_module.artifact_files(folder):
+		_concept, artifact = artifact_history_py_module.artifact_of(path)
 		held.setdefault(artifact, []).append(path)
 	return held
 
@@ -193,7 +193,7 @@ def _check_private_changes(*, folder: Path, grove: Path) -> None:
 	# After a failed private save, the editable copies may already be
 	# identical. A comparison between folders alone would let removal proceed.
 	before = _snapshot(folder)
-	paths = set(work_grove_py_module.artifact_files(folder))
+	paths = set(artifact_history_py_module.artifact_files(folder))
 	if before is not None:
 		paths.update(before.paths())
 	changed = []

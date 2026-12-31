@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import signal
 import string
 import subprocess
@@ -117,6 +118,27 @@ def write_closed(path: Path, *, content: bytes) -> None:
 		os.fchmod(descriptor, _CLOSED_MODE)
 		os.ftruncate(descriptor, 0)
 		handle.write(content)
+
+
+def copy_missing(source: Path, *, target: Path) -> bool:
+	# A concurrent edit takes precedence even if it appeared while the copy ran.
+	if target.exists():
+		return False
+	target.parent.mkdir(parents=True, exist_ok=True)
+	with TemporaryDirectory(dir=target.parent) as folder:
+		partial = Path(folder) / target.name
+		shutil.copy2(source, partial)
+		try:
+			os.link(partial, target)
+		except FileExistsError:
+			return False
+		except OSError:
+			# A filesystem without hard links. Only the moment between the
+			# check and the rename is left for an edit to appear in.
+			if target.exists():
+				return False
+			partial.replace(target)
+	return True
 
 
 def primary_grove_folder(*, root: Path | None = None) -> Path:

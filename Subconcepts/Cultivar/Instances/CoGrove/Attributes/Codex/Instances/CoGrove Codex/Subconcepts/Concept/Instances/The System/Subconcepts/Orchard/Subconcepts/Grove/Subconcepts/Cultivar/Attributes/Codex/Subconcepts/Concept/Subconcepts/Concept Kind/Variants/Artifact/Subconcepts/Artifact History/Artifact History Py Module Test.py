@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -7,12 +8,16 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import artifact_history_py_script
+import py_lib_py_module
 import system_probe_py_module
 
 
 _NOTE = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
 _OTHER = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Other/Other.mdai"
 _PROMISE_FACET = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
+_HOUSE = "Artifacts/House Copy/House Copy.mdai"
+# For work that no commit holds yet.
+_AHEAD = "Subconcepts/Cultivar/Instances/Q/Artifacts/Plan"
 
 
 def _git(*args: str, root: Path) -> str:
@@ -44,6 +49,23 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("commit", "-q", "-m", "root", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	return tmp_path
+
+
+# An assistant gets a folder of their own, with the settings the shop has committed.
+@pytest.fixture
+def work(grove: Path) -> Path:
+	settings = dict.fromkeys((_HOUSE, _NOTE, _OTHER, f"{_AHEAD}/Plan.mdai"), b"one")
+	artifact_history_py_module.save_changes(settings, message="Settings of the shop")
+	folder = grove / ".worktrees/assistant"
+	_open(folder, source=grove)
+	return folder
+
+
+def _open(folder: Path, *, source: Path) -> dict:
+	start = _git("rev-parse", "HEAD", root=source).strip()
+	if not folder.exists():
+		_git("worktree", "add", "-q", "--detach", str(folder), start, root=source)
+	return artifact_history_py_module.take_snapshot(folder, source=source, commit=start)
 
 
 def test_the_first_commit_creates_the_history_inside_the_git_folder(grove: Path) -> None:
@@ -325,6 +347,175 @@ def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch
 	assert not (grove / ".git" / "artifacts").exists()
 	with pytest.raises(ValueError, match="in the `@Grove - Primary` alone"):
 		artifact_history_py_module.log(_NOTE)
+
+
+def test_artifact_files_lists_each_artifact_file_at_any_depth(tmp_path: Path) -> None:
+	folder = tmp_path / "grove"
+	folder.mkdir()
+	_git("init", "-q", root=folder)
+	deep = "Subconcepts/Cultivar/Instances/A/Subconcepts/" + "/".join(f"Level {n}" for n in range(12))
+	_write(folder, rel=".gitignore", text="**/Artifacts/\n/ignored.txt\nnode_modules/\n")
+	_write(folder, rel="Subconcepts/Cultivar/Instances/A/A.mdai", text="# A\n")
+	_write(folder, rel="ignored.txt", text="not an artifact")
+	_write(folder, rel="Artifacts/House Copy/House Copy.mdai", text="# House Copy\n")
+	_write(folder, rel=".cache/artifact-snapshot/Artifacts/House Copy/House Copy.mdai", text="snapshot")
+	_write(folder, rel=".worktrees/pocket/Artifacts/House Copy/House Copy.mdai", text="another copy")
+	_write(folder, rel="node_modules/library/Artifacts/Build.txt", text="output")
+	_write(folder, rel="Subconcepts/Cultivar/Instances/A/node_modules/x.js", text="not an artifact")
+	_write(folder, rel="Subconcepts/Cultivar/Instances/A/Artifacts/Note/Note.mdai", text="# Note\n")
+	_write(folder, rel="Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt", text="inner")
+	_write(folder, rel=f"{deep}/Artifacts/Card/Card.mdai", text="# Card\n")
+
+	files = artifact_history_py_module.artifact_files(folder)
+
+	assert files == sorted([
+		"Artifacts/House Copy/House Copy.mdai",
+		"Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt",
+		"Subconcepts/Cultivar/Instances/A/Artifacts/Note/Note.mdai",
+		f"{deep}/Artifacts/Card/Card.mdai",
+	])
+	assert artifact_history_py_module.artifact_of("Artifacts/House Copy/House Copy.mdai") == (".", "Artifacts/House Copy")
+	assert artifact_history_py_module.artifact_of(f"{deep}/Artifacts/Card/Card.mdai") == (deep, f"{deep}/Artifacts/Card")
+	assert artifact_history_py_module.artifact_of("Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt") == (
+		"Subconcepts/Cultivar/Instances/A",
+		"Subconcepts/Cultivar/Instances/A/Artifacts/Note",
+	)
+
+
+# The assistant rewords the note and loses the house copy, and the shop commits more
+# settings. The folder is opened again and gets back what it started with.
+def test_a_work_grove_is_filled_again_from_its_first_snapshot(grove: Path, work: Path) -> None:
+	first = artifact_history_py_module.snapshot(root=work)
+	assert first.paths() == sorted([_HOUSE, _NOTE, _OTHER])
+	_write(work, rel=_NOTE, text="reworded")
+	(work / _HOUSE).unlink()
+	later = _AHEAD.replace("Plan", "Later") + "/Later.mdai"
+	artifact_history_py_module.save_changes({_HOUSE: b"two", later: b"two"}, message="More settings")
+	assert _open(work, source=grove) == {"copied": 3, "files": 1, "left_behind": [_AHEAD]}
+	assert ((work / _NOTE).read_text(), (work / _HOUSE).read_text()) == ("reworded", "one")
+	assert artifact_history_py_module.snapshot(root=work) == first
+
+
+# A second folder is opened from the first. Neither change made since is in it.
+def test_a_folder_opened_from_a_work_grove_starts_with_its_snapshot(grove: Path, work: Path) -> None:
+	_write(work, rel=_NOTE, text="reworded")
+	artifact_history_py_module.save_changes({_NOTE: b"two"}, message="Reword the note")
+	trial = grove / ".worktrees/trial"
+	assert _open(trial, source=work) == {"copied": 3, "files": 3, "left_behind": []}
+	first = artifact_history_py_module.snapshot(root=trial)
+	assert first == artifact_history_py_module.snapshot(root=work)
+	assert (trial / _NOTE).read_text() == "one"
+	# The first folder may move on before the second is opened again.
+	artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert _open(trial, source=work) == {"copied": 3, "files": 0, "left_behind": []}
+	assert artifact_history_py_module.snapshot(root=trial) == first
+
+
+def test_a_work_grove_without_a_snapshot_says_so_until_it_takes_one(grove: Path, work: Path) -> None:
+	_write(work, rel=_NOTE, text="reworded")
+	shutil.rmtree(artifact_history_py_module.snapshot_folder(root=work))
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
+		artifact_history_py_module.snapshot(root=work)
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
+		artifact_history_py_module.refresh_snapshot(work, source=grove)
+	head = artifact_history_py_module.save_changes({_NOTE: b"two"}, message="Reword the note")
+	_open(work, source=grove)
+	assert artifact_history_py_module.snapshot(root=work).commit == head
+	assert (work / _NOTE).read_text() == "reworded"
+
+
+# The shop changes, adds and drops settings while the assistant is at work on some of them.
+def test_a_refresh_takes_what_was_committed_and_leaves_each_edit(grove: Path, work: Path) -> None:
+	added, both = _NOTE.replace("Note", "Added"), _NOTE.replace("Note", "Both")
+	_write(work, rel=_NOTE, text="reworded")
+	_write(work, rel=both, text="written by the assistant")
+	head = artifact_history_py_module.save_changes(
+		{_HOUSE: b"two", _NOTE: b"two", _OTHER: None, added: b"two", both: b"two"}, message="Update the settings"
+	)
+	_write(grove, rel=_HOUSE, text="a draft")
+	refreshed = artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert refreshed == {"commit": head, "refreshed": sorted([_HOUSE, _OTHER, added]), "kept": sorted([_NOTE, both])}
+	assert [(work / rel).read_text() for rel in (_HOUSE, added)] == ["two", "two"] and not (work / _OTHER).exists()
+	assert [(work / rel).read_text() for rel in (_NOTE, both)] == ["reworded", "written by the assistant"]
+	assert artifact_history_py_module.snapshot(root=work).read_text(_NOTE) == "two"
+
+
+# The disk fills up halfway, and the assistant writes on before the next attempt.
+def test_a_refresh_that_failed_finishes_only_the_copies_nobody_edited(grove: Path, work: Path, monkeypatch) -> None:
+	before = artifact_history_py_module.snapshot(root=work)
+	head = artifact_history_py_module.save_changes({_HOUSE: b"two", _NOTE: b"two", _OTHER: b"full"}, message="Update the settings")
+	write = py_lib_py_module.write_closed
+
+	def full(path: Path, *, content: bytes) -> None:
+		if path.name == "copy" and content == b"full":
+			raise OSError("No space left")
+		write(path, content=content)
+
+	with monkeypatch.context() as patch, pytest.raises(OSError, match="No space left"):
+		patch.setattr(py_lib_py_module, "write_closed", full)
+		artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert [(work / rel).read_text() for rel in (_HOUSE, _NOTE, _OTHER)] == ["two", "two", "one"]
+	_write(work, rel=_NOTE, text="reworded")
+	refreshed = artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert refreshed == {"commit": head, "refreshed": [_OTHER], "kept": [_NOTE]}
+	assert ((work / _NOTE).read_text(), (work / _OTHER).read_text()) == ("reworded", "full")
+	assert artifact_history_py_module.snapshot(root=work).commit == head
+
+
+# The new snapshot is half in place when the disk gives up. Whoever reads
+# meanwhile is told to retry, and an edit made in that moment is kept.
+def test_a_refresh_that_cannot_be_published_puts_the_first_snapshot_back(grove: Path, work: Path, monkeypatch) -> None:
+	before = artifact_history_py_module.snapshot(root=work)
+	artifact_history_py_module.save_changes({_NOTE: b"two", _OTHER: b"two"}, message="Update the settings")
+	rename = Path.rename
+
+	def give_up(path: Path, target: Path) -> Path:
+		if path.name == ".commit" and path.parent.name == "snapshot":
+			_write(work, rel=_OTHER, text="reworded")
+			with pytest.raises(RuntimeError):
+				artifact_history_py_module.snapshot(root=work)
+			raise OSError("The disk is gone")
+		return rename(path, target)
+
+	monkeypatch.setattr(Path, "rename", give_up)
+	with pytest.raises(OSError, match="The disk is gone"):
+		artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert ((work / _NOTE).read_text(), (work / _OTHER).read_text()) == ("one", "reworded")
+
+
+# Both the application and a package have a setting. Either the old pair
+# or the new pair must go with the commit a reader sees.
+@pytest.mark.parametrize("step", range(6))
+def test_a_stop_at_any_step_of_publishing_keeps_the_first_snapshot(grove: Path, work: Path, monkeypatch, step: int) -> None:
+	before = artifact_history_py_module.snapshot(root=work)
+	head = artifact_history_py_module.save_changes({_HOUSE: b"two", _NOTE: b"two"}, message="Update the settings")
+	publish = artifact_history_py_module._publish_refresh
+	rename = Path.rename
+	renames = []
+
+	def stop_after(path: Path, target: Path) -> Path:
+		# Ctrl-C can land just after a rename, before the next line runs.
+		moved = rename(path, target)
+		renames.append(path)
+		if len(renames) == step + 1:
+			raise KeyboardInterrupt
+		return moved
+
+	def publishing(stage: Path, *, cache: Path) -> None:
+		with monkeypatch.context() as patch:
+			patch.setattr(Path, "rename", stop_after)
+			publish(stage, cache=cache)
+
+	with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
+		patch.setattr(artifact_history_py_module, "_publish_refresh", publishing)
+		artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert ((work / _HOUSE).read_text(), (work / _NOTE).read_text()) == ("one", "one")
+	refreshed = artifact_history_py_module.refresh_snapshot(work, source=grove)
+	assert refreshed == {"commit": head, "refreshed": [_HOUSE, _NOTE], "kept": []}
+	assert artifact_history_py_module.snapshot(root=work).read_text(_HOUSE) == (work / _HOUSE).read_text() == "two"
 
 
 def test_an_unattended_writer_leaves_a_staged_edit_alone(grove: Path) -> None:
