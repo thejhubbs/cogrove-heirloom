@@ -10,9 +10,9 @@ import sync_a_grove_py_module
 def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
-	chosen = args.preview + args.open + args.conclude + args.abort + (args.planted_from is not None)
+	chosen = args.preview + args.open + args.conclude + args.abort
 	if chosen > 1:
-		emit_error("pass one of --preview, --open, --conclude, --abort and --planted-from")
+		emit_error("pass one of --preview, --open, --conclude and --abort")
 		return 1
 	reviewed = None
 	if args.reviewed_head is not None or args.reviewed_commit is not None:
@@ -28,8 +28,6 @@ def main(argv: list[str] | None = None) -> int:
 			result = sync_a_grove_py_module.conclude_sync(folder=folder)
 		elif args.abort:
 			result = sync_a_grove_py_module.abort_sync(folder=folder)
-		elif args.planted_from is not None:
-			result = sync_a_grove_py_module.join_histories(args.planted_from, folder=folder, source=args.source)
 		else:
 			result = sync_a_grove_py_module.sync_a_grove(
 				folder=folder, source=args.source, open_merge=args.open, reviewed=reviewed

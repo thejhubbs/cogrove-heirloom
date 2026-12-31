@@ -215,8 +215,7 @@ def test_a_branch_and_tag_can_name_different_commits_with_the_same_name(grove: P
 	assert version_control_py_module.commits(since=first, until=second) == [(second, "next")]
 	assert version_control_py_module.commits(since=second, until=second) == []
 	assert version_control_py_module.common_commit(left=second, right=first) == first
-	assert version_control_py_module.same_files(left=first, right=second)
-	assert version_control_py_module.first_commits(second) == [(first, "root")]
+	assert version_control_py_module.commits(since=None, until=second) == [(second, "next"), (first, "root")]
 	assert version_control_py_module.text_at("missing", commit=first) is None
 	with pytest.raises(RuntimeError):
 		version_control_py_module.make_tag("ready", commit=first)

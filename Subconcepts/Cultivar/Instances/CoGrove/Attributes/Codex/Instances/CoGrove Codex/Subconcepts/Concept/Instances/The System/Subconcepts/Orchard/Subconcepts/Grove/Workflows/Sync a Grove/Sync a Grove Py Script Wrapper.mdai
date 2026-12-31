@@ -1,6 +1,6 @@
 # Sync a Grove Py Script Wrapper
 
-Preview or merge the source commit into the current `@Version Control Branch` of a `@Grove`. The source can be the `@Heirloom` of this `@Orchard` or another source under `@Sync a Grove - Where It Comes From`. `@Sync a Grove Py Script` can also join unrelated histories or conclude or abort a merge it opened.
+Preview or merge the source commit into the current `@Version Control Branch` of a `@Grove`. The source can be the `@Heirloom` of this `@Orchard` or another source under `@Sync a Grove - Where It Comes From`. `@Sync a Grove Py Script` can also conclude or abort a merge it opened.
 
 ---
 
@@ -16,10 +16,9 @@ pycli sync_a_grove_py_script
 	[--open]
 	[--conclude]
 	[--abort]
-	[--planted-from <commit>]
 ```
 
-Pass at most one of `--preview`, `--open`, `--conclude`, `--abort` and `--planted-from`. By default, `@Sync a Grove Py Script` merges. Every operation accepts `--folder`, and all accept `--source` except `--conclude` and `--abort`, which read the open merge.
+Pass at most one of `--preview`, `--open`, `--conclude` and `--abort`. By default, `@Sync a Grove Py Script` merges. Every operation accepts `--folder`, and all accept `--source` except `--conclude` and `--abort`, which read the open merge.
 
 `@Sync a Grove Py Script` reads the source without writing to it and uses the network only when the source is a link.
 
@@ -111,23 +110,13 @@ Abort the open merge.
 
 bool
 
-### planted-from
-
-#### Description
-
-The `@Heirloom` commit from which a `@Grove` with no shared history was planted. `@Sync a Grove Py Script` joins the histories with one commit that changes no files and merges nothing else. The `no_shared_history` refusal offers the commit when it can identify one.
-
-#### Type
-
-str
-
 ---
 
 ## Returns
 
 ### Exit 0
 
-The result of the `@Function` the flags chose from `@Sync a Grove Py Module Wrapper`: `current`, `behind`, `brought_in`, `opened`, `aborted` or `joined`.
+The result of the `@Function` the flags chose from `@Sync a Grove Py Module Wrapper`: `current`, `behind`, `brought_in`, `opened` or `aborted`.
 
 ### Exit 1
 
@@ -207,18 +196,6 @@ As requested with `--open`, the merge remains open for the files that need judgm
 
 The open merge was aborted.
 
-### joined
-
-#### Ok
-
-#### Means
-
-Only `--planted-from` returns `joined`. The current `@Version Control Branch` gained one commit with the previous commit and the supplied commit as parents. No file changed in the commit or in the folder. Run the sync separately afterward.
-
-#### Keys
-
-The `was` field identifies the previous commit of the `@Grove`. The `planted_from` field gives the full ID of the commit joined to it. The `changed` list is empty because the join changed no files.
-
 ### preview_changed
 
 #### Means
@@ -293,33 +270,11 @@ A file still contains a conflict marker, so `--conclude` leaves the merge open.
 
 #### Means
 
-Nothing was merged because the current `@Version Control Branch` shares no commit with the `@Heirloom`, as in a `@Grove` planted before `@Create a Grove - Steps - Source Commit`.
+Nothing was merged because the current `@Version Control Branch` shares no commit with the `@Heirloom`.
 
 #### Keys
 
-The `first_commits` list includes each first commit of the current `@Version Control Branch` with its ID in `commit` and its title in `name`.
-
-The `planted_from` field gives the full ID of a verified source commit named in a first commit's title. To verify the source commit, `@Sync a Grove Py Script` checks that it belongs to the history of the `@Heirloom` and contains exactly the same files as the first commit. Without a verified source commit, `planted_from` is null. When a commit is offered, `reason` explains how to run `@Sync a Grove Py Script Wrapper`.
-
-### shares_history
-
-#### Means
-
-The run used `--planted-from` even though the current `@Version Control Branch` already shares history with the `@Heirloom`. Nothing changed.
-
-#### Keys
-
-`since`, `reason`.
-
-### not_planted_from
-
-#### Means
-
-The history of the `@Heirloom` lacks the commit passed with `--planted-from`, or no first commit of the current `@Version Control Branch` contains exactly the same files as that commit. Nothing was joined.
-
-#### Keys
-
-`reason`, which says which of the two it was.
+`reason`.
 
 ### heirloom
 

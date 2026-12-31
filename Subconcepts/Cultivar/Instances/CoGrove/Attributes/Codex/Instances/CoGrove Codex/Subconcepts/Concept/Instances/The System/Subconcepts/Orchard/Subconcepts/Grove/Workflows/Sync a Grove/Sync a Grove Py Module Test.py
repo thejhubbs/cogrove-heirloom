@@ -27,10 +27,6 @@ import version_control_remote_py_module
 # Each `@Landing` then arrives in the `@Heirloom`, as one merge commit with its name,
 # as `@Sync Heirloom` would bring it, and `@The User` asks for it in their
 # `@Grove`. Each install step records which folder received it.
-#
-# A second kind of `@Grove` was planted before a plant kept its source's
-# history: a copy of the files of the `@Heirloom` under one first commit, whose
-# message names the commit it was copied from.
 
 
 # ---------------------------------------------------------------------------
@@ -582,119 +578,17 @@ def test_a_deleted_cultivar_is_taken_back_whole_on_the_word_of_the_user(orchard:
 	assert _git("status", "--porcelain", root=orchard.grove) == ""
 
 
-# join_histories
-#
-# The `@Grove` was planted before a plant kept its source's history.
-def test_a_grove_with_no_shared_history_is_refused_and_offered_the_commit_it_names(
-	old_orchard: _Orchard,
-) -> None:
-	orchard = old_orchard
-	orchard.land("a-new-page", files={"page.txt": "new\n"})
-	was = _refs(orchard.grove)
-	result = orchard.sync()
-	assert (result["ok"], result["status"]) == (False, "no_shared_history")
-	# Read from the message of the first commit of the `@Grove`.
-	assert result["planted_from"] == orchard.planted_from
-	assert f"--planted-from {orchard.planted_from}" in result["reason"]
-	assert result["first_commits"] == [
-		{
-			"commit": _git("rev-list", "--max-parents=0", "HEAD", root=orchard.grove).strip(),
-			"name": f"Plant Bakery from Heirloom Grove at {orchard.planted_from}",
-		}
-	]
-	assert _refs(orchard.grove) == was
-	assert not _merge_open(orchard.grove)
-	assert sync_a_grove_py_module.preview_sync(folder=orchard.grove)["status"] == "no_shared_history"
-
-
-def test_a_plant_message_can_identify_the_source_by_an_abbreviation(
-	old_orchard: _Orchard,
-) -> None:
-	orchard = old_orchard
-	grove = orchard.grove.with_name("Another")
-	_old_plant(grove, source=orchard.heirloom, named=orchard.planted_from[:8].upper(), files_of=orchard.planted_from)
-	result = sync_a_grove_py_module.preview_sync(folder=grove)
-	assert result["status"] == "no_shared_history"
-	assert result["planted_from"] == orchard.planted_from
-
-
-def test_the_join_changes_no_file_and_names_the_commit_the_grove_was_planted_from(
-	old_orchard: _Orchard,
-) -> None:
-	orchard = old_orchard
-	orchard.land("a-new-page", files={"page.txt": "new\n"})
-	_write(orchard.grove / "notes.txt", text="mid-thought\n")
-	was = _head(orchard.grove)
-	files = _files(orchard.grove)
-	result = sync_a_grove_py_module.join_histories(orchard.planted_from, folder=orchard.grove)
-	assert (result["ok"], result["status"]) == (True, "joined")
-	assert (result["was"], result["head"]) == (was, _head(orchard.grove))
-	assert result["changed"] == []
-	assert _parents(orchard.grove) == [was, orchard.planted_from]
-	# Every file is exactly as it was, in the commit and on disk.
-	assert _git("rev-parse", "HEAD^{tree}", root=orchard.grove) == _git(
-		"rev-parse", f"{was}^{{tree}}", root=orchard.grove
-	)
-	assert _files(orchard.grove) == files
-	assert _git("status", "--porcelain", root=orchard.grove) == "?? notes.txt\n"
-	assert _git("symbolic-ref", "--short", "HEAD", root=orchard.grove).strip() == "dev"
-	# Only the `@Dev Branch` moved, and nothing came from the `@Heirloom` but commits.
-	assert _head(orchard.grove, ref="main") != _head(orchard.grove)
-	assert _git("tag", root=orchard.grove) == ""
-	assert _git("remote", root=orchard.grove) == ""
-
-
-def test_the_sync_follows_the_join_as_a_second_merge(old_orchard: _Orchard) -> None:
-	orchard = old_orchard
-	arrived = orchard.land("a-new-page", files={"page.txt": "new\n", "README.md": "one\ntwo\nTHEIRS\n"})
-	sync_a_grove_py_module.join_histories(orchard.planted_from, folder=orchard.grove)
-	joined = _head(orchard.grove)
-	result = orchard.sync()
-	assert result["status"] == "brought_in"
-	assert result["since"] == orchard.planted_from
-	assert [landing["title"] for landing in result["landings"]] == ["a-new-page"]
-	assert _parents(orchard.grove) == [joined, arrived]
-	# The change `@The User` made and the change of the `@Heirloom` are both there.
-	assert (orchard.grove / "README.md").read_text(encoding="utf-8") == "MINE\ntwo\nTHEIRS\n"
-	assert (orchard.grove / "page.txt").is_file()
-
-
-def test_a_commit_the_grove_was_not_planted_from_is_not_joined(old_orchard: _Orchard) -> None:
-	orchard = old_orchard
-	later = orchard.land("a-new-page", files={"page.txt": "new\n"})
-	was = _refs(orchard.grove)
-	# A commit of the `@Heirloom` that holds other files than the plant started with.
-	wrong = sync_a_grove_py_module.join_histories(later, folder=orchard.grove)
-	assert (wrong["ok"], wrong["status"]) == (False, "not_planted_from")
-	assert "same files" in wrong["reason"]
-	# A commit the history of the `@Heirloom` does not hold.
-	unknown = sync_a_grove_py_module.join_histories(_head(orchard.grove), folder=orchard.grove)
-	assert (unknown["ok"], unknown["status"]) == (False, "not_planted_from")
-	assert _refs(orchard.grove) == was
-
-
-def test_a_grove_that_shares_its_history_is_not_joined_again(old_orchard: _Orchard) -> None:
-	orchard = old_orchard
-	sync_a_grove_py_module.join_histories(orchard.planted_from, folder=orchard.grove)
-	was = _refs(orchard.grove)
-	again = sync_a_grove_py_module.join_histories(orchard.planted_from, folder=orchard.grove)
-	assert (again["ok"], again["status"]) == (False, "shares_history")
-	assert again["since"] == orchard.planted_from
-	assert _refs(orchard.grove) == was
-
-
-# The first commit names a commit, and the files it holds are not that commit's.
-def test_no_commit_is_offered_where_the_first_commit_holds_other_files(
-	old_orchard: _Orchard,
-) -> None:
-	orchard = old_orchard
-	later = orchard.land("a-new-page", files={"page.txt": "new\n"})
-	rewritten = orchard_py_module.groves_folder(orchard.root) / "Old Shed"
-	_old_plant(rewritten, source=orchard.heirloom, named=later, files_of=orchard.planted_from)
-	result = orchard.sync(folder=rewritten)
-	assert result["status"] == "no_shared_history"
-	assert result["planted_from"] is None
-	assert "--planted-from <commit>" in result["reason"]
+# Someone copied the files into a `@Version Control Repository` of its own.
+def test_a_grove_that_shares_no_commit_with_the_heirloom_is_refused(orchard: _Orchard) -> None:
+	copied = orchard_py_module.groves_folder(orchard.root) / "Old Shed"
+	copied.mkdir()
+	_git("init", "-q", "--initial-branch=dev", root=copied)
+	_commit(copied, files=_TRACKED, message="The same files under a first commit of my own")
+	was = _refs(copied)
+	for result in (orchard.sync(folder=copied), sync_a_grove_py_module.preview_sync(folder=copied)):
+		assert (result["ok"], result["status"]) == (False, "no_shared_history")
+		assert "shares no commit with Heirloom Grove" in result["reason"]
+	assert _refs(copied) == was and not _merge_open(copied)
 
 
 # ---------------------------------------------------------------------------
@@ -811,30 +705,12 @@ def _plant(destination: Path, *, source: Path) -> None:
 	_git("switch", "-q", "-C", "dev", "main", root=destination)
 
 
-# A `@Grove` as `Create a Grove` planted one before a plant kept its source's
-# history: the source's tracked files under one first commit of the `@Grove`'s
-# own, whose message names the source's commit, with a `@Main Branch` and a `@Dev Branch`.
-def _old_plant(destination: Path, *, source: Path, named: str, files_of: str | None = None) -> None:
-	destination.mkdir(parents=True)
-	_git("init", "-q", "--initial-branch=main", root=destination)
-	archive = subprocess.run(
-		["git", "-C", str(source), "archive", "--format=tar", files_of or named],
-		check=True,
-		capture_output=True,
-	).stdout
-	subprocess.run(["tar", "-x", "-C", str(destination)], input=archive, check=True)
-	_git("add", "-A", root=destination)
-	_git("commit", "-q", "-m", f"Plant {destination.name} from {source.name} at {named}", root=destination)
-	_git("switch", "-q", "-c", "dev", root=destination)
-
-
 # The `@Orchard`, its `@Heirloom`, and the `@Grove` of `@The User`.
 class _Orchard:
-	def __init__(self, *, root: Path, grove: Path, planted_from: str) -> None:
+	def __init__(self, *, root: Path, grove: Path) -> None:
 		self.root = root
 		self.heirloom = orchard_py_module.heirloom_folder(root)
 		self.grove = grove
-		self.planted_from = planted_from
 		self.arrived_in: list[Path] = []
 
 	def run_py_script(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
@@ -879,7 +755,9 @@ class _Orchard:
 		return _head(self.heirloom)
 
 
-def _orchard_root(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -> Path:
+# An `@Orchard` whose `@Grove` was planted with its source's history.
+@pytest.fixture
+def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
@@ -890,32 +768,9 @@ def _orchard_root(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("init", "-q", "--initial-branch=main", root=heirloom)
 	_commit(heirloom, files=_TRACKED, message="root")
 	_git("switch", "-q", "-c", "staging", root=heirloom)
-	return root
-
-
-def _stand_in(orchard: _Orchard, *, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
+	grove = orchard_py_module.groves_folder(root) / "Bakery"
+	_plant(grove, source=heirloom)
+	orchard = _Orchard(root=root, grove=grove)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", orchard.run_py_script)
 	return orchard
-
-
-# An `@Orchard` whose `@Grove` was planted with its source's history.
-@pytest.fixture
-def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
-	root = _orchard_root(tmp_path, monkeypatch=monkeypatch)
-	grove = orchard_py_module.groves_folder(root) / "Bakery"
-	_plant(grove, source=orchard_py_module.heirloom_folder(root))
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _stand_in(_Orchard(root=root, grove=grove, planted_from=_head(grove)), monkeypatch=monkeypatch)
-
-
-# An `@Orchard` whose `@Grove` was planted before a plant kept its history, and in
-# which `@The User` has since changed one file.
-@pytest.fixture
-def old_orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
-	root = _orchard_root(tmp_path, monkeypatch=monkeypatch)
-	grove = orchard_py_module.groves_folder(root) / "Bakery"
-	planted_from = _head(orchard_py_module.heirloom_folder(root))
-	_old_plant(grove, source=orchard_py_module.heirloom_folder(root), named=planted_from)
-	_commit(grove, files={"README.md": "MINE\ntwo\nthree\n"}, message="My README")
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _stand_in(_Orchard(root=root, grove=grove, planted_from=planted_from), monkeypatch=monkeypatch)

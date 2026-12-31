@@ -64,15 +64,7 @@ def commits(
 ) -> list[tuple[str, str]]:
 	options = ["--first-parent", "--merges"] if integrations_only else []
 	span = until if since is None else f"{since}..{until}"
-	return _titles(*options, span, root=root)
-
-
-def first_commits(commit: str, *, root: Path | None = None) -> list[tuple[str, str]]:
-	return _titles("--max-parents=0", commit, root=root)
-
-
-def _titles(*args: str, root: Path | None) -> list[tuple[str, str]]:
-	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
+	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *options, span, "--", root=root)
 	parts = listed.removesuffix("\0").split("\0") if listed else []
 	return list(zip(parts[::2], parts[1::2], strict=True))
 
@@ -84,20 +76,6 @@ def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
 def changed_paths(*, old: str, new: str, removed_only: bool = False, root: Path | None = None) -> list[str]:
 	options = ["--diff-filter=D"] if removed_only else []
 	return git_py_module.read_paths("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
-
-
-def same_files(*, left: str, right: str, root: Path | None = None) -> bool:
-	trees = git_py_module.read("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
-	return trees[0] == trees[1]
-
-
-def join_history(commit: str, *, expected: str, message: str, root: Path | None = None) -> str:
-	# The files, including any work on disk, stay as they were.
-	joined = git_py_module.read(
-		"commit-tree", f"{expected}^{{tree}}", "-p", expected, "-p", commit, "-m", message, root=root
-	).strip()
-	git_py_module.read("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
-	return joined
 
 
 def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:

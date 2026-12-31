@@ -84,7 +84,7 @@ A preview may copy the commit from the `@Heirloom` into the local `@Version Cont
 
 On `cloned`, skip the `@Grove` without mentioning it, as required by `@Sync a Grove - Where It Refuses - In a Grove That Was Cloned`. On `current`, skip the `@Grove` or mention briefly that it is up to date.
 
-On `behind`, name the `@Grove` and offer to sync it. Use `landings` to say how far behind the `@Grove` is and `conflicts` to say whether both sides changed any of the same files. On `no_shared_history`, also offer a sync and explain that the first sync starts with a join that leaves all files unchanged.
+On `behind`, name the `@Grove` and offer to sync it. Use `landings` to say how far behind the `@Grove` is and `conflicts` to say whether both sides changed any of the same files.
 
 For any other status or failure, give `reason` or the error in one line and continue to the next `@Grove`.
 

@@ -107,7 +107,7 @@ def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: P
 	assert version_control_py_module.tags(root=folder) == {}
 	version_control_branch_py_module.create_branch("extra", commit=commit, root=folder)
 	assert version_control_branch_py_module.branch_commit("extra", root=folder) == commit
-	assert version_control_py_module.first_commits(commit, root=folder) == [(commit, "root")]
+	assert version_control_py_module.commits(since=None, until=commit, root=folder) == [(commit, "root")]
 	with pytest.raises(RuntimeError):
 		version_control_repository_py_module.start_repository("again", source=str(grove), root=folder)
 

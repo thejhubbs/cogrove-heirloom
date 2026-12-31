@@ -62,9 +62,7 @@ The result names the source in `source`. Throughout this `@Skill`, instructions 
 
 Run `pycli sync_a_grove_py_script --preview` to see what would arrive without opening a merge. Use `@Sync a Grove Py Script Wrapper - Status Table` to interpret the result.
 
-On `current`, `heirloom`, `no_orchard` or `cloned`, explain the status to `@The User` and stop because none of these results calls for a repair. If `@The User` expected new work despite `current`, the `@Heirloom` itself may need an update through `@Sync Heirloom`.
-
-On `no_shared_history`, start with `### Join a Grove Planted Before History Was Kept`.
+On `current`, `heirloom`, `no_orchard`, `no_shared_history` or `cloned`, explain the status to `@The User` and stop because none of these results calls for a repair. If `@The User` expected new work despite `current`, the `@Heirloom` itself may need an update through `@Sync Heirloom`.
 
 On `behind`, explain `@Sync a Grove - What Is Arriving` to `@The User`. Describe what each `@Landing` did, oldest first, without using its hyphenated name. Group the `@Landing`s by what they affect if there are too many to describe individually.
 
@@ -141,30 +139,6 @@ Each `@Artifact` in a `@Work Grove` is a copy, so resolve any issues with the co
 In a `@Work Grove`, run `@Land a Work Grove Skill` and then `@Retire a Work Grove Skill`. In the `@Grove - Primary`, run `@Make a Landing Skill` with a name such as `sync-heirloom`. In the summary of the `@Staging Changeset`, say that the sync brings in changes from the `@Heirloom`, name each incoming `@Landing` and describe in one sentence what you settled by judgment.
 
 If the `@Quality Gate` fails, run `@Run a Quality Gate Pass Skill`. If the failure involves work from the `@Heirloom` that the `@Grove` never changed, recheck how you resolved the conflict before attributing the fault to the `@Heirloom`.
-
-### Join a `@Grove` Planted Before History Was Kept
-
-On `no_shared_history`, follow `@Sync a Grove - A Grove Planted Before History Was Kept`. A `@Grove` needs this join only once. For every run, use the copy in the `@Heirloom` and specify the `@Folder` of the `@Grove`. Perform the join and the first sync on the `@Dev Branch` in the `@Grove` while no other `@Agent` is working there.
-
-#### The Commit It Was Planted From
-
-When `@Sync a Grove Py Script` can read and verify the original commit, the `no_shared_history` refusal includes it in `planted_from`. If `planted_from` is null, use `reason` to explain what is missing to `@The User` and ask what they remember about when the `@Grove` was planted. Stop under `@Sync a Grove Standard - No Guessed Commit` if you still cannot identify the original commit.
-
-#### What the Join Is
-
-Explain the join to `@The User` in these words or simpler ones. Proceed only once `@The User` agrees to the join.
-
-"When your `@Grove` was planted, it kept none of the history of the `@Heirloom` it came from, so the sync cannot tell which changes are yours. One new commit can join the two histories at the commit your `@Grove` started from without changing any of your files. The join adds a few megabytes of history from the `@Heirloom` so the sync can tell your changes apart from those of the `@Heirloom`."
-
-#### The Order It Takes
-
-Run `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>" --planted-from <commit>` to join the histories. On `joined`, `changed` is empty. On `shares_history`, the histories were already joined.
-
-Continue with `### Merge and Settle`. The first sync brings in every `@Landing` since planting, so expect it to be the largest sync for this `@Grove`. Follow `@Install a Grove Skill` for anything else the updated `@Grove` needs on this `@Machine`. The `@Grove` now has its own copy of each `@Py Script`.
-
-Use the `@Command - Line` from `@Dependency - Inspection` to create the `@Staging Branch`. Follow `@Version Control - From a Terminal` to look for the `v0.0` tag. Only if it is absent, give it to the first commit of the `@Grove` from `first_commits`. Leave an existing tag where it is.
-
-Then complete the work left by the merge and land the sync from the `@Grove` with `@Make a Landing Skill`. In a `@Grove` this old, every `@Concept` with an `@Artifact` may well have moved. Resolve `stranded_artifacts` according to the rule behind each move.
 
 ---
 
