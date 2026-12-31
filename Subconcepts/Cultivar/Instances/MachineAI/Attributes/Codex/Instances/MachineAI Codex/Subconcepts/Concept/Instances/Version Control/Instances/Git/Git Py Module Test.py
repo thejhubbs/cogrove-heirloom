@@ -79,7 +79,7 @@ def test_a_refused_commit_takes_back_what_it_staged(grove: Path) -> None:
 	version_control_py_module.move_path("note", destination="letter")
 	(grove / "list").write_text("letter\n", encoding="utf-8")
 	for asked in (["letter", "note"], ["letter", "list", "note"]):
-		with pytest.raises(RuntimeError):
+		with pytest.raises(RuntimeError, match="^git commit failed: exit 1$"):
 			git_py_module.commit_paths(asked, message="Make it a letter")
 		assert git_py_module.prepared_paths() == ["letter", "note"]
 	assert (grove / "list").read_text(encoding="utf-8") == "letter\n"
