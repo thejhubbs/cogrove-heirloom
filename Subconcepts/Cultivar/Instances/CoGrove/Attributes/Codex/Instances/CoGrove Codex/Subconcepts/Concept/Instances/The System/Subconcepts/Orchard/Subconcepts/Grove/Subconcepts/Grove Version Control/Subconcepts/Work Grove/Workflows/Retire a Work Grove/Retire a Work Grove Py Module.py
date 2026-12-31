@@ -280,15 +280,9 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	work_grove_branch = base["work_grove_branch"]
 	if version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
 		raise RuntimeError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
-	if work_grove_py_module.runs_inside(folder, root=root):
-		return py_lib_py_module.refused(
-			base,
-			status="inside",
-			reason=(
-				f"This run is inside {folder}, and a removal would leave its shell in a folder that is gone. Run "
-				f"`pycli -C \"{grove}\" retire_a_work_grove_py_script {name}` from a shell whose folder is outside it."
-			),
-		)
+	inside = work_grove_py_module.inside(base, py_script="retire_a_work_grove_py_script", root=root)
+	if inside is not None:
+		return inside
 
 	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	is_registered = folder in registered
@@ -296,7 +290,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 		raise RuntimeError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
 	if not is_registered and version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is None:
 		if folder.exists():
-			return _left_over(base, folder=folder, work_grove_branch_deleted=None)
+			return work_grove_py_module.left_over(base, work_grove_branch_deleted=None)
 		raise RuntimeError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
 
 	# A folder that is gone, or no longer a worktree, is a retire a rerun
@@ -315,18 +309,5 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 			return py_lib_py_module.refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	work_grove_branch_deleted = _delete_work_grove_branch(grove=grove, work_grove_branch=work_grove_branch)
 	if folder.exists():
-		return _left_over(base, folder=folder, work_grove_branch_deleted=work_grove_branch_deleted)
+		return work_grove_py_module.left_over(base, work_grove_branch_deleted=work_grove_branch_deleted)
 	return {**base, "ok": True, "status": "retired", "removed": is_registered, "work_grove_branch_deleted": work_grove_branch_deleted}
-
-
-def _left_over(base: dict, *, folder: Path, work_grove_branch_deleted: str | None) -> dict:
-	return py_lib_py_module.refused(
-		base,
-		status="leftover",
-		reason=(
-			f"{folder} is no `@Work Grove` of the `@Grove - Primary` now, and still holds files a process kept open. "
-			"Close each editor tab, terminal or program using a file or folder in it, then delete the folder."
-		),
-		leftover=work_grove_py_module.files_under(folder),
-		work_grove_branch_deleted=work_grove_branch_deleted,
-	)

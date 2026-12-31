@@ -92,18 +92,22 @@ def test_a_run_is_inside_a_folder_by_its_root_or_its_shell(tmp_path: Path, monke
 	beside.mkdir()
 	monkeypatch.chdir(tmp_path)
 
-	assert work_grove_py_module.runs_inside(folder, root=folder)
-	assert work_grove_py_module.runs_inside(folder, root=folder / "deep")
-	assert not work_grove_py_module.runs_inside(folder, root=folder.parent)
-	assert not work_grove_py_module.runs_inside(folder, root=beside)
+	base = {"name": "alpha", "work_grove": str(folder), "primary_grove_folder": str(tmp_path / "grove")}
+	where = [folder, folder / "deep", folder.parent, beside]
+	found = [work_grove_py_module.inside(base, py_script="retire_a_work_grove_py_script", root=root) for root in where]
+	assert [refused and (refused["ok"], refused["status"]) for refused in found] == [(False, "inside"), (False, "inside"), None, None]
+	assert f'pycli -C "{tmp_path / "grove"}" retire_a_work_grove_py_script alpha' in found[0]["reason"]
 
 	monkeypatch.chdir(folder / "deep")
-	assert work_grove_py_module.runs_inside(folder, root=folder.parent)
+	assert work_grove_py_module.inside(base, py_script="retire_a_work_grove_py_script", root=folder.parent) is not None
 
 
-def test_files_under_lists_each_file_at_any_depth(tmp_path: Path) -> None:
+def test_what_is_left_over_is_named_file_by_file_at_any_depth(tmp_path: Path) -> None:
 	_write(tmp_path / "z/held.txt", text="held")
 	_write(tmp_path / "a/b/c.txt", text="c")
 	(tmp_path / "empty").mkdir()
 
-	assert work_grove_py_module.files_under(tmp_path) == ["a/b/c.txt", "z/held.txt"]
+	result = work_grove_py_module.left_over({"work_grove": str(tmp_path)}, work_grove_branch_deleted="abc")
+
+	assert (result["ok"], result["status"], result["work_grove_branch_deleted"]) == (False, "leftover", "abc")
+	assert result["leftover"] == ["a/b/c.txt", "z/held.txt"]

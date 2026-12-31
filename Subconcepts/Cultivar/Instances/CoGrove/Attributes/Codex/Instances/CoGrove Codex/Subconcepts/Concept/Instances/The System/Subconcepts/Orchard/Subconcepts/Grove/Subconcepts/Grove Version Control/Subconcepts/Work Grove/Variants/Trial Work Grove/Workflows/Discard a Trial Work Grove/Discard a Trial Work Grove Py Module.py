@@ -6,19 +6,6 @@ import version_control_worktree_py_module
 import work_grove_py_module
 
 
-def _left_over(base: dict, *, folder: Path, trial_work_grove_branch_deleted: str | None) -> dict:
-	return py_lib_py_module.refused(
-		base,
-		status="leftover",
-		reason=(
-			f"{folder} is no `@Work Grove` of the `@Grove - Primary` now, and still holds files a process kept open. "
-			"Close each editor tab, terminal or program using a file or folder in it, then delete the folder."
-		),
-		leftover=work_grove_py_module.files_under(folder),
-		trial_work_grove_branch_deleted=trial_work_grove_branch_deleted,
-	)
-
-
 def _delete_trial_work_grove_branch(name: str, *, grove: Path) -> str | None:
 	# Read once its `@Work Grove` is gone, when no commit can still land on it.
 	commit = version_control_branch_py_module.branch_commit(name, root=grove)
@@ -34,15 +21,9 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 	grove = py_lib_py_module.primary_grove_folder(root=root)
 	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	base = {"name": name, "trial_work_grove_branch": trial_work_grove_branch, "work_grove": str(folder), "primary_grove_folder": str(grove)}
-	if work_grove_py_module.runs_inside(folder, root=root):
-		return py_lib_py_module.refused(
-			base,
-			status="inside",
-			reason=(
-				f"This run is inside {folder}, and a removal would leave its shell in a folder that is gone. Run "
-				f"`pycli -C \"{grove}\" discard_a_trial_work_grove_py_script {name}` from a shell whose folder is outside it."
-			),
-		)
+	inside = work_grove_py_module.inside(base, py_script="discard_a_trial_work_grove_py_script", root=root)
+	if inside is not None:
+		return inside
 
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != trial_work_grove_branch:
@@ -51,7 +32,7 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 		)
 	if not is_registered and version_control_branch_py_module.branch_commit(trial_work_grove_branch, root=grove) is None:
 		if folder.exists():
-			return _left_over(base, folder=folder, trial_work_grove_branch_deleted=None)
+			return work_grove_py_module.left_over(base, trial_work_grove_branch_deleted=None)
 		raise RuntimeError(
 			f"there is no `@Trial Work Grove` named {name}: no folder at {folder} and no {trial_work_grove_branch}"
 		)
@@ -63,5 +44,5 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 			return py_lib_py_module.refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	trial_work_grove_branch_deleted = _delete_trial_work_grove_branch(trial_work_grove_branch, grove=grove)
 	if folder.exists():
-		return _left_over(base, folder=folder, trial_work_grove_branch_deleted=trial_work_grove_branch_deleted)
+		return work_grove_py_module.left_over(base, trial_work_grove_branch_deleted=trial_work_grove_branch_deleted)
 	return {**base, "ok": True, "status": "discarded", "removed": is_registered, "trial_work_grove_branch_deleted": trial_work_grove_branch_deleted}

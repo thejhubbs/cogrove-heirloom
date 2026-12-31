@@ -62,17 +62,33 @@ def artifact_of(path: str) -> tuple[str, str]:
 # Removing a `@Work Grove`
 # ---------------------------------------------------------------------------
 
-def runs_inside(folder: Path, *, root: Path | None = None) -> bool:
-	for here in (root or py_bootstrap.GROVE_FOLDER_ROOT, Path.cwd()):
-		here = here.resolve()
-		if here == folder or folder in here.parents:
-			return True
-	return False
+def inside(base: dict, *, py_script: str, root: Path | None = None) -> dict | None:
+	folder = Path(base["work_grove"])
+	if not any(here.resolve().is_relative_to(folder) for here in (root or py_bootstrap.GROVE_FOLDER_ROOT, Path.cwd())):
+		return None
+	return py_lib_py_module.refused(
+		base,
+		status="inside",
+		reason=(
+			f"This run is inside {folder}, and a removal would leave its shell in a folder that is gone. Run "
+			f"`pycli -C \"{base['primary_grove_folder']}\" {py_script} {base['name']}` from a shell whose folder is outside it."
+		),
+	)
 
 
-def files_under(folder: Path) -> list[str]:
-	return sorted(
-		(Path(parent) / name).relative_to(folder).as_posix()
-		for parent, _children, names in os.walk(folder)
-		for name in names
+def left_over(base: dict, **extra: object) -> dict:
+	folder = Path(base["work_grove"])
+	return py_lib_py_module.refused(
+		base,
+		status="leftover",
+		reason=(
+			f"{folder} is no `@Work Grove` of the `@Grove - Primary` now, and still holds files a process kept open. "
+			"Close each editor tab, terminal or program using a file or folder in it, then delete the folder."
+		),
+		leftover=sorted(
+			(Path(parent) / name).relative_to(folder).as_posix()
+			for parent, _children, names in os.walk(folder)
+			for name in names
+		),
+		**extra,
 	)

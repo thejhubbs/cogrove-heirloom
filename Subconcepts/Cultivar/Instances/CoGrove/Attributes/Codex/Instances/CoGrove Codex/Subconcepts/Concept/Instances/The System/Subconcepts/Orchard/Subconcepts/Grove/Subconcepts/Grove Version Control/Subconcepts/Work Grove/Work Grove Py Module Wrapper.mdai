@@ -259,26 +259,27 @@ tuple[str, str]
 
 ---
 
-## runs_inside
+## inside
 
-`runs_inside` checks whether `root` or the shell's current working directory is `folder` or one of its subfolders. Removing `folder` from inside it would leave the shell in a directory that no longer exists.
+Refuse a removal that runs inside the `@Work Grove` it would remove, because the removal would leave the shell in a `@Folder` that no longer exists. `inside` looks at `root` and at the shell's current working directory. `reason` gives the `@Py CLI - Command - Line` to run from outside.
 
 ### Use
 
 ```
-runs_inside(
-	<folder>,
+inside(
+	<base>,
+	py_script=<py_script>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### folder
+#### base
 
 ##### Description
 
-The `@Folder` of a `@Work Grove`, resolved.
+What the removal already knows. `name` names the `@Work Grove`, `work_grove` is its resolved `@Folder` and `primary_grove_folder` is that of the `@Grove - Primary`.
 
 ##### Positional
 
@@ -286,13 +287,25 @@ The `@Folder` of a `@Work Grove`, resolved.
 
 ##### Type
 
-Path
+dict
+
+#### py_script
+
+##### Description
+
+The `@Py Script` that removes the `@Work Grove`.
+
+##### Required
+
+##### Type
+
+str
 
 #### root
 
 ##### Description
 
-The `root` argument specifies the folder for the run and defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
+The `@Folder` for the run. The default is `py_bootstrap.GROVE_FOLDER_ROOT`.
 
 ##### Type
 
@@ -304,31 +317,34 @@ None
 
 ### Returns
 
+`base` with the status `inside`, as `@Py Lib Py Module Wrapper - refused` gives it, or None where the run is outside.
+
 #### Type
 
-bool
+dict | None
 
 ---
 
-## files_under
+## left_over
 
-`files_under` lists every file at any depth under `folder` so the caller can see what remains if `@Version Control` could not finish removing the `@Work Grove`. The sorted paths are relative to `folder` and use forward slashes.
+The result of a removal that `@Version Control` could not finish because a process kept files open. `leftover` lists every file still in the `@Folder` at any depth, sorted, relative to the `@Folder` and with forward slashes.
 
 ### Use
 
 ```
-files_under(
-	<folder>
+left_over(
+	<base>,
+	extra=<extra>
 )
 ```
 
 ### Arguments Table
 
-#### folder
+#### base
 
 ##### Description
 
-The former `@Folder` of the `@Work Grove`.
+What the removal already knows, with the former `@Folder` of the `@Work Grove` in `work_grove`.
 
 ##### Positional
 
@@ -336,10 +352,24 @@ The former `@Folder` of the `@Work Grove`.
 
 ##### Type
 
-Path
+dict
+
+#### extra
+
+##### Description
+
+Any other key the result carries.
+
+##### Repeatable
+
+##### Type
+
+object
 
 ### Returns
 
+`base` with the status `leftover`, as `@Py Lib Py Module Wrapper - refused` gives it.
+
 #### Type
 
-list[str]
+dict
