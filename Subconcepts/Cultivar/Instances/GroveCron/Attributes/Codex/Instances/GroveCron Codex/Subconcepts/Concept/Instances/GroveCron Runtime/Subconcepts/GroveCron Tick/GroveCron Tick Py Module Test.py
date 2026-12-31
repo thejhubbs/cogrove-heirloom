@@ -84,6 +84,19 @@ def test_a_tick_cannot_dispatch_while_the_packages_change(tmp_path: Path, monkey
 	assert dispatch.calls == []
 
 
+# `@GroveCron Tick Standard - Job Environment`
+def test_an_install_waits_for_the_job_that_is_running(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+
+	def install(py_cli_command: str, *, args: list[str], timeout: float) -> tuple[int, str]:
+		with dependency_py_module.changing_packages(tmp_path):
+			return 0, ""
+
+	result, _ = _tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()], dispatch=install)
+	assert "still in use" in result["results"][0]["error"]
+
+
 def test_a_schedule_that_never_fired_fires_on_its_first_tick() -> None:
 	result, dispatch = _tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()])
 	assert dispatch.calls == ["nightly_py_script"]
