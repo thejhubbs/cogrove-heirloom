@@ -207,21 +207,26 @@ def _running_in_venv(root: Path) -> bool:
 	return _inside(Path(sys.prefix), venv=(root / ".venv").resolve())
 
 
-def _venv_usable(root: Path) -> bool:
+def _venv_problem(root: Path) -> str | None:
 	python = py_entry.venv_python(root)
 	if python is None:
-		return False
+		return "no .venv"
+	# Its Python still starts after a move. The programs beside it keep the old path.
+	made = _cfg_value(root, key="command")
+	if made is not None and not made.endswith(f" {root / '.venv'}"):
+		return ".venv was made for another folder"
+	refused = ".venv Python will not start"
 	home = _cfg_value(root, key="home")
 	if home is not None and not Path(home).exists():
-		return False
+		return refused
 	try:
 		result = subprocess.run(
 			[str(python), "-I", "-c", "import sys"],
 			capture_output=True, text=True, timeout=20,
 		)
 	except (OSError, subprocess.TimeoutExpired):
-		return False
-	return result.returncode == 0
+		return refused
+	return refused if result.returncode else None
 
 
 def _create_venv(root: Path) -> Path:
@@ -311,13 +316,12 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 
 
 def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[dependency_py_module.Requirement]) -> str | None:
-	python = py_entry.venv_python(root)
-	if python is None or not _venv_usable(root):
-		reason = "no .venv" if python is None else ".venv Python will not start"
+	if reason := _venv_problem(root):
 		required = ", ".join(
 			f"{item.name}=={pins[_normalize_pip_name(item.name)]} ({item.path})" for item in declarations
 		)
 		return f"{reason}. Required here: {required}" if required else reason
+	python = py_entry.venv_python(root)
 	present = _distribution_versions(python)
 	# A new virtual environment supplies pip. Any other extra could hide an
 	# indirect requirement that the author left out of requirements.lock.

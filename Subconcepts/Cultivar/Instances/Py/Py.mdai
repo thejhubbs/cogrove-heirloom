@@ -60,7 +60,7 @@ An install takes the lockfile from the commit. A saved change to the lockfile st
 
 Each `@Grove` keeps its Python packages in a `.venv` of its own, made with the Python of the `@Machine`. The first install needs the part of Python that makes an environment, which an `@Operating System` can ship as a separate `@Command - Package`.
 
-An environment whose Python will not start or whose packages differ from the `## Lockfile` is built again. The programs in `.venv` hold its full path, so the new environment is built where it will stay. The previous environment is set aside meanwhile and comes back if the install fails.
+An environment is built again when it was made in another folder, when its Python will not start or when its packages differ from the `## Lockfile`. The programs in `.venv` hold its full path, so the new environment is built where it will stay. The previous environment is set aside meanwhile and comes back if the install fails.
 
 Beside its Python, `.venv` holds the `@Py CLI` launcher of the commit. A `@Py CLI - Command` can then start long after the call that set it up is gone, as `@Py CLI - Starting a New Call` describes.
 
@@ -80,15 +80,9 @@ In `pyproject.toml` only the number follows from the declarations. The explanati
 
 `@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
-Launchers such as `.venv/bin/pip` keep the full path to Python. After a move, `.venv/bin/python` can still run while `.venv/bin/pip` looks for Python in the old folder.
+The programs in `.venv` hold its full path. Nothing is needed before the rename.
 
-### Before the Rename
-
-Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay. Note where you find one.
-
-### After the Rename
-
-Once `@Version Control` can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
+After the rename, once `@Version Control` can reach each `@Work Grove` again, run `pycli -C "<Grove>" install_dependencies_py_script` at each new path that holds a `.venv`. The install builds the environment again. Do this before restarting anything that uses it.
 
 ---
 

@@ -201,6 +201,18 @@ def test_pip_finds_a_requirement_missing_from_both(tmp_path: Path, monkeypatch: 
 	assert _check("venv", root=tmp_path)[0] == "ok"
 
 
+# But the shop has moved and taken its environment along. Python starts there, and the tools beside it look for the old address.
+def test_an_environment_made_in_another_folder_is_a_problem(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(py_py_module, "_pip_problem", lambda root, **kwargs: None)
+	(tmp_path / "Old Street").mkdir()
+	venv.EnvBuilder(symlinks=True).create(tmp_path / "Old Street/.venv")
+	_keep(tmp_path / "Old Street", lock="# declared:\n")
+	assert _check("venv", root=tmp_path / "Old Street")[0] == "ok"
+	moved = (tmp_path / "Old Street").rename(tmp_path / "New Street")
+	status, detail = _check("venv", root=moved)
+	assert status == "fail" and "made for another folder" in detail and "install_dependencies_py_script" in detail
+
+
 # But the commit holds no lock its author finished, whatever the saved file says.
 @pytest.mark.parametrize("lock", [
 	None,
@@ -338,7 +350,7 @@ def installed(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
 	# What the shop's environment holds, without a Python to start.
 	held: dict[str, str] = {}
 	monkeypatch.setattr(py_entry, "venv_python", lambda root: root)
-	monkeypatch.setattr(py_py_module, "_venv_usable", lambda root: True)
+	monkeypatch.setattr(py_py_module, "_venv_problem", lambda root: None)
 	monkeypatch.setattr(py_py_module, "_pip_problem", lambda root, **kwargs: None)
 	monkeypatch.setattr(py_py_module, "_distribution_versions", lambda python: held)
 	return held
