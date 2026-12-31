@@ -35,7 +35,7 @@ def check_repository(root: Path) -> tuple[str, str]:
 	where = f" on {version_control_branch}" if version_control_branch else " on no `@Version Control Branch`"
 	if py_lib_py_module.is_work_grove(root=root):
 		warnings = _lacking(root, needed=(_STAGING_BRANCH,))
-	elif orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
+	elif orchard_py_module.is_heirloom(root=root):
 		warnings = []
 		if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 			warnings.append(

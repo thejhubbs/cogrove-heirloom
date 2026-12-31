@@ -46,6 +46,42 @@ tuple[str, Path | None]
 
 ---
 
+## is_heirloom
+
+Whether the `@Grove` at `root` sits in the place reserved for the `@Heirloom`, per `orchard_place`.
+
+### Use
+
+```
+is_heirloom(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+As `orchard_place` takes it.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
 ## orchard_of
 
 The `@Folder - Root` of the `@Orchard` a `@Grove` `@Folder` at `folder` sits in, per `@Orchard - Place`, or `None` outside an `@Orchard`. It reads where the `@Folder` sits and nothing inside it, so it answers for a `@Grove` before its `@Folder` is made.

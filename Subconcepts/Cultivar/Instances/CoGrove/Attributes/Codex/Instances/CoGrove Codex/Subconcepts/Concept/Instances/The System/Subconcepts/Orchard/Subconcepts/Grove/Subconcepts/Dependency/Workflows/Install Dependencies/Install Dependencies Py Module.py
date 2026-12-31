@@ -23,7 +23,7 @@ def _check_shared_files(
 			changes.extend(repair.shared())
 		except Exception as exc:
 			found.append(py_lib_py_module.said(exc))
-	if changes and _in_heirloom(source.root):
+	if changes and orchard_py_module.is_heirloom(root=source.root):
 		found.append(
 			f"An `@Heirloom` keeps its shared files as committed, and this install would change {', '.join(changes)}. "
 			"Run pycli install_dependencies_py_script in the author's `@Grove` and commit the updated files."
@@ -103,7 +103,7 @@ def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]
 
 def resolve(root: Path | None = None, *, packages: str) -> dict:
 	root = _root(root)
-	if _in_heirloom(root):
+	if orchard_py_module.is_heirloom(root=root):
 		raise DependencyError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
 	source = py_lib_py_module.CommittedFiles(root=root)
 	with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)), _temporary_folder(root) as folder:
@@ -144,16 +144,3 @@ def _temporary_folder(root: Path) -> Iterator[Path]:
 	# A finished file or folder moves into place in one step within one disk.
 	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as folder:
 		yield Path(folder)
-
-
-# ---------------------------------------------------------------------------
-# An `@Heirloom`
-# ---------------------------------------------------------------------------
-
-def _in_heirloom(root: Path) -> bool:
-	try:
-		place, _orchard = orchard_py_module.orchard_place(root=root)
-	except RuntimeError:
-		# An `@Heirloom` is a clone, so a folder with no repository is none.
-		return False
-	return place == orchard_py_module.HEIRLOOM_GROVE

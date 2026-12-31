@@ -497,18 +497,6 @@ def test_the_one_install_gives_what_the_install_returns(monkeypatch: pytest.Monk
 # Integration Tests
 # ---------------------------------------------------------------------------
 
-# An `@Heirloom` is a clone in its own place. A folder beside it, or one with no history, is none.
-def test_an_heirloom_is_told_apart_by_where_it_sits(tmp_path: Path) -> None:
-	heirloom = _heirloom(tmp_path)
-	planted = orchard_py_module.groves_folder(tmp_path / "Orchard") / "Sandbox"
-	loose = tmp_path / "loose"
-	for folder in (planted, loose):
-		folder.mkdir()
-	_git("init", "-q", root=planted)
-	assert installer._in_heirloom(heirloom)
-	assert not installer._in_heirloom(planted) and not installer._in_heirloom(loose)
-
-
 # An author lets the shared files of an `@Heirloom` fall behind its requests.
 def test_an_heirloom_names_each_shared_file_it_would_write_and_writes_nothing(tmp_path: Path, npm: Path) -> None:
 	heirloom = _heirloom(tmp_path)

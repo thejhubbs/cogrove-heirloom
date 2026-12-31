@@ -208,7 +208,7 @@ def plant(
 
 	destination.mkdir(parents=True, exist_ok=True)
 	commit = _start_from_source(source=source, destination=destination)
-	if folder is None or orchard_py_module.orchard_place(root=folder)[0] != orchard_py_module.HEIRLOOM_GROVE:
+	if folder is None or not orchard_py_module.is_heirloom(root=folder):
 		try:
 			version_control_remote_py_module.add_remote(
 				version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination

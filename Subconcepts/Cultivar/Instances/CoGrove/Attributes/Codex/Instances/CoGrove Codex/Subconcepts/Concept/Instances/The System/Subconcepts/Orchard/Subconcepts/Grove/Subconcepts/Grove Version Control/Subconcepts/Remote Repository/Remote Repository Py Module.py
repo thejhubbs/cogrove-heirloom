@@ -182,7 +182,7 @@ def check_sign_in(root: Path) -> tuple[str, str]:
 	# cloned, and lands nothing.
 	if not version_control_remote_py_module.has_remote(root=root):
 		return "ok", "no `@Remote Repository`, so nothing signs in to one"
-	if orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
+	if orchard_py_module.is_heirloom(root=root):
 		return "ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`"
 	address = version_control_remote_py_module.remote_address(_REMOTE, as_written=True, root=root)
 	if not address or forge_authentication_py_module.repository_at(address) is None:

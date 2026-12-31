@@ -69,6 +69,10 @@ def orchard_place(*, root: Path | None = None) -> tuple[str, Path | None]:
 	return _place(py_lib_py_module.primary_grove_folder(root=root))
 
 
+def is_heirloom(*, root: Path | None = None) -> bool:
+	return orchard_place(root=root)[0] == HEIRLOOM_GROVE
+
+
 def orchard_of(folder: Path) -> Path | None:
 	return _place(folder.resolve())[1]
 

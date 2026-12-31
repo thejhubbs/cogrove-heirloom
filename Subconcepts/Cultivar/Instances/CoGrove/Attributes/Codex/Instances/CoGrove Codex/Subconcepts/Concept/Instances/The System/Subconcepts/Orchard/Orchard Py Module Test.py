@@ -28,6 +28,7 @@ def test_the_grove_in_the_reserved_attribute_serves_the_orchard(tmp_path: Path) 
 		orchard_py_module.HEIRLOOM_GROVE,
 		(tmp_path / "Orchard").resolve(),
 	)
+	assert orchard_py_module.is_heirloom(root=heirloom)
 
 
 def test_an_immediate_grove_instance_belongs_to_the_orchard(tmp_path: Path) -> None:
@@ -37,6 +38,7 @@ def test_an_immediate_grove_instance_belongs_to_the_orchard(tmp_path: Path) -> N
 		orchard_py_module.INSIDE_GROVES,
 		(tmp_path / "Orchard").resolve(),
 	)
+	assert not orchard_py_module.is_heirloom(root=inside)
 
 
 def test_a_root_missing_either_folder_is_no_orchard(tmp_path: Path) -> None:

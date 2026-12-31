@@ -79,7 +79,7 @@ def create_a_remote_repository(*, name: str | None = None) -> dict:
 	grove = py_lib_py_module.primary_grove_folder()
 	base: dict = {"grove": grove.name}
 	asked = (name or "").strip() or None
-	if orchard_py_module.orchard_place()[0] == orchard_py_module.HEIRLOOM_GROVE:
+	if orchard_py_module.is_heirloom():
 		return _refused(
 			base,
 			status="heirloom",
