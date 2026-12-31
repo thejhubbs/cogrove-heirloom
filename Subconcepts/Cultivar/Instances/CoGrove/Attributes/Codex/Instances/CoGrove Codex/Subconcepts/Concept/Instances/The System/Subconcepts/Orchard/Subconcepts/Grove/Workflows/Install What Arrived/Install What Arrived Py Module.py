@@ -193,23 +193,27 @@ def install_in_updated_grove(*, root: Path | None = None) -> dict:
 # An update moves the files before it installs. A merge after the noted commit
 # came with one that was cut off there, or in which a step failed. Each
 # `@Landing` is a merge, so one that arrived by fast-forward shows as well.
-def unfinished_since(*, root: Path | None = None) -> str | None:
+def unfinished_since(*, until: str, root: Path | None = None) -> str | None:
 	noted = (root or py_bootstrap.GROVE_FOLDER_ROOT) / _INSTALLED_COMMIT
 	if not noted.is_file():
 		return None
 	commit = version_control_py_module.commit_of(noted.read_text(encoding="utf-8"), id_only=True, root=root)
-	if commit is None:
+	if commit is None or not grove_version_control_py_module.landings(since=commit, until=until, root=root):
 		return None
-	head = version_control_py_module.current_commit(root=root)
-	return commit if grove_version_control_py_module.landings(since=commit, until=head, root=root) else None
+	# The noted commit can sit on another branch than the one now open.
+	return version_control_py_module.common_commit(left=commit, right=until, root=root)
 
 
 def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
-	since = unfinished_since(root=root) if result["status"] == "current" else None
+	if result["status"] not in ("current", "brought_in"):
+		return result
+	# Asked of the commit the folder held before this update.
+	since = unfinished_since(until=result.get("was", result["head"]), root=root)
 	if since is not None:
-		# The update that brought this in never said what it was.
-		result = grove_version_control_py_module.brought_in(result, old_head=since, root=root)
-	if result["status"] != "brought_in":
+		# The update that was cut off never said what it brought in.
+		arriving = grove_version_control_py_module.arriving(result["commit"], head=since, root=root)
+		result = grove_version_control_py_module.brought_in({**result, **arriving}, old_head=since, root=root)
+	if result["status"] == "current":
 		return result
 	before = set(version_control_py_module.uncommitted_paths(root=root))
 	arrived = install_in_updated_grove(root=root)

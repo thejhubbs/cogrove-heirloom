@@ -35,8 +35,11 @@ def sync_a_grove(
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source({**base, **_folder_base(root)}, address=address, root=root)
-		if reviewed is not None and reviewed != (base["head"], base["commit"]):
+		# The folder first, so a commit made while the source is read stops the merge.
+		base = {**base, **_folder_base(root)}
+		commit = version_control_remote_py_module.source_commit(address, root=root)
+		base["commit"] = commit
+		if reviewed is not None and reviewed != (base["head"], commit):
 			return py_lib_py_module.refused(
 				base,
 				status="preview_changed",
@@ -45,16 +48,15 @@ def sync_a_grove(
 					"Run `@Sync a Grove Py Script Wrapper` with `--preview` again."
 				),
 			)
-		since = _shared(base, root=root)
-		if since is None:
+		if version_control_py_module.common_commit(left=base["head"], right=commit, root=root) is None:
 			return _no_shared_history(base)
 		into = f" into {base['version_control_branch']}" if base["version_control_branch"] else ""
 		merged = grove_version_control_py_module.merge_in(
-			base["commit"],
+			commit,
 			label=f"the commit of {_name(base)}",
-			base={**base, **_arriving(base, since=since, root=root)},
+			base=base,
 			open_merge=open_merge,
-			message=f"Merge {_name(base)} at {base['commit'][:8]}{into}",
+			message=f"Merge {_name(base)} at {commit[:8]}{into}",
 			root=root,
 		)
 		return install_what_arrived_py_module.install_after_merge(merged, root=root)
@@ -65,23 +67,21 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	if isinstance(found, dict):
 		return found
 	root, base, address = found
-	base = _read_source(base, address=address, root=root)
-	if _holds(base, root=root):
-		return {**base, "ok": True, "status": "current"}
-	since = _shared(base, root=root)
+	head, commit = base["head"], version_control_remote_py_module.source_commit(address, root=root)
+	# A sync that was cut off never said what it brought in, so the next one does.
+	taken = install_what_arrived_py_module.unfinished_since(until=head, root=root) or head
+	arriving = grove_version_control_py_module.arriving(commit, head=taken, root=root)
+	base, since = {**base, "commit": commit}, arriving["since"]
 	if since is None:
 		return _no_shared_history(base)
-	head, commit = base["head"], base["commit"]
-	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
-	conflicts: list[str] = []
-	if not fast_forward:
-		_, conflicts = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
+	if since == commit:
+		return {**base, "ok": True, "status": "current"}
+	_, conflicts = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 	return {
 		**base,
-		**_arriving(base, since=since, root=root),
+		**arriving,
 		"ok": True,
 		"status": "behind",
-		"fast_forward": fast_forward,
 		"conflicts": conflicts,
 		"deleted_cultivars": _deleted_cultivars(base, since=since, root=root),
 	}
@@ -93,10 +93,7 @@ def conclude_sync(*, folder: Path | None = None) -> dict:
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		merged = grove_version_control_py_module.conclude_merge_in(
-			base={**base, **_merging(base, root=root)},
-			root=root,
-		)
+		merged = grove_version_control_py_module.conclude_merge_in(base=base, root=root)
 		return install_what_arrived_py_module.install_after_merge(merged, root=root)
 
 
@@ -189,20 +186,6 @@ def _name(base: dict) -> str:
 	return version_control_remote_py_module.repository_name(base["source"])
 
 
-def _read_source(base: dict, *, address: str, root: Path) -> dict:
-	return {**base, "commit": version_control_remote_py_module.source_commit(address, root=root)}
-
-
-def _holds(base: dict, *, root: Path) -> bool:
-	return version_control_py_module.is_ancestor(
-		ancestor=base["commit"], descendant=base["head"], root=root
-	)
-
-
-def _shared(base: dict, *, root: Path) -> str | None:
-	return version_control_py_module.common_commit(left=base["head"], right=base["commit"], root=root)
-
-
 def _no_shared_history(base: dict) -> dict:
 	return py_lib_py_module.refused(
 		base,
@@ -214,28 +197,6 @@ def _no_shared_history(base: dict) -> dict:
 	)
 
 
-def _arriving(base: dict, *, since: str, root: Path) -> dict:
-	commit = base["commit"]
-	return {
-		"since": since,
-		"commits": version_control_py_module.commit_count(since=since, until=commit, root=root),
-		"files": len(version_control_py_module.changed_paths(old=since, new=commit, root=root)),
-		"landings": grove_version_control_py_module.landings(since=since, until=commit, root=root),
-	}
-
-
-def _merging(base: dict, *, root: Path) -> dict:
-	# What the open merge brings in, read from the merge itself, so a run that
-	# concludes reports what arrived as the run that opened it did.
-	commit = version_control_py_module.merging_commit(root=root)
-	if commit is None:
-		return {}
-	since = _shared({**base, "commit": commit}, root=root)
-	if since is None:
-		return {"commit": commit}
-	return {"commit": commit, **_arriving({**base, "commit": commit}, since=since, root=root)}
-
-
 def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
 	# Each `@Cultivar` the folder held where it last took the source in, the
 	# source still holds, and the `@Version Control Branch` the `@Grove` is on no
@@ -245,8 +206,3 @@ def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
 		for commit in (since, base["commit"], base["head"])
 	)
 	return sorted((was & theirs) - own)
-
-
-# ---------------------------------------------------------------------------
-# Reading and Saying
-# ---------------------------------------------------------------------------

@@ -266,17 +266,30 @@ dict
 
 ## unfinished_since
 
-The commit of the last installation in which no step failed, if a merge has come in since. `@Install What Arrived - After an Update Was Cut Off` says what an update does then.
+The newest commit in the history of `until` that the last installation without a failed step covered, if a merge came in after it. `@Install What Arrived - After an Update Was Cut Off` says what the next update does then.
 
 ### Use
 
 ```
 unfinished_since(
+	until=<until>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
+
+#### until
+
+##### Description
+
+The commit the `@Folder` held before the update that asks.
+
+##### Required
+
+##### Type
+
+str
 
 #### root
 
@@ -294,7 +307,7 @@ None
 
 ### Returns
 
-None where nothing is left to finish.
+None where no update is left to finish.
 
 #### Type
 
@@ -304,7 +317,9 @@ str | None
 
 ## install_after_merge
 
-When `status` is `brought_in`, call `## install_in_updated_grove`. Do the same when `status` is `current` and `## unfinished_since` gives a commit, and report everything since that commit through `@Grove Version Control Py Module Wrapper - brought_in`. Return the result with `left_changed` added, and with `steps`, `findings` and `artifacts_wanted` as `@Install What Arrived Py Script Wrapper - Returns` gives them. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other result as it is.
+Install what an update brought in. If an earlier update was left unfinished under `@Install What Arrived - After an Update Was Cut Off`, the result becomes `brought_in` and says what arrived since the noted commit, even when this update itself was `current`.
+
+When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result with `left_changed` added, and with `steps`, `findings` and `artifacts_wanted` as `@Install What Arrived Py Script Wrapper - Returns` gives them. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other result as it is.
 
 `left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
 

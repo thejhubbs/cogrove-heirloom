@@ -30,7 +30,7 @@ Each `@Concept` under `### Runs When Work Arrives` works with the packages just 
 
 ### What the `@Grove` Still Lacks
 
-`@Dependency - Inspection` runs last, and what it finds is cleared as `@Install a Grove` clears it.
+`@Dependency - Inspection` runs last, and what it finds is cleared as `@Install a Grove` clears it. The report also lists each `@Artifact` that `@Stub Artifacts - The List Is Read` names and the `@Grove` lacks.
 
 ---
 
@@ -52,7 +52,7 @@ Since `@Install What Arrived` calls `install()` on every arrival, each `@Concept
 
 ### What the Author Asks For
 
-The summary of a `@Landing` can end with steps under "Action needed:". Before clearing what the installer reports, read the summary of each `@Landing` that arrived, as `@Version Control - From a Terminal` describes, and take those steps with `@The User`.
+The summary of a `@Landing` can end with steps under "Action needed:". Before clearing what the installer reports, read the summary of each `@Landing` in `landings`, as `@Version Control - From a Terminal` describes, and take those steps with `@The User`.
 
 ### What the Installer Reports
 
@@ -68,6 +68,8 @@ If the installer cannot start or cannot give a usable report, the caller keeps t
 
 An update moves the files before it installs. An update that is stopped in between leaves the installation behind the files and gives no report.
 
-Each installation in which no step failed therefore notes its commit in `.cache/installed-commit`. When an update finds nothing new and a merge has come in since the noted commit, the update installs and reports everything that changed since. The next update tries a failed step again in the same way. A step held back for judgment stays with the `@Agent` who read the report.
+Each installation in which no step failed therefore notes its commit in `.cache/installed-commit`. If a merge came in after the noted commit, the next update also installs and reports what that merge brought, even when the update itself finds nothing new. A failed step is tried again in the same way. A step held back for judgment stays with the `@Agent` who read the report.
 
-In a `@Grove` that has yet to note a commit, an update that finds nothing new leaves the installation alone.
+`landings` names what came from the source of the update that gives the report. If the earlier update took its work from another source, read the history from `was` to `head` as well.
+
+In a `@Grove` that has yet to note a commit, an update reports only what it brings itself.

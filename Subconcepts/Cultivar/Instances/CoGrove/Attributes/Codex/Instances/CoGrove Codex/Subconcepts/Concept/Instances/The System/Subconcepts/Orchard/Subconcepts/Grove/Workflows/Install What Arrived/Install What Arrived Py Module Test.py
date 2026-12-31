@@ -7,6 +7,7 @@ import pytest
 
 import py_bootstrap
 
+import grove_version_control_py_module
 import py_cli_py_module
 import py_lib_py_module
 import heading_hook_py_module
@@ -31,7 +32,7 @@ class _Grove:
 		self.fails: dict[str, str] = {}
 		self.gives: dict[str, dict] = {
 			_INSTALL: {"changed": [".venv"]},
-			_ARRIVED: {"ok": True, "steps": []},
+			_ARRIVED: {"ok": True, "steps": [], "findings": []},
 			_CHECK: {"ok": True, "checks": [{"name": "git", "status": "ok", "detail": "ready"}]},
 		}
 
@@ -157,6 +158,12 @@ def test_each_update_names_the_artifacts_a_grove_lacks(bakery: _Grove, test_grov
 	version_control_py_module.commit_paths([template], message="Keep a list of breads")
 	wanted = install_what_arrived_py_module.install_what_arrived()["artifacts_wanted"]
 	assert f"{_BAKERY}/Bread List/Artifacts/Bread List Artifact/Bread List Artifact.mdai" in wanted
+	# Without its format, nobody can say what the template asks for.
+	path.write_text("# Bread List File Template\n", encoding="utf-8")
+	version_control_py_module.commit_paths([template], message="Lose the format")
+	bakery.gives[_ARRIVED] = install_what_arrived_py_module.install_what_arrived()
+	result = install_what_arrived_py_module.install_after_merge(_update("brought_in"))
+	assert result["artifacts_wanted"] == [] and "Format" in result["artifacts_error"]
 
 
 # The oven names every file it could not save, and the cause comes last. The
@@ -268,7 +275,7 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 		return report
 
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", run)
-	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"})
+	result = install_what_arrived_py_module.install_after_merge(_update("brought_in"))
 	assert result["ok"], result
 	assert seen == [(_ARRIVED, ())]
 	assert result["steps"][1]["commit"] == arrived
@@ -283,7 +290,7 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 	bakery.gives[_ARRIVED] = {
 		**install_what_arrived_py_module.verdict([held]), "findings": [finding], "artifacts_wanted": wanted,
 	}
-	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"})
+	result = install_what_arrived_py_module.install_after_merge(_update("brought_in"))
 	assert result["status"] == "unfinished" and not result["ok"]
 	assert "pycli heat" in result["reason"]
 	assert result["steps"] == [held] and result["findings"] == [finding] and result["artifacts_wanted"] == wanted
@@ -310,7 +317,7 @@ def test_an_update_that_brought_nothing_in_is_returned_as_it_is(bakery: _Grove, 
 	install_what_arrived_py_module.install_what_arrived()
 	_bake(test_grove, bread="rye")
 	bakery.ran.clear()
-	for result in ({"ok": False, "status": "conflict"}, {"ok": True, "status": "current"}):
+	for result in (_update("conflict"), _update("current")):
 		assert install_what_arrived_py_module.install_after_merge(result) is result
 	assert bakery.ran == []
 
@@ -323,10 +330,41 @@ def test_the_next_update_finishes_one_that_was_cut_off(bakery: _Grove, test_grov
 	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="done")
 	bakery.gives[_ARRIVED] = {"ok": True, "steps": [oven], "findings": []}
 	bakery.ran.clear()
-	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "current"})
-	assert (result["ok"], result["status"], result["changed"]) == (True, "brought_in", ["rye.txt"])
+	result = install_what_arrived_py_module.install_after_merge(_update("current"))
+	assert (result["ok"], result["status"], _titles(result)) == (True, "brought_in", ["Deliver rye"])
 	assert result["steps"] == [oven]
 	assert bakery.ran == [_ARRIVED]
+
+
+# The spelt arrives before anybody heard of the rye.
+def test_an_update_that_brings_more_says_what_the_one_cut_off_brought_as_well(bakery: _Grove, test_grove: Path) -> None:
+	installed = version_control_py_module.current_commit()
+	install_what_arrived_py_module.install_what_arrived()
+	_deliver(test_grove, bread="rye")
+	was = version_control_py_module.current_commit()
+	_deliver(test_grove, bread="spelt")
+	merged = {**_update("brought_in"), "was": was}
+	merged.update(grove_version_control_py_module.arriving(merged["commit"], head=was))
+	assert _titles(merged) == ["Deliver spelt"]
+	result = install_what_arrived_py_module.install_after_merge(merged)
+	assert (result["was"], result["files"], _titles(result)) == (installed, 2, ["Deliver spelt", "Deliver rye"])
+
+
+# The bakery last installed on another branch, which holds the rye already. This
+# branch gets the rye only now.
+def test_on_another_branch_the_account_starts_where_the_two_parted(bakery: _Grove, test_grove: Path) -> None:
+	parted = version_control_py_module.current_commit()
+	_git("switch", "-qc", "counter", root=test_grove)
+	_deliver(test_grove, bread="rye")
+	install_what_arrived_py_module.install_what_arrived()
+	rye = version_control_py_module.current_commit()
+	_git("switch", "-qc", "cellar", parted, root=test_grove)
+	_deliver(test_grove, bread="spelt")
+	was = version_control_py_module.current_commit()
+	_git("merge", "-q", "-m", "Take the rye", rye, root=test_grove)
+	merged = {**_update("brought_in"), "commit": rye, "was": was}
+	result = install_what_arrived_py_module.install_after_merge(merged)
+	assert (result["was"], result["since"], _titles(result)) == (parted, parted, ["Deliver rye"])
 
 
 # A failed step can go through the next time. A step held for a person would ask
@@ -337,12 +375,12 @@ def test_only_a_failed_step_leaves_the_installation_to_the_next_update(bakery: _
 	_deliver(test_grove, bread="rye")
 	bakery.fails[_INSTALL] = "pip refused flour==2.0"
 	install_what_arrived_py_module.install_what_arrived()
-	assert install_what_arrived_py_module.unfinished_since() == installed
+	assert install_what_arrived_py_module.install_after_merge(_update("current"))["was"] == installed
 	bakery.fails.clear()
 	held = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="held", reason="no flour")
 	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict([held])
 	assert not install_what_arrived_py_module.install_what_arrived()["ok"]
-	assert install_what_arrived_py_module.unfinished_since() is None
+	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
 
 
 # Somebody closes the terminal after the last step, before the report is out.
@@ -357,7 +395,7 @@ def test_an_installation_without_a_report_is_left_to_the_next_update(bakery: _Gr
 	with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
 		patch.setattr(stub_artifacts_py_module, "named_artifacts", closed)
 		install_what_arrived_py_module.install_what_arrived()
-	assert install_what_arrived_py_module.unfinished_since() == installed
+	assert install_what_arrived_py_module.install_after_merge(_update("current"))["was"] == installed
 
 
 # The rye arrives while the oven still heats for the bread before it.
@@ -371,16 +409,26 @@ def test_what_arrives_during_an_installation_is_left_to_the_next_update(bakery: 
 
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", meanwhile)
 	install_what_arrived_py_module.install_what_arrived()
-	assert install_what_arrived_py_module.unfinished_since() == installed
+	assert install_what_arrived_py_module.install_after_merge(_update("current"))["was"] == installed
 
 
 # Nobody installed here yet, or the history that held the noted commit was taken back.
 def test_without_a_noted_commit_nothing_is_left_to_finish(bakery: _Grove, test_grove: Path) -> None:
 	_deliver(test_grove, bread="rye")
-	assert install_what_arrived_py_module.unfinished_since() is None
+	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
 	install_what_arrived_py_module.install_what_arrived()
 	(test_grove / ".cache/installed-commit").write_text("0" * 40, encoding="utf-8")
-	assert install_what_arrived_py_module.unfinished_since() is None
+	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
+
+
+# What an update reports before anything is installed.
+def _update(status: str) -> dict:
+	head = version_control_py_module.current_commit()
+	return {"ok": status != "conflict", "status": status, "head": head, "commit": head}
+
+
+def _titles(result: dict) -> list[str]:
+	return [landing["title"] for landing in result["landings"]]
 
 
 def _bake(root: Path, *, bread: str) -> str:
@@ -390,10 +438,11 @@ def _bake(root: Path, *, bread: str) -> str:
 
 # A `@Landing` with one bread, which moves the files of the bakery and installs nothing.
 def _deliver(root: Path, *, bread: str) -> None:
-	def git(*args: str) -> None:
-		subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True, capture_output=True)
-
-	git("switch", "-qc", "delivery")
+	_git("switch", "-qC", "delivery", root=root)
 	_bake(root, bread=bread)
-	git("switch", "-q", "-")
-	git("merge", "-q", "--no-ff", "-m", f"Deliver {bread}", "delivery")
+	_git("switch", "-q", "-", root=root)
+	_git("merge", "-q", "--no-ff", "-m", f"Deliver {bread}", "delivery", root=root)
+
+
+def _git(*args: str, root: Path) -> None:
+	subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True, capture_output=True)

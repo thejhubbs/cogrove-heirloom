@@ -84,7 +84,7 @@ If you sync directly in the `@Grove`, tell `@The User` that the files will chang
 
 Run `pycli sync_a_grove_py_script --reviewed-head <head> --reviewed-commit <commit>` using both full ids from the preview. On `conflict`, repeat that call with `--open` to open the merge for the files that need your judgment.
 
-On `preview_changed`, preview again in the chosen folder. Planting a `@Work Grove` can change the starting point, and new work may have arrived at the source. Show `@The User` what changed and confirm the revised sync before merging with both new ids.
+On `preview_changed`, preview again in the chosen folder. Planting a `@Work Grove` can change the starting point, and new work may have arrived at the source. A sync that was cut off after its merge changed the starting point as well, and the next sync in the same folder finishes it. Show `@The User` what changed and confirm the revised sync before merging with both new ids.
 
 If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
 
@@ -116,7 +116,7 @@ A file that changes substantially can be hard to recognize after a move. When a 
 
 If the file moved, carry the change from `@The User` to the new location unless it is already there, then delete the old file. If the `@Heirloom` dropped the file entirely, tell `@The User` what they changed in it and ask whether to keep it as their own.
 
-After the merge, follow `@Version Control - From a Terminal` to compare files. Look for moves in the `@Heirloom` between `since` and `commit`, and changes in the `@Grove` between `since` and the `head` from the preview.
+After the merge, follow `@Version Control - From a Terminal` to compare files. Look for moves in the `@Heirloom` between `since` and `commit`, and changes in the `@Grove` between `since` and `was`.
 
 For each file on both lists, verify that the old path is gone and the new file contains the change from `@The User`. If the merge missed a move, reapply the change at the new location, delete the stray file and use `@Commit a Writeset` to commit both changes.
 

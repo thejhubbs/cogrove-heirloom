@@ -45,6 +45,19 @@ def landings(*, since: str | None, until: str, root: Path | None = None) -> list
 	]
 
 
+def arriving(commit: str, *, head: str, root: Path | None = None) -> dict:
+	since = version_control_py_module.common_commit(left=head, right=commit, root=root)
+	if since is None:
+		return {"commit": commit, "since": None}
+	return {
+		"commit": commit,
+		"since": since,
+		"commits": version_control_py_module.commit_count(since=since, until=commit, root=root),
+		"files": len(version_control_py_module.changed_paths(old=since, new=commit, root=root)),
+		"landings": landings(since=since, until=commit, root=root),
+	}
+
+
 def title_fault(title: str) -> str | None:
 	if "\n" in title:
 		return "a title is one line"
@@ -253,6 +266,7 @@ def merge_in(
 	head = version_control_py_module.current_commit(root=root)
 	if base.get("head", head) != head:
 		raise RuntimeError("The open folder moved while the incoming work was being read. Nothing was merged.")
+	base = {**base, "head": head, "commit": commit}
 	if version_control_py_module.merge_in_progress(root=root):
 		return py_lib_py_module.refused(
 			base,
@@ -262,6 +276,7 @@ def merge_in(
 	if version_control_py_module.is_ancestor(ancestor=commit, descendant=head, root=root):
 		return {**base, "ok": True, "status": "current"}
 
+	base = {**base, **arriving(commit, head=head, root=root)}
 	blocking = version_control_merge_py_module.merge_blockers(commit, head=head, root=root)
 	if blocking:
 		return py_lib_py_module.refused(
@@ -325,9 +340,12 @@ def conclude_merge_in(
 	base: dict,
 	root: Path | None = None,
 ) -> dict:
-	if not version_control_py_module.merge_in_progress(root=root):
+	commit = version_control_py_module.merging_commit(root=root)
+	if commit is None:
 		raise RuntimeError("no merge is open in this folder")
 	head = version_control_py_module.current_commit(root=root)
+	# Read from the open merge, since its source can have moved on.
+	base = {**base, **arriving(commit, head=head, root=root)}
 	marked = version_control_merge_py_module.unresolved_paths(root=root)
 	if marked:
 		return py_lib_py_module.refused(
@@ -395,8 +413,9 @@ def brought_in(base: dict, *, old_head: str, root: Path | None = None) -> dict:
 		**base,
 		"ok": True,
 		"status": "brought_in",
+		"was": old_head,
 		"head": head,
-		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
+		"files": len(version_control_py_module.changed_paths(old=old_head, new=head, root=root)),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}
 

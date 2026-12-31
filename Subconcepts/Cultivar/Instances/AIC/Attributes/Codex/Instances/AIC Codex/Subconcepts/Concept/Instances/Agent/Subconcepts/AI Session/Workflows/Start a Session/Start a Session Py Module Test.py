@@ -191,8 +191,7 @@ def test_on_the_dev_branch_bring_staging_in_is_run(grove: Path) -> None:
 	_on_staging_branch(grove, rel="m.txt", text="m")
 	payload, warnings = _tend()
 	result = payload["bring_staging_in"]
-	assert result["status"] == "brought_in"
-	assert result["changed"] == ["m.txt"]
+	assert (result["status"], result["files"]) == ("brought_in", 1)
 	assert _head(grove) == _head(grove, ref="staging")
 	assert warnings == []
 
@@ -217,8 +216,10 @@ def test_a_landing_from_the_dev_branch_is_brought_in_by_the_next_start(grove: Pa
 	assert _head(grove) == dev_branch
 	assert _head(grove, ref="staging^2") == dev_branch
 	payload, _ = _tend()
-	assert payload["bring_staging_in"]["status"] == "brought_in"
-	assert payload["bring_staging_in"]["changed"] == []
+	arrived = payload["bring_staging_in"]
+	# The `@Landing` is named, and it changed nothing in the folder it came from.
+	assert (arrived["status"], arrived["files"]) == ("brought_in", 0)
+	assert [landing["title"] for landing in arrived["landings"]] == ["Add d"]
 	assert _head(grove, ref="staging") == _head(grove, ref="dev")
 
 

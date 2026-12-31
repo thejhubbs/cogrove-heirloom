@@ -24,17 +24,13 @@ The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `br
 
 ### Exit 1
 
-For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a failure of `@Version Control`, returns only `{"error": <message>}`. If the `@Heirloom - Channel` has already advanced, the message says so.
+For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a failure of `@Version Control`, returns only `{"error": <message>}`. Another run then finishes whatever the first one had moved.
 
 ### The Report
 
-Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
+Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `commit` identifies its commit for the `@Heirloom - Channel`.
 
-In the `brought_in` and `unfinished` results, `was` identifies the local commit before the update, or the noted commit when the sync finishes an update that was cut off, as `@Install What Arrived - After an Update Was Cut Off` describes. The `commits` and `files` fields count the incoming commits and the files they changed.
-
-`landings` lists the `commit` and `title` of each incoming `@Landing`, newest first. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
-
-`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files.
+The `brought_in` and `unfinished` results say what arrived. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
 `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`. Each `command_line` runs in the `@Heirloom`. A tracked file in `left_changed` would block the next sync.
 
@@ -50,7 +46,7 @@ In the `brought_in` and `unfinished` results, `was` identifies the local commit 
 
 #### Means
 
-The `@Heirloom - Channel` advanced to the remote commit and all required steps finished.
+The `@Heirloom - Channel` is at the remote commit and all required steps finished.
 
 #### Keys
 
@@ -68,7 +64,7 @@ The local and remote commits for the `@Heirloom - Channel` already match and no 
 
 #### Means
 
-The `@Heirloom - Channel` advanced, but at least one step is `failed` or `held`. Finish as `@Install What Arrived - What Is Left Is Said` describes.
+The `@Heirloom - Channel` is at the remote commit, but at least one step is `failed` or `held`. Finish as `@Install What Arrived - What Is Left Is Said` describes.
 
 #### Keys
 
@@ -83,6 +79,16 @@ The `@Heirloom` has local commits missing from the remote, changes to tracked fi
 #### Keys
 
 `commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
+
+### busy
+
+#### Means
+
+This run changed nothing because another update holds the merge lock for this folder.
+
+#### Keys
+
+`reason`.
 
 ### packages_busy
 

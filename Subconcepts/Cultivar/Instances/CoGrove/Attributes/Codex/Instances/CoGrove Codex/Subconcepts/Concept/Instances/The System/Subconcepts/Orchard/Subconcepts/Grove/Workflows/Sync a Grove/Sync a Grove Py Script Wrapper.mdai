@@ -128,7 +128,7 @@ Every result includes `folder`, the target folder. Except for `heirloom` and `no
 
 The `source` field names the source folder or link without a sign-in embedded in the URL. The results for `heirloom`, `no_orchard`, `--conclude` and `--abort` omit `source`. After reading the `@Heirloom`, `@Sync a Grove Py Script` returns its current commit in `commit`. With `--conclude`, the incoming `commit` comes from the open merge itself.
 
-A sync describes what is arriving, as does a preview that finds new work. The `since` field marks the last time the `@Grove` took in the `@Heirloom` by naming the newest commit the current `@Version Control Branch` and the `@Heirloom - Channel` share. The `commits` and `files` fields count incoming commits and the files they changed. The `landings` list gives the `commit` and `title` of each incoming `@Landing`, newest first.
+A sync describes what is arriving, as does a preview that finds new work. The fields `since`, `commits`, `files` and `landings` follow `@Grove Version Control Py Module Wrapper - arriving`, so `since` marks the last time the `@Grove` finished taking in the `@Heirloom`.
 
 ---
 
@@ -140,7 +140,7 @@ A sync describes what is arriving, as does a preview that finds new work. The `s
 
 #### Means
 
-Nothing changed because the current `@Version Control Branch` already contains the `@Heirloom` commit. A sync also found no update left to finish under `@Install What Arrived - After an Update Was Cut Off`.
+Nothing changed because the current `@Version Control Branch` already contains the `@Heirloom` commit and no sync is left to finish under `@Install What Arrived - After an Update Was Cut Off`.
 
 ### behind
 
@@ -148,11 +148,11 @@ Nothing changed because the current `@Version Control Branch` already contains t
 
 #### Means
 
-Only `--preview` returns `behind`, which means the `@Heirloom` has work missing from the current `@Version Control Branch`. The preview merged nothing.
+Only `--preview` returns `behind`, which means the `@Heirloom` has work that the current `@Version Control Branch` has yet to take in, or that a sync took in and never installed. The preview merged nothing.
 
 #### Keys
 
-The result includes `since`, `commits`, `files` and `landings`. The `fast_forward` flag is true if the current `@Version Control Branch` has no commits of its own. The `conflicts` list names each file the merge could not settle. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
+The result includes `since`, `commits`, `files` and `landings`. The `conflicts` list names each file the merge could not settle. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
 
 ### brought_in
 
@@ -164,7 +164,7 @@ The current `@Version Control Branch` now contains the `@Heirloom` commit and no
 
 #### Keys
 
-The result describes what arrived under `### The Report`. The fields `changed` and `stranded_artifacts` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+The result describes what arrived under `### The Report`. The fields `was`, `files` and `stranded_artifacts` follow `@Grove Version Control Py Module Wrapper - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
 ### unfinished
 
@@ -220,7 +220,7 @@ Files conflict, and no merge was opened.
 
 #### Means
 
-Work that the merge would include by mistake blocks it, as does any uncommitted file the `@Heirloom` also changed. No merge opened.
+Work that the merge would include by mistake blocks it, as does an uncommitted change to a tracked file the `@Heirloom` also changed. No merge opened.
 
 #### Keys
 
@@ -240,7 +240,7 @@ The result includes `reason` and an `in_the_way` list of paths that would be ove
 
 #### Means
 
-This run changed nothing because another run of `@Sync a Grove` or `@Bring Staging In` holds the merge lock for this folder.
+This run changed nothing because another update holds the merge lock for this folder.
 
 #### Keys
 

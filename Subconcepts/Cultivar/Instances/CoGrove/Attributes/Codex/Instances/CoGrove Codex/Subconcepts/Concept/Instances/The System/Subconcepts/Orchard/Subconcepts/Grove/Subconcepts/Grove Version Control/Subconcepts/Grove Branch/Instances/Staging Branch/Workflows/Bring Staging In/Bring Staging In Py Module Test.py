@@ -141,10 +141,21 @@ def test_a_run_finishes_what_one_that_was_cut_off_had_brought_in(grove: Path, in
 	_on_staging_branch(grove, change=lambda side: _land(side, name="alpha"))
 	_git("merge", "-q", "--ff-only", "staging", root=grove)
 	result = bring_staging_in_py_module.bring_staging_in()
-	assert (result["ok"], result["status"]) == (True, "brought_in")
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert (result["ok"], result["status"], result["files"]) == (True, "brought_in", 1)
+	assert [landing["title"] for landing in result["landings"]] == ["alpha"]
 	assert [step["step"] for step in result["steps"]] == ["oven"]
 	assert [run["head"] for run in install.runs] == [_head(grove, ref="staging")]
+
+
+# Alpha was made in this folder and has landed since. The `@Landing` comes back with no file in it.
+def test_ones_own_landing_brings_no_file(grove: Path) -> None:
+	_write(grove, rel=".cache/installed-commit", text=_head(grove))
+	_add_concept(grove, name="alpha")
+	was = _head(grove)
+	_on_staging_branch(grove, change=lambda side: _git("merge", "-q", "--no-ff", "-m", "alpha", "dev", root=side))
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert (result["status"], result["was"], result["commits"], result["files"]) == ("brought_in", was, 1, 0)
+	assert [landing["title"] for landing in result["landings"]] == ["alpha"]
 
 
 def test_a_folder_with_no_commit_of_its_own_fast_forwards(
@@ -154,7 +165,7 @@ def test_a_folder_with_no_commit_of_its_own_fast_forwards(
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
 	assert _head(grove) == _head(grove, ref="staging")
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert result["files"] == 1
 	assert [run["name"] for run in install.runs] == [_ARRIVAL]
 	assert [step["step"] for step in result["steps"]] == ["oven"]
 	assert result["left_changed"] == []
@@ -187,7 +198,7 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert f"`pycli {_ARRIVAL}`" in result["reason"]
 	assert result["left_changed"] == ["README.md"]
 	# What was brought in stays, merged and committed.
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert result["files"] == 1
 	assert _head(grove) == result["head"]
 	assert _git("merge-base", "--is-ancestor", "staging", "HEAD", root=grove) == ""
 	assert not version_control_py_module.merge_in_progress()
@@ -214,7 +225,7 @@ def test_independent_additions_take_one_merge_commit(grove: Path) -> None:
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("log", "-1", "--format=%s", root=grove).strip() == "Merge branch 'staging' into dev"
 	assert _git("rev-list", "--parents", "-n", "1", "HEAD", root=grove).split() == [result["head"], mine, theirs]
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert (result["was"], result["commit"], result["files"]) == (mine, theirs, 1)
 	for name in ("alpha", "beta"):
 		assert _git("show", f"HEAD:concepts/{name}.txt", root=grove) == name
 
@@ -274,7 +285,7 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", meanwhile)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["staging_branch"] == reviewed
+	assert result["commit"] == reviewed
 	assert _head(grove, ref="staging") != reviewed
 	assert _head(grove, ref="HEAD^2") == reviewed
 	assert (grove / "concepts/first.txt").exists()
@@ -401,25 +412,28 @@ def test_a_file_git_does_not_track_at_an_arriving_path_opens_nothing(
 	# Git writes a tracked file over an ignored one without a word, whether
 	# the merge is a true one or a fast-forward.
 	(grove / ".git" / "info" / "exclude").write_text("local.cfg\n", encoding="utf-8")
-	_write(grove, rel="local.cfg", text="mine alone\n")
+	mine = ["local.cfg", "note.txt"]
 
-	def track_it(side: Path) -> None:
-		_write(side, rel="local.cfg", text="shared\n")
-		_git("add", "-f", "local.cfg", root=side)
-		_git("commit", "-q", "-m", "a shared config", root=side)
+	def track_them(side: Path) -> None:
+		for rel in mine:
+			_write(side, rel=rel, text="shared\n")
+		_git("add", "-f", *mine, root=side)
+		_git("commit", "-q", "-m", "a shared config and note", root=side)
 
-	_on_staging_branch(grove, change=track_it)
+	_on_staging_branch(grove, change=track_them)
 	if own_commit:
 		_add_concept(grove, name="beta")
+	for rel in mine:
+		_write(grove, rel=rel, text="mine alone\n")
 	head = _head(grove)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "in_the_way"
 	assert result["ok"] is False
-	assert result["in_the_way"] == ["local.cfg"]
-	assert "local.cfg" in result["reason"]
+	assert result["in_the_way"] == mine
+	assert "local.cfg, note.txt" in result["reason"]
 	assert not version_control_py_module.merge_in_progress()
 	assert _head(grove) == head
-	assert (grove / "local.cfg").read_text(encoding="utf-8") == "mine alone\n"
+	assert [(grove / rel).read_text(encoding="utf-8") for rel in mine] == ["mine alone\n"] * 2
 
 
 def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
@@ -615,7 +629,7 @@ def test_the_staging_branch_follows_the_remote_before_it_is_brought_in(grove: Pa
 	assert result["status"] == "brought_in"
 	assert result["fetched"] is True
 	assert "fetch_error" not in result
-	assert result["staging_branch"] == landed
+	assert result["commit"] == landed
 	assert _head(grove, ref="staging") == landed
 	assert _head(grove) == landed
 	# `@Bring Staging In` leaves the `@Main Branch` alone.

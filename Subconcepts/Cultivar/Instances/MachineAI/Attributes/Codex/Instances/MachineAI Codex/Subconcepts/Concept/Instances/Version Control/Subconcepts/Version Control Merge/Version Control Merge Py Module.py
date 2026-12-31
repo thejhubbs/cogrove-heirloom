@@ -15,7 +15,7 @@ def merge_blockers(commit: str, *, head: str, root: Path | None = None) -> list[
 	if base is None:
 		raise RuntimeError("The two versions share no history.")
 	incoming = set(version_control_py_module.changed_paths(old=base, new=commit, root=root))
-	unfinished = set(version_control_py_module.uncommitted_paths(root=root))
+	unfinished = set(version_control_py_module.uncommitted_paths(tracked_only=True, root=root))
 	return sorted(set(git_py_module.prepared_paths(root=root)) | (unfinished & incoming))
 
 

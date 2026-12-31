@@ -81,7 +81,7 @@ Nothing changed because the current `@Version Control Branch` already contains e
 
 #### Means
 
-This run changed nothing because another run of `@Bring Staging In` with or without a flag, or of `@Sync a Grove`, already holds the merge lock for this folder.
+This run changed nothing because another update holds the merge lock for this folder.
 
 #### Keys
 
@@ -97,7 +97,7 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 #### Keys
 
-The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
+`@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`.
 
 `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
@@ -127,7 +127,7 @@ As requested with `--open`, the merge remains open for you to resolve the confli
 
 #### Means
 
-Work that the merge would include by mistake blocks it, as does any uncommitted file the `@Staging Branch` also changed. No merge opened.
+Work that the merge would include by mistake blocks it, as does an uncommitted change to a tracked file the `@Staging Branch` also changed. No merge opened.
 
 #### Keys
 

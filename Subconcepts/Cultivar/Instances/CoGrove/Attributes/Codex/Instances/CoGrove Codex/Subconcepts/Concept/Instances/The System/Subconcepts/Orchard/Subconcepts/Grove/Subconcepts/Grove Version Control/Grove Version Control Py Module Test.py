@@ -352,6 +352,32 @@ def test_a_landing_is_a_merge_commit_on_the_staging_branch_itself(grove: Path) -
 	assert grove_version_control_py_module.landings(since=second, until="HEAD") == []
 
 
+# Two `@Landing`s, the later one arriving in a folder that holds the first and work of its own.
+def test_what_a_commit_brings_is_counted_from_the_last_one_both_sides_share(grove: Path) -> None:
+	def land(name: str) -> str:
+		_git("switch", "-q", "-c", name, "shop", root=grove)
+		_write(grove, rel=f"{name}.txt")
+		_git("add", f"{name}.txt", root=grove)
+		_commit(grove, message=f"bake {name}")
+		_git("switch", "-q", "shop", root=grove)
+		_git("merge", "-q", "--no-ff", "-m", name, name, root=grove)
+		return _git("rev-parse", "HEAD", root=grove).strip()
+
+	_git("switch", "-q", "-c", "shop", root=grove)
+	rye = land("rye")
+	_git("switch", "-q", "-c", "mine", root=grove)
+	head = _commit(grove, message="my own")
+	_git("switch", "-q", "shop", root=grove)
+	spelt = land("spelt")
+	assert grove_version_control_py_module.arriving(spelt, head=head) == {
+		"commit": spelt, "since": rye, "commits": 2, "files": 1, "landings": [{"commit": spelt, "title": "spelt"}],
+	}
+	# Work that was never copied from here shares no commit to count from.
+	_git("switch", "-q", "--orphan", "elsewhere", root=grove)
+	other = _commit(grove, message="another bakery")
+	assert grove_version_control_py_module.arriving(other, head=head) == {"commit": other, "since": None}
+
+
 def test_a_release_is_a_tag_of_the_letter_and_a_major_and_a_minor_number(grove: Path) -> None:
 	first = _git("rev-parse", "HEAD", root=grove).strip()
 	_git("tag", "v0.0", root=grove)

@@ -70,10 +70,6 @@ The sync lists the tag of each `@Release` the `@Heirloom - Channel` passed.
 
 As in `@Bring Staging In - An Artifact Stays Behind`, the sync names each `Artifacts/` folder left at a path where the update removed every tracked file. The sync moves none of these folders.
 
-### Artifacts Wanted
-
-The sync lists each `@Artifact` missing from the `@Heirloom` according to `@Stub Artifacts - The List Is Read`.
-
 ---
 
 ## Each `@Grove` Is Offered

@@ -86,9 +86,9 @@ To try it, import `@Install Dependencies Py Module` inside a function of `@Depen
 
 ### After every update ended the same way
 
-`@Agent`s who had not written the code then read the whole of it. The work around an update still had several ends. Planting, syncing and bringing staging in each finished an installation in its own words, and only some of them named a missing `@Artifact`. An update that was cut off after the files arrived stayed unfinished. Stopping a call with SIGTERM skipped every undo, and an install that had to wait could put earlier versions over a newer commit.
+`@Agent`s who had not written the code then read the whole of it. The work around an update still had several ends. Planting, syncing and bringing staging in each finished an installation in its own words, and only some of them named a missing `@Artifact` or the `@Landing`s that arrived. An update that was cut off after the files arrived stayed unfinished. Stopping a call with SIGTERM skipped every undo and could leave the files of a merge half moved. An install that had to wait could put earlier versions over a newer commit.
 
-Each of those now ends in `@Install What Arrived`, which names what is missing and finishes an update that was cut off. A stopped call puts back what it had moved, and an install stops when a commit changes the versions it fetched. `@Py Lib` holds the one way to refuse that several modules had copied.
+Planting, syncing and bringing staging in now each end in `@Install What Arrived`, which names what is missing and finishes an update that was cut off. Every update merges through `@Grove Version Control`, which gives one account of what arrived. A stop now waits until `@Git` has finished its work on the `@Machine`, and a stopped call puts back what it had set aside. An install stops when a commit changes the versions it fetched. `@Py Lib` holds the one way to refuse that several modules had copied.
 
 To try it, delete the `.dist-info` folder of one package from `.venv` in a `@Trial Work Grove`, run `pycli install_dependencies_py_script` and stop it with SIGTERM while pip works. The previous environment comes back, and `.cache` keeps no half-made folder.
 

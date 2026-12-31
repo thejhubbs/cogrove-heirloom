@@ -76,15 +76,34 @@ def test_nothing_new_is_a_clean_result_and_changes_nothing(orchard: _Orchard) ->
 # The last sync was cut off once the files had arrived, and nothing has arrived since.
 # The copy in the `@Heirloom` runs the next one.
 def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard, monkeypatch) -> None:
+	_commit(orchard.grove, files={"mine.txt": "my own\n"}, message="A file of my own")
 	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
 	arrived = orchard.land("a-new-page", files={"page.txt": "new\n"})
-	_git("pull", "-q", "--ff-only", str(orchard.heirloom), "HEAD", root=orchard.grove)
+	_git("pull", "-q", "--no-rebase", str(orchard.heirloom), "HEAD", root=orchard.grove)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
+	preview = sync_a_grove_py_module.preview_sync(folder=orchard.grove)
+	assert (preview["status"], preview["conflicts"]) == ("behind", [])
 	result = orchard.sync()
 	assert (result["ok"], result["status"], result["commit"]) == (True, "brought_in", arrived)
-	assert result["changed"] == ["page.txt"]
+	assert ([landing["title"] for landing in result["landings"]], result["commits"], result["files"]) == (["a-new-page"], 2, 1)
+	assert {key: preview[key] for key in ("since", "commits", "files", "landings")}.items() <= result.items()
 	assert [step["step"] for step in result["steps"]] == ["oven"]
 	assert orchard.arrived_in == [orchard.grove]
+
+
+# The `@Dev Branch` holds the `@Landing`, and `@The User` is on a branch of their own that
+# took in other work instead.
+def test_a_preview_answers_for_the_branch_that_is_open(orchard: _Orchard) -> None:
+	parted = _head(orchard.grove)
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	orchard.sync()
+	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
+	_git("switch", "-qc", "side", parted, root=orchard.grove)
+	_commit(orchard.grove, files={"side.txt": "mine\n"}, message="Work on the side")
+	_git("switch", "-qc", "mine", parted, root=orchard.grove)
+	_git("merge", "-q", "--no-ff", "-m", "Take in the side", "side", root=orchard.grove)
+	preview = sync_a_grove_py_module.preview_sync(folder=orchard.grove)
+	assert (preview["status"], [landing["title"] for landing in preview["landings"]]) == ("behind", ["a-new-page"])
 
 
 # A `@Grove` that was synced once is asked again, and then a second `@Landing` arrives.
@@ -315,8 +334,15 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 	arrived = orchard.land("a-new-concept", files={"theirs.txt": "theirs"})
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
 	heirloom_was = _refs(orchard.heirloom)
+	_write(orchard.grove / "draft.txt", text="my own")
+
+	def heat(name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
+		_write(root / "oven.txt", text="hot")
+		return orchard.run_py_script(name, root=root, args=args)
+
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", heat)
 	result = sync_a_grove_py_module.sync_a_grove(folder=orchard.grove)
-	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
+	assert (result["status"], result["folder"], result["left_changed"]) == ("brought_in", str(orchard.grove), ["oven.txt"])
 	assert result["head"] == _head(orchard.grove)
 	assert _parents(orchard.grove) == [mine, arrived]
 	assert orchard.arrived_in == [orchard.grove]
@@ -442,7 +468,7 @@ def test_a_preview_says_what_would_arrive_and_changes_nothing(orchard: _Orchard)
 	# Newest first, each by the name it landed under.
 	assert [landing["title"] for landing in result["landings"]] == ["a-new-concept", "a-new-readme"]
 	assert result["landings"][1]["commit"] == first
-	assert (result["commits"], result["fast_forward"]) == (4, False)
+	assert result["commits"] == 4
 	assert result["conflicts"] == ["README.md"]
 	assert result["deleted_cultivars"] == []
 	assert _refs(orchard.grove) == was

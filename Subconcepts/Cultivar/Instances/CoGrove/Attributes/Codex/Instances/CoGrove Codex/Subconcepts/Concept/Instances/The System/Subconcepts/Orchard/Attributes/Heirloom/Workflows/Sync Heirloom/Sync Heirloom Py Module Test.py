@@ -9,6 +9,7 @@ import pytest
 
 import py_bootstrap
 import dependency_py_module
+import grove_version_control_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
@@ -95,14 +96,15 @@ def test_nothing_new_is_a_clean_result_and_runs_nothing(orchard: _Orchard) -> No
 	was = _head(orchard.heirloom)
 	result = orchard.sync()
 	assert (result["ok"], result["status"]) == (True, "current")
-	assert (result["head"], result["remote"]) == (was, was)
+	assert (result["head"], result["commit"]) == (was, was)
 	assert _head(orchard.heirloom) == was
 	assert orchard.machine.ran == []
 
 
-# The last sync was cut off after the files arrived, and nothing has landed since. What
-# arrived needs an oven, and nobody has heard of either yet.
-def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard) -> None:
+# The last sync was cut off after the files arrived. What arrived needs an oven, and
+# nobody has heard of either yet, whether or not another page has landed since.
+@pytest.mark.parametrize("since", [[], ["a-second-page"]])
+def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard, since: list[str]) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	was = orchard.sync()["head"]
 	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
@@ -112,14 +114,16 @@ def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orch
 	with pytest.raises(KeyboardInterrupt):
 		orchard.sync()
 	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
+	for name in since:
+		orchard.land(name, files={f"{name}.txt": "new\n"})
 	orchard.machine.cut_off_at = None
 	orchard.machine.ran.clear()
 	result = orchard.sync()
 	assert (result["ok"], result["status"], result["was"]) == (True, "brought_in", was)
-	assert [landing["title"] for landing in result["landings"]] == ["a-newer-package"]
+	assert [landing["title"] for landing in result["landings"]] == [*since, "a-newer-package"]
 	assert _states(result) == {"dependencies": "done", "oven": "done", "check": "done"}
 	assert result["findings"] == [oven]
-	assert orchard.machine.ran == [_ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.machine.ran == [*(_CHECK for _ in since), _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert orchard.sync()["status"] == "current"
 
 
@@ -209,6 +213,18 @@ def test_a_remote_out_of_reach_is_said_and_changes_nothing(orchard: _Orchard) ->
 	# Git's own reason, in one line.
 	assert "does not appear to be a git repository" in result["reason"]
 	assert "\n" not in result["reason"]
+	assert _head(orchard.heirloom) == was
+	assert orchard.machine.ran == []
+
+
+# Another run holds the folder's turn.
+def test_a_second_run_in_the_folder_touches_nothing(orchard: _Orchard) -> None:
+	was = _head(orchard.heirloom)
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	with grove_version_control_py_module.merge_turn(root=orchard.heirloom) as mine:
+		assert mine is True
+		result = orchard.sync()
+	assert (result["ok"], result["status"]) == (False, "busy")
 	assert _head(orchard.heirloom) == was
 	assert orchard.machine.ran == []
 
