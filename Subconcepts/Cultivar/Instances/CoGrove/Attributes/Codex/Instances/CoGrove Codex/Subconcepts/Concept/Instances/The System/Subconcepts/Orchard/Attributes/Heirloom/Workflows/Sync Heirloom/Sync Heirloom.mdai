@@ -86,7 +86,7 @@ A cloned `@Grove` takes changes from its own remote and gets no offer under `@Sy
 
 ## Nothing New
 
-If the `@Heirloom` already matches the remote, the sync reports success and says the `@Heirloom` is up to date without installing or restarting anything.
+If the `@Heirloom` already matches the remote, the sync finishes any update left under `@Install What Arrived - After an Update Was Cut Off`. With no such update, the sync reports success and says the `@Heirloom` is up to date without installing or restarting anything.
 
 ---
 

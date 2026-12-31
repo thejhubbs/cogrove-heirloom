@@ -218,7 +218,6 @@ def test_a_landing_from_the_dev_branch_is_brought_in_by_the_next_start(grove: Pa
 	assert _head(grove, ref="staging^2") == dev_branch
 	payload, _ = _tend()
 	assert payload["bring_staging_in"]["status"] == "brought_in"
-	assert payload["bring_staging_in"]["fast_forward"] is True
 	assert payload["bring_staging_in"]["changed"] == []
 	assert _head(grove, ref="staging") == _head(grove, ref="dev")
 

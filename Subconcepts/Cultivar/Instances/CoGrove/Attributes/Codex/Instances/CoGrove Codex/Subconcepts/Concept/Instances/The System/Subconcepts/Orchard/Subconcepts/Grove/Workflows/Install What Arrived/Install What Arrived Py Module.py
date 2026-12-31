@@ -4,6 +4,7 @@ from pathlib import Path
 import py_bootstrap
 
 import dependency_py_module
+import grove_version_control_py_module
 import heading_hook_py_module
 import py_cli_py_module
 import py_lib_py_module
@@ -24,6 +25,8 @@ _PY_SCRIPT = "install_what_arrived_py_script"
 _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK_FLAG = "--check"
+# Names the commit of the last installation in which no step failed.
+_INSTALLED_COMMIT = ".cache/installed-commit"
 # How long a reason runs before it is cut. What a failed `@Command - Run` says
 # usually ends with its cause, so a cut keeps more of the end than the start.
 _REASON = 400
@@ -112,6 +115,7 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 	# be rebuilding the one this process runs in, and what follows it has to read
 	# the code that arrived.
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
+	commit = py_lib_py_module.CommittedFiles(root=root).commit
 	installed, dependencies = _run("dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
 		concepts = [step(
@@ -134,10 +138,14 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 		"install_dependencies": installed,
 		"check": checked,
 		"findings": findings,
+		**_artifacts_wanted(root),
 	}
 	if not report["ok"]:
 		report["reason"] += f". After clearing the cause, retry `pycli {_PY_SCRIPT}` so this commit chooses the steps."
-	return {**report, **_artifacts_wanted(root)}
+	# Last, since an update cut off before its report has more to say.
+	if all(taken["state"] != FAILED for taken in steps):
+		py_lib_py_module.write_whole(root / _INSTALLED_COMMIT, text=commit)
+	return report
 
 
 def verdict(steps: list[dict]) -> dict:
@@ -182,7 +190,25 @@ def install_in_updated_grove(*, root: Path | None = None) -> dict:
 	return {**verdict([attempt]), "findings": []}
 
 
+# An update moves the files before it installs. A merge after the noted commit
+# came with one that was cut off there, or in which a step failed. Each
+# `@Landing` is a merge, so one that arrived by fast-forward shows as well.
+def unfinished_since(*, root: Path | None = None) -> str | None:
+	noted = (root or py_bootstrap.GROVE_FOLDER_ROOT) / _INSTALLED_COMMIT
+	if not noted.is_file():
+		return None
+	commit = version_control_py_module.commit_of(noted.read_text(encoding="utf-8"), id_only=True, root=root)
+	if commit is None:
+		return None
+	head = version_control_py_module.current_commit(root=root)
+	return commit if grove_version_control_py_module.landings(since=commit, until=head, root=root) else None
+
+
 def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
+	since = unfinished_since(root=root) if result["status"] == "current" else None
+	if since is not None:
+		# The update that brought this in never said what it was.
+		result = grove_version_control_py_module.brought_in(result, old_head=since, root=root)
 	if result["status"] != "brought_in":
 		return result
 	before = set(version_control_py_module.uncommitted_paths(root=root))

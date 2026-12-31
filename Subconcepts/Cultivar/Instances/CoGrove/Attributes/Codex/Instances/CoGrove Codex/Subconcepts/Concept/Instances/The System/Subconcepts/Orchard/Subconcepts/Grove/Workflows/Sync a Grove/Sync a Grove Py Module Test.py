@@ -63,6 +63,7 @@ def test_a_grove_takes_what_arrived_in_the_heirloom_and_keeps_its_own_work(
 #
 # Nothing has arrived since the `@Grove` last took the `@Heirloom` in.
 def test_nothing_new_is_a_clean_result_and_changes_nothing(orchard: _Orchard) -> None:
+	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
 	_commit(orchard.grove, files={"mine.txt": "my own\n"}, message="A file of my own")
 	was = _refs(orchard.grove)
 	result = orchard.sync()
@@ -70,6 +71,20 @@ def test_nothing_new_is_a_clean_result_and_changes_nothing(orchard: _Orchard) ->
 	assert result["commit"] == _head(orchard.heirloom)
 	assert _refs(orchard.grove) == was
 	assert orchard.arrived_in == []
+
+
+# The last sync was cut off once the files had arrived, and nothing has arrived since.
+# The copy in the `@Heirloom` runs the next one.
+def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard, monkeypatch) -> None:
+	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
+	arrived = orchard.land("a-new-page", files={"page.txt": "new\n"})
+	_git("pull", "-q", "--ff-only", str(orchard.heirloom), "HEAD", root=orchard.grove)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
+	result = orchard.sync()
+	assert (result["ok"], result["status"], result["commit"]) == (True, "brought_in", arrived)
+	assert result["changed"] == ["page.txt"]
+	assert [step["step"] for step in result["steps"]] == ["oven"]
+	assert orchard.arrived_in == [orchard.grove]
 
 
 # A `@Grove` that was synced once is asked again, and then a second `@Landing` arrives.
@@ -93,7 +108,7 @@ def test_a_grove_with_no_work_of_its_own_moves_forward_onto_the_heirlooms_commit
 ) -> None:
 	arrived = orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
-	assert (result["status"], result["fast_forward"]) == ("brought_in", True)
+	assert result["status"] == "brought_in"
 	assert _head(orchard.grove) == arrived
 	assert orchard.arrived_in == [orchard.grove]
 

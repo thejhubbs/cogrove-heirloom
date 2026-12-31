@@ -100,6 +100,29 @@ def test_nothing_new_is_a_clean_result_and_runs_nothing(orchard: _Orchard) -> No
 	assert orchard.machine.ran == []
 
 
+# The last sync was cut off after the files arrived, and nothing has landed since. What
+# arrived needs an oven, and nobody has heard of either yet.
+def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard) -> None:
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	was = orchard.sync()["head"]
+	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
+	oven = _finding("commands", detail="oven is not on PATH")
+	orchard.machine.before = orchard.machine.after = [oven]
+	orchard.machine.cut_off_at = _ARRIVED
+	with pytest.raises(KeyboardInterrupt):
+		orchard.sync()
+	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
+	orchard.machine.cut_off_at = None
+	orchard.machine.ran.clear()
+	result = orchard.sync()
+	assert (result["ok"], result["status"], result["was"]) == (True, "brought_in", was)
+	assert [landing["title"] for landing in result["landings"]] == ["a-newer-package"]
+	assert _states(result) == {"dependencies": "done", "oven": "done", "check": "done"}
+	assert result["findings"] == [oven]
+	assert orchard.machine.ran == [_ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.sync()["status"] == "current"
+
+
 # `@The User` edited a file the `@Heirloom` tracks, and a `@Staging Changeset` has landed.
 def test_a_changed_tracked_file_is_refused_by_name_and_nothing_moves(orchard: _Orchard) -> None:
 	was = _head(orchard.heirloom)
@@ -545,6 +568,7 @@ class _Machine:
 		self.ran: list[str] = []
 		self.ran_in: list[Path] = []
 		self.fails: dict[str, str] = {}
+		self.cut_off_at: str | None = None
 		# What a `@Py Script` writes into the folder it runs in.
 		self.writes: dict[str, dict[str, str]] = {}
 		# What the folder's check finds before the `@Heirloom - Channel` moves, and after.
@@ -555,6 +579,8 @@ class _Machine:
 	def run_py_script(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		self.ran_in.append(root)
+		if self.ran[-1] == self.cut_off_at:
+			raise KeyboardInterrupt
 		if self.ran[-1] == _CHECK:
 			name = _CHECK
 		if name in self.fails:

@@ -895,6 +895,72 @@ dict
 
 ---
 
+## brought_in
+
+Report what changed in the folder since `old_head`. The changes are already part of the current `@Version Control Branch`.
+
+### Use
+
+```
+brought_in(
+	<base>,
+	old_head=<old_head>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### base
+
+##### Description
+
+The keys to include in the result. The current commit replaces any `head` in `base`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### old_head
+
+##### Description
+
+The commit the report starts from.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+Use the `@Folder` of the `@Grove - Primary` or a `@Work Grove`, defaulting to the folder where the code runs.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+`base` with `ok`, `status`, `head`, `changed` and `stranded_artifacts` as `@Bring Staging In Py Script Wrapper - Status Table - brought_in` describes them.
+
+#### Type
+
+dict
+
+---
+
 ## format_commit_message
 
 Format a commit message that names `operation` and the `@Concept` at `target_abs`.

@@ -190,7 +190,7 @@ Under `@Py CLI - Starting a New Call`, each new job or restarted service chooses
 
 In `@Start a Session Py Module Test`, a warning changed along with `@Start a Session Skill`. Under `@Start a Session Py Module Wrapper - read_after_update`, we got both changes even when the update replaced `.venv`. When the new process could not start, the opening still read the new instructions through `@Version Control`. In `@Sync Heirloom Py Module Test`, the updated copy identified a new missing `@Artifact` and the earlier caller could tell which warning was already there.
 
-A held step gave exit code zero with `ok` false. An interruption gave no report. Both kept the merge result. Under `@Install What Arrived - What Is Left Is Said`, look for the step to retry or run the full installation when the report is missing. A second sync can say `current` while services are still down.
+A held step gave exit code zero with `ok` false. An interruption gave no report. Both kept the merge result. Under `@Install What Arrived - What Is Left Is Said`, look for the step to retry. Where the report is missing, the next update finishes the installation and gives it, as `@Install What Arrived - After an Update Was Cut Off` describes.
 
 ### What a Request Sees
 

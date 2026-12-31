@@ -296,7 +296,7 @@ def merge_in(
 		)
 	if fast_forward:
 		version_control_merge_py_module.fast_forward(commit, expected=head, root=root)
-		return _brought_in(base, old_head=head, fast_forward=True, root=root)
+		return brought_in(base, old_head=head, root=root)
 
 	if conflicts and not open_merge:
 		return _merge_conflict(base, label=label, conflicts=conflicts)
@@ -386,23 +386,16 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 
 def _conclude(base: dict, *, old_head: str, root: Path | None) -> dict:
 	version_control_merge_py_module.finish_merge(root=root)
-	return _brought_in(base, old_head=old_head, fast_forward=False, root=root)
+	return brought_in(base, old_head=old_head, root=root)
 
 
-def _brought_in(
-	base: dict,
-	*,
-	old_head: str,
-	fast_forward: bool,
-	root: Path | None,
-) -> dict:
+def brought_in(base: dict, *, old_head: str, root: Path | None = None) -> dict:
 	head = version_control_py_module.current_commit(root=root)
 	return {
 		**base,
 		"ok": True,
 		"status": "brought_in",
 		"head": head,
-		"fast_forward": fast_forward,
 		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}

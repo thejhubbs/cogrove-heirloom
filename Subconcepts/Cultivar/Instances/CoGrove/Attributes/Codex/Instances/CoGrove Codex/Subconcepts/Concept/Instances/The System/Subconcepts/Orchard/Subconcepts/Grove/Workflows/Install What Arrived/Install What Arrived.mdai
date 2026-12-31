@@ -58,6 +58,16 @@ The summary of a `@Landing` can end with steps under "Action needed:". Before cl
 
 Nothing that arrived is taken back when a step fails. Each step that failed or was held back is reported with its reason and the `@Py CLI - Command - Line` that takes it.
 
-Clear the cause of a failed step. For a step held back for judgment, decide whether it may go ahead, ask `@The User` where they could lose something and run its line. Then run `pycli install_what_arrived_py_script` without options in the updated `@Grove` to take whatever is still left. Repeating the update instead finds the files current and leaves the installation unfinished.
+Clear the cause of a failed step. For a step held back for judgment, decide whether it may go ahead, ask `@The User` where they could lose something and run its line. Then run `pycli install_what_arrived_py_script` without options in the updated `@Grove` to take whatever is still left.
 
 If the installer cannot start or cannot give a usable report, the caller keeps the result of the update and names that same line.
+
+---
+
+## After an Update Was Cut Off
+
+An update moves the files before it installs. An update that is stopped in between leaves the installation behind the files and gives no report.
+
+Each installation in which no step failed therefore notes its commit in `.cache/installed-commit`. When an update finds nothing new and a merge has come in since the noted commit, the update installs and reports everything that changed since. The next update tries a failed step again in the same way. A step held back for judgment stays with the `@Agent` who read the report.
+
+In a `@Grove` that has yet to note a commit, an update that finds nothing new leaves the installation alone.

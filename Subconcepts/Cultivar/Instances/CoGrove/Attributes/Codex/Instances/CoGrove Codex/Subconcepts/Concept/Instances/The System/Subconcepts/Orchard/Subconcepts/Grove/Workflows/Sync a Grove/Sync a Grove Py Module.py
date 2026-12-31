@@ -45,8 +45,6 @@ def sync_a_grove(
 					"Run `@Sync a Grove Py Script Wrapper` with `--preview` again."
 				),
 			)
-		if _holds(base, root=root):
-			return {**base, "ok": True, "status": "current"}
 		since = _shared(base, root=root)
 		if since is None:
 			return _no_shared_history(base)

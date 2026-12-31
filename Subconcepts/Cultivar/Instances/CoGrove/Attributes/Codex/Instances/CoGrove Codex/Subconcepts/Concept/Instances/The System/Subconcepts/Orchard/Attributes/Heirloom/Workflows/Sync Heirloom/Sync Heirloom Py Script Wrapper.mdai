@@ -30,7 +30,7 @@ For every other status, the result also includes `error` with the same value as 
 
 Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
 
-In the `brought_in` and `unfinished` results, `was` identifies the local commit before the update. The `commits` and `files` fields count the incoming commits and the files they changed.
+In the `brought_in` and `unfinished` results, `was` identifies the local commit before the update, or the noted commit when the sync finishes an update that was cut off, as `@Install What Arrived - After an Update Was Cut Off` describes. The `commits` and `files` fields count the incoming commits and the files they changed.
 
 `landings` lists the `commit` and `title` of each incoming `@Landing`, newest first. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
@@ -62,7 +62,7 @@ All fields in `### The Report` that describe the update.
 
 #### Means
 
-The local and remote commits for the `@Heirloom - Channel` already match, so nothing changed and no step ran.
+The local and remote commits for the `@Heirloom - Channel` already match and no update is left to finish, so nothing changed and no step ran.
 
 ### unfinished
 

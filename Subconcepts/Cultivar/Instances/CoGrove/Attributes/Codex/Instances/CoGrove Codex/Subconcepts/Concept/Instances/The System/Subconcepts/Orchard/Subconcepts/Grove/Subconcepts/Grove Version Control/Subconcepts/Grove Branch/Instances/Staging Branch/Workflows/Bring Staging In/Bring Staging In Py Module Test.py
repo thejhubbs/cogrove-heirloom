@@ -46,6 +46,14 @@ def _add_concept(root: Path, *, name: str) -> None:
 	_commit_all(root, message=f"add {name}")
 
 
+# As `@Make a Landing` does: one merge commit over the work of a `@Version Control Branch`.
+def _land(side: Path, *, name: str) -> None:
+	_git("switch", "-q", "-c", f"work/{name}", root=side)
+	_add_concept(side, name=name)
+	_git("switch", "-q", "staging", root=side)
+	_git("merge", "-q", "--no-ff", "-m", name, f"work/{name}", root=side)
+
+
 def _on_staging_branch(root: Path, *, change) -> None:
 	# Commits to the `@Staging Branch` through a second folder, since it is open in none.
 	side = root.parent / f"{root.name}-staging"
@@ -117,6 +125,7 @@ def grove(
 
 
 def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, install: _Install) -> None:
+	_write(grove, rel=".cache/installed-commit", text=_head(grove))
 	_add_concept(grove, name="alpha")
 	head = _head(grove)
 	result = bring_staging_in_py_module.bring_staging_in()
@@ -126,13 +135,24 @@ def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, in
 	assert install.runs == []
 
 
+# The run that brought in alpha was cut off before it installed, and nothing has landed since.
+def test_a_run_finishes_what_one_that_was_cut_off_had_brought_in(grove: Path, install: _Install) -> None:
+	_write(grove, rel=".cache/installed-commit", text=_head(grove))
+	_on_staging_branch(grove, change=lambda side: _land(side, name="alpha"))
+	_git("merge", "-q", "--ff-only", "staging", root=grove)
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert (result["ok"], result["status"]) == (True, "brought_in")
+	assert result["changed"] == ["concepts/alpha.txt"]
+	assert [step["step"] for step in result["steps"]] == ["oven"]
+	assert [run["head"] for run in install.runs] == [_head(grove, ref="staging")]
+
+
 def test_a_folder_with_no_commit_of_its_own_fast_forwards(
 	grove: Path, install: _Install
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is True
 	assert _head(grove) == _head(grove, ref="staging")
 	assert result["changed"] == ["concepts/alpha.txt"]
 	assert [run["name"] for run in install.runs] == [_ARRIVAL]
@@ -147,7 +167,6 @@ def test_what_arrived_is_installed_once_the_merge_has_concluded_and_within_the_t
 	_add_concept(grove, name="beta")
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is False
 	assert install.runs == [
 		{"name": _ARRIVAL, "root": grove, "merge_open": False, "turn_held": True, "head": result["head"]}
 	]
@@ -191,7 +210,6 @@ def test_independent_additions_take_one_merge_commit(grove: Path) -> None:
 	mine, theirs = _head(grove), _head(grove, ref="staging")
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is False
 	assert not version_control_py_module.merge_in_progress()
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("log", "-1", "--format=%s", root=grove).strip() == "Merge branch 'staging' into dev"

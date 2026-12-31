@@ -66,16 +66,19 @@ def sync_heirloom() -> dict:
 	parted = _not_as_cloned(base, head=head, remote=remote)
 	if parted is not None:
 		return parted
-	if remote == head:
+	since = install_what_arrived_py_module.unfinished_since()
+	if remote == head and since is None:
 		return {**base, "ok": True, "status": "current"}
 	in_the_way = _in_the_way(base, old=head, new=remote)
 	if in_the_way is not None:
 		return in_the_way
 
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
-	# files it reads are still the same commit.
-	before = _check(root)
-	changed = version_control_py_module.changed_paths(old=head, new=remote)
+	# files it reads are still the same commit. After a sync that was cut off, each
+	# finding is news.
+	before = _check(root) if since is None else []
+	old = since or head
+	changed = version_control_py_module.changed_paths(old=old, new=remote)
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
 	try:
@@ -84,7 +87,7 @@ def sync_heirloom() -> dict:
 	except dependency_py_module.DependencyError as exc:
 		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
 	try:
-		return _carried(base, old=head, changed=changed, before=before)
+		return _carried(base, old=old, changed=changed, before=before)
 	except Exception as exc:
 		raise RuntimeError(
 			f"The `@Heirloom` moved from {head} to {remote} on `{version_control_branch}`, and what followed "

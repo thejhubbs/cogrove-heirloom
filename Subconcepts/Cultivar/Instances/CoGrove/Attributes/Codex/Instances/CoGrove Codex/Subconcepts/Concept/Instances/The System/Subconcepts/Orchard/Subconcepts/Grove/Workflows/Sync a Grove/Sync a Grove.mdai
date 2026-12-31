@@ -68,7 +68,7 @@ A `@Grove` outside an `@Orchard` has no local `@Heirloom`, so the sync needs eit
 
 ## Nothing New
 
-If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a Grove` says so and returns success.
+If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a Grove` finishes any update left under `@Install What Arrived - After an Update Was Cut Off`. With no such update, `@Sync a Grove` says that nothing is new and returns success.
 
 ---
 

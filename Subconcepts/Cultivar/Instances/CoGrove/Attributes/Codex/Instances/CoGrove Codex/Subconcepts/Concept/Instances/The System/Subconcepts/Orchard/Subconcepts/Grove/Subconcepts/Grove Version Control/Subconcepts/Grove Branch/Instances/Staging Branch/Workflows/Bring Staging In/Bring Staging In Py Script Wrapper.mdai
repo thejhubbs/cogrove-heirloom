@@ -75,7 +75,7 @@ In a `@Grove` with a `@Remote Repository`, a run without flags always includes `
 
 #### Means
 
-Nothing changed because the current `@Version Control Branch` already contains every commit on the `@Staging Branch`.
+Nothing changed because the current `@Version Control Branch` already contains every commit on the `@Staging Branch` and no update is left to finish under `@Install What Arrived - After an Update Was Cut Off`.
 
 ### busy
 
@@ -97,7 +97,7 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 #### Keys
 
-The `fast_forward` flag says whether the folder advanced to the incoming commit without a merge commit. The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
+The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
 
 `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 

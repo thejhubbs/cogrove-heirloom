@@ -12,7 +12,7 @@ Confirmed. Each case below names the commit or the copy it was tried in.
 
 ### Understanding Status
 
-Who asks, who supplies and who checks is settled. When a requirement applies (CAG-03 and CAG-04) and how an interrupted update gets finished (CAG-07) are still open.
+Who asks, who supplies, who checks and who finishes an interrupted update is settled. When a requirement applies (CAG-03 and CAG-04) and how `@GroveDb` explains a migration it holds back (CAG-07) are still open.
 
 ### Plan Status
 
@@ -211,11 +211,9 @@ An owner who leaves `@GroveCron` off has answered the warning about schedules wa
 
 ### CAG-07 · What if nothing new arrives tomorrow?
 
-`@Nuanced Commit Collisions - Checks - The First Call After an Update` records a second sync reporting `current` while services are down. Interrupt installation after the files arrive. Can the same owner discover and finish what remains?
+`@Install What Arrived` returns a complete retry command when a step fails, and `@Start a Session Py Module Test` keeps a failed report readable across another opening. An installation interrupted after the files arrive leaves no report at all. Under `@Install What Arrived - After an Update Was Cut Off`, the next update finishes the installation and reports what the interrupted update brought. `@Sync Heirloom Py Module Test` keeps the case.
 
-`@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` can surface the pending change at the next `@Start a Session`. Can both carry the same reason for holding it back? Try an existing database and a copy whose first connection will create it. Check what `@GroveHost Arrival` needs to inspect a site without changing it.
-
-`@Install What Arrived` now returns a complete retry command when a step fails. `@Start a Session Py Module Test` keeps a failed report readable across another opening. The remaining question concerns interruptions that leave no report at all. A later sync can still say `current`.
+`@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` raises the pending change at the next `@Start a Session`. Can both give the same reason for holding it back? Try an existing database and a copy whose first connection will create it.
 
 ---
 
