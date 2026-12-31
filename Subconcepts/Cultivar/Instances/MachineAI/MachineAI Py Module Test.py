@@ -39,7 +39,7 @@ def test_an_extension_is_read_once_with_each_file_that_asks(tmp_path: Path) -> N
 	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### pub.tool")
 	_declare(tmp_path, concept="Library", text="### IDE Extensions\n\n#### other.speller")
 
-	assert machineai_py_module.declared_extensions(tmp_path) == {
+	assert dependency_py_module.named_paths(machineai_py_module.declared_extensions(tmp_path)) == {
 		"other.speller": ["Library.mdai"],
 		"pub.lint": ["Page.mdai"],
 		"pub.tool": ["Desk.mdai", "Page.mdai"],
@@ -115,8 +115,7 @@ def test_the_editor_has_to_confirm_the_recommendation(tmp_path: Path, monkeypatc
 	))
 	monkeypatch.setattr(ide_py_module, "recommended_extensions_path", lambda: "extensions.json")
 	monkeypatch.setattr(ide_py_module, "recommended_extensions_text", lambda ids: str(ids))
-	monkeypatch.setattr(extensions, "_extension_id", lambda: None)
-	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
+	monkeypatch.setattr(ide_py_module, "install_extension_line", lambda name: ["pad", "--add", name])
 	monkeypatch.setattr(extensions, "installed", lambda: set())
 	(tmp_path / "extensions.json").write_text("['pub.tool']")
 	needs = {need.name: need for need in machineai_py_module.needs(SimpleNamespace(root=tmp_path, paths=()))}
@@ -175,7 +174,7 @@ def test_the_recommendations_follow_a_private_file(test_grove: Path, tmp_path: P
 	path = ide_py_module.recommended_extensions_path()
 
 	def refresh() -> set[str]:
-		ids = list(machineai_py_module.declared_extensions(test_grove))
+		ids = list(dependency_py_module.named_paths(machineai_py_module.declared_extensions(test_grove)))
 		need, = (
 			need for need in machineai_py_module.needs(py_lib_py_module.CommittedFiles()) if need.name == "recommended extensions"
 		)

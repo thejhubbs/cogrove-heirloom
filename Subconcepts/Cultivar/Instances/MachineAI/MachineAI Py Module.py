@@ -20,14 +20,14 @@ def declared_commands(root: Path) -> list[dependency_py_module.Requirement]:
 	return _read(root, kind="Commands", read=lambda answer, group: dependency_py_module.entries(answer, group=group))
 
 
-def declared_extensions(root: Path) -> dict[str, list[str]]:
+def declared_extensions(root: Path) -> list[dependency_py_module.Requirement]:
 	def read(answer, group):
-		items = dependency_py_module.entries(answer, group=group, names_only=True)
+		items = dependency_py_module.entries(answer, group=group)
 		for item in items:
 			ide_extension_management_py_module.extension_key(item.name)
 		return items
 
-	return dependency_py_module.named_paths(_read(root, kind="IDE Extensions", read=read))
+	return _read(root, kind="IDE Extensions", read=read)
 
 
 def declared_ignores(root: Path) -> list[version_control_py_module.IgnoreGroup]:
@@ -112,4 +112,5 @@ def _recommendations(source: py_lib_py_module.CommittedFiles) -> dict[str, str]:
 	# A list the commit holds belongs to its author.
 	if path in source.paths:
 		return {}
-	return {path: ide_py_module.recommended_extensions_text(list(declared_extensions(source.root)))}
+	declared = dependency_py_module.named_paths(declared_extensions(source.root))
+	return {path: ide_py_module.recommended_extensions_text(list(declared))}

@@ -6,6 +6,7 @@ import concept_py_module
 import concept_reference_py_module
 import heading_hook_py_module
 import command_py_module
+import dependency_py_module
 import machineai_py_module
 from mdai_file_py_module import MdaiFile
 import py_lib_py_module
@@ -18,7 +19,7 @@ def _plant_one(plant: str) -> str:
 	with heading_hook_py_module.one_scan(shared_files=source.read_all(), include_artifacts=False):
 		sections = heading_hook_py_module.collect("Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup")
 		declared_commands = command_py_module.combined(machineai_py_module.declared_commands(source.root))
-		declared_extensions = machineai_py_module.declared_extensions(source.root)
+		declared_extensions = dependency_py_module.named_paths(machineai_py_module.declared_extensions(source.root))
 
 	def link(label: str, *, path: str) -> str:
 		if py_lib_py_module.is_artifact_path(path):

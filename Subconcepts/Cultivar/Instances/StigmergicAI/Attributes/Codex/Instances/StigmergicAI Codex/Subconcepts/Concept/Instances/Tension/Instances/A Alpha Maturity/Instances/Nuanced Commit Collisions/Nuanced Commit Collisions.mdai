@@ -98,7 +98,7 @@ At `89adf11a` we copied `GroveDb Data.mdai` into `Drafts/GroveDb Data/` beside i
 
 At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. The former `Check a Grove` workflow recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
 
-`@IDE Extension Management - Checking Requirements` now reads that name from the commit. In `@IDE Extension Management Py Module Test`, a saved rename leaves the advice unchanged.
+`@CoGrove IDE Extension - Introduces MachineAI Dependencies` now gives the line that installs the extension, so its `package.json` has no say in the advice.
 
 ### 4a. A Requirement the Author Withdrew
 

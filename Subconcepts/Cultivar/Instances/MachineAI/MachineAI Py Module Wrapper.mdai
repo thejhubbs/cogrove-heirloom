@@ -48,7 +48,7 @@ list[dependency_py_module.Requirement]
 
 ## declared_extensions
 
-Read `@MachineAI - IDE Extensions`. Validate each ID and give all its declaring paths, keeping the first spelling of the ID.
+Read `@MachineAI - IDE Extensions` and check each ID. Give each request with its file.
 
 ### Use
 
@@ -74,7 +74,7 @@ Path
 
 #### Type
 
-dict[str, list[str]]
+list[dependency_py_module.Requirement]
 
 ### Raises
 

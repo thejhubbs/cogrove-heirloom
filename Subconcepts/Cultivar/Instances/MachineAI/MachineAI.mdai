@@ -58,7 +58,7 @@ Check the program on the machine outside the local environment. Give each declar
 
 ## IDE Extensions
 
-Use the ID from `@IDE - Extensions` with an empty body. Compare without case. Each ID joins the list under `@IDE Extension Management - Recommendations`. `@IDE Extension Management - Installed Extensions` asks the editor which ones are present.
+Use the ID from `@IDE - Extensions`. Leave the body empty for an extension the editor's catalog holds. For any other, give the `@Command - Line` that installs it. Each ID joins the list under `@IDE Extension Management - Recommendations`.
 
 ---
 

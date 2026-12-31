@@ -153,3 +153,5 @@ An `@Mdai File` that holds one of each thing the `### Manifest` colors, so a cha
 ### IDE Extensions
 
 #### local.cogrove-ide
+
+`pycli install_a_cogrove_ide_extension_py_script`

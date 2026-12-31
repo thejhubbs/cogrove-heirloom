@@ -72,48 +72,6 @@ set[str]
 
 ---
 
-## install_command
-
-The `@Command - Line` to show someone who wants to install the extension from the editor's catalog. This leaves the editor as it is.
-
-### Use
-
-```
-install_command(
-	<extension_id>
-)
-```
-
-### Arguments Table
-
-#### extension_id
-
-##### Description
-
-The ID the `@IDE` recognizes under `@IDE - Extensions`.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`ValueError` for a malformed extension ID.
-
-`@IDE Py Module Wrapper - IdeError` if the editor gives no way to install the extension.
-
----
-
 ## install
 
 Ask the editor to install the extension, then check that `## installed` includes it. The editor has two minutes to install it.
@@ -203,23 +161,23 @@ str
 
 ## check_extensions
 
-Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fail` with the missing extensions and their remedies or `ok` when each one is present.
+Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fail` with each missing extension, the files that ask for it and the line that installs it, or `ok` when each one is present.
 
 ### Use
 
 ```
 check_extensions(
-	<declared>
+	<requests>
 )
 ```
 
 ### Arguments Table
 
-#### declared
+#### requests
 
 ##### Description
 
-Each ID with the files that ask for it.
+What `@MachineAI Py Module Wrapper - declared_extensions` gives.
 
 ##### Positional
 
@@ -227,7 +185,7 @@ Each ID with the files that ask for it.
 
 ##### Type
 
-dict[str, list[str]]
+list[dependency_py_module.Requirement]
 
 ### Returns
 

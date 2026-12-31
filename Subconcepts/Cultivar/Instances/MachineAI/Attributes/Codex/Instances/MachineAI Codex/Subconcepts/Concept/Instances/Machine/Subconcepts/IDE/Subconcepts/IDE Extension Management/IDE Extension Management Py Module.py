@@ -1,14 +1,9 @@
-import json
 import re
 import shlex
 from pathlib import Path
 
-from py_lib_py_module import CommittedFiles
+import dependency_py_module
 import ide_py_module
-
-
-_EXTENSION_CONCEPT = "CoGrove IDE Extension"
-_EXTENSION_INSTALL = "install_a_cogrove_ide_extension_py_script"
 
 
 def extension_key(extension_id: str) -> str:
@@ -32,11 +27,6 @@ def installed() -> set[str]:
 	return keys
 
 
-def install_command(extension_id: str) -> str:
-	extension_key(extension_id)
-	return shlex.join(ide_py_module.install_extension_line(extension_id))
-
-
 def install(extension_id: str, *, package: Path | None = None) -> None:
 	key = extension_key(extension_id)
 	source = extension_id if package is None else package.absolute()
@@ -52,36 +42,21 @@ def uninstall(extension_id: str) -> None:
 		raise ide_py_module.IdeError(f"The editor still lists {extension_id} after removal")
 
 
-def _extension_id() -> str | None:
-	source = CommittedFiles()
-	try:
-		promise = source.named(f"{_EXTENSION_CONCEPT}.mdai")
-	except RuntimeError:
-		return None
-	try:
-		data = json.loads(source.read_text(promise.with_name("package.json")))
-	except FileNotFoundError:
-		return None
-	return f"{data['publisher']}.{data['name']}"
+def _catalog_line(extension_id: str) -> str:
+	return f"`{shlex.join(ide_py_module.install_extension_line(extension_id))}`"
 
 
-def _extension_clears(extension: str, *, own: str | None) -> str:
-	# `@CoGrove IDE Extension` is packaged here, and no Marketplace holds it.
-	if own is not None and extension_key(extension) == extension_key(own):
-		return f"run {_EXTENSION_INSTALL}"
-	return f"`{install_command(extension)}`"
-
-
-def check_extensions(declared: dict[str, list[str]]) -> tuple[str, str]:
-	if not declared:
+def check_extensions(requests: list[dependency_py_module.Requirement]) -> tuple[str, str]:
+	if not requests:
 		return "ok", "nothing declared under `@MachineAI - IDE Extensions`"
 	try:
 		present = installed()
 	except ide_py_module.IdeError as exc:
 		return "warn", f"Could not check installed extensions. {exc}"
-	own = _extension_id()
+	lines = {extension_key(request.name): request.value for request in requests if request.value}
+	declared = dependency_py_module.named_paths(requests)
 	missing = [
-		f"{extension} ({', '.join(paths)}): {_extension_clears(extension, own=own)}"
+		f"{extension} ({', '.join(paths)}): {lines.get(extension_key(extension)) or _catalog_line(extension)}"
 		for extension, paths in declared.items()
 		if extension_key(extension) not in present
 	]
