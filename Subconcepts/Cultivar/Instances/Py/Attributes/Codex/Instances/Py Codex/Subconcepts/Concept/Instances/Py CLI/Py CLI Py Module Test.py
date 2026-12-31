@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import venv
@@ -11,7 +12,6 @@ import pytest
 import py_bootstrap
 
 import artifact_history_py_module
-import create_a_grove_py_module
 import cultivar_py_module
 import py_cli_py_module
 import py_entry
@@ -699,7 +699,7 @@ def test_preparation_uses_the_original_instructions_and_the_working_profile(test
 	digest = source.named("Grove Version Control Digest.mdai")
 	original = source.read_text(digest)
 	code = test_grove / ".cache/pycli/first" / source.commit
-	create_a_grove_py_module.copy_tracked(source=test_grove, destination=code)
+	shutil.copytree(test_grove, code, ignore=shutil.ignore_patterns(".git", ".cache"))
 	digest.write_text("# Grove Version Control Digest\n\nNew instructions.\n", encoding="utf-8")
 	version_control_py_module.commit_paths([py_lib_py_module.grove_path(digest)], message="Change the instructions")
 	profile = source.named("User Profile.mdai").parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"

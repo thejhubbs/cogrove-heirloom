@@ -91,19 +91,6 @@ def test_validate_destination_refuses_nesting_and_clutter(tmp_path: Path) -> Non
 	create_a_grove_py_module._validate_destination(source=source, destination=tmp_path / "Anywhere/New")
 
 
-def test_copy_tracked_leaves_ignored_and_untracked_files_behind(tmp_path: Path) -> None:
-	source = _make_committed_grove(tmp_path / "Source")
-	destination = tmp_path / "Copies/Sandbox"
-	copied = create_a_grove_py_module.copy_tracked(source=source, destination=destination)
-	assert copied == 5
-	assert (destination / "tracked.txt").read_text(encoding="utf-8") == "kept"
-	assert (destination / "Subconcepts/Cultivar/Instances/Peer/Peer.mdai").is_file()
-	assert (destination / ".gitignore").is_file()
-	assert not (destination / ".env").exists()
-	assert not (destination / "secret").exists()
-	assert not (destination / "untracked.txt").exists()
-
-
 def test_require_clean_refuses_untracked_and_modified_but_not_ignored(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Source")
 	(source / "untracked.txt").rename(source / "in progress.txt")

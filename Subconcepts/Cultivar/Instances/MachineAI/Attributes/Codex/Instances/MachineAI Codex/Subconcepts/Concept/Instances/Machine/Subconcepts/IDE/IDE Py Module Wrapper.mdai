@@ -18,24 +18,6 @@ A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed edito
 
 ---
 
-## instance_path
-
-The file of the editor named by the single `@Concept Reference` under `@IDE - Support`.
-
-### Use
-
-```
-instance_path()
-```
-
-### Returns
-
-#### Type
-
-Path
-
----
-
 ## cli
 
 The `@IDE - CLI`: the first code span under it in the `@Instance`.

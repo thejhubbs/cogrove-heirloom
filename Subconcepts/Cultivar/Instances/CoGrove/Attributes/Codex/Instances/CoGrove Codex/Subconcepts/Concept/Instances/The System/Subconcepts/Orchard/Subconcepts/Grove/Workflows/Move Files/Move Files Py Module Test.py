@@ -868,17 +868,17 @@ def test_a_move_cannot_put_an_artifact_in_shared_history(fresh_shop: Path) -> No
 	assert _text(fresh_shop / _LAUNCH_NOTES) == _LAUNCH_NOTES_TEXT
 
 
-# ...and the `@Cultivar - Ecosystem` it read before the move is forgotten. The Deluxe Gadget
-# stops being a kind of Fancy Gadget and becomes a part of it, and its
-# chain is gone from the next read.
+# ...and the `@Cultivar - Ecosystem` it read before the move is forgotten, so the
+# next reader builds it from where the files are now.
 def test_the_ecosystem_read_before_a_move_is_forgotten(fresh_shop: Path) -> None:
-	assert concept_py_module.concept_chains()["Deluxe Gadget"] == ["fancy_gadget", "deluxe_gadget"]
+	before = concept_py_module.facet_chains()
+	assert concept_py_module.facet_chains() is before
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
 	move_files_py_module.perform_move(
 		old_path=_at("Subconcepts/Fancy Gadget/Variants/Deluxe Gadget"),
 		new_path=_at("Subconcepts/Fancy Gadget/Subconcepts/Deluxe Gadget"),
 	)
-	assert "Deluxe Gadget" not in concept_py_module.concept_chains()
+	assert concept_py_module.facet_chains() is not before
 
 
 # ---------------------------------------------------------------------------

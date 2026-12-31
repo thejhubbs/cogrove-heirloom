@@ -18,10 +18,6 @@ def _extension_id(document: MdaiFile) -> str:
 		raise CodingAgentHarnessError(f"Cannot read `@{document.mdai_file_title} - IDE Extension`") from error
 
 
-def extension_id(*, preference: str | None = None) -> str:
-	return _extension_id(instance_document(preference=preference))
-
-
 def ide_chat_link(prompt: str, *, preference: str | None = None) -> str | None:
 	document = instance_document(preference=preference)
 	if document.mdai_file_title != "Claude Code Harness" or len(prompt) > 5000:

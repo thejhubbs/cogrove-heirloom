@@ -61,27 +61,9 @@ tuple[str, ...]
 
 ---
 
-## concept_chains
-
-The is-a graph across the `@Cultivar - Ecosystem`: every `Variants/` hop is a node whose value is its full ancestry, root included, each name a `@Concept - Programmatic Name`. Validates every declaration against its `@Promise Facet` home — raises `RuntimeError` on a declaration with no home, two homes for one name, or a `@Concept` declared again outside a `@Concept Shell`. The first call reads the file listing and keeps the result for the process. Importing `@Concept Py Module` walks nothing.
-
-### Use
-
-```
-concept_chains()
-```
-
-### Returns
-
-#### Type
-
-dict[str, list[str]]
-
----
-
 ## concept_graph_problems
 
-The problems `concept_chains` would raise, one per incoherent name, without raising.
+Checks each `@Concept` in a `Variants/` chain across the `@Cultivar - Ecosystem` against its home and gives one problem per incoherent name: no `@Promise Facet`, a `@Concept - Folder` in two places, or a second declaration outside a `@Concept Shell`.
 
 ### Use
 
@@ -111,7 +93,7 @@ None
 
 #### sentence
 
-The message `concept_chains` raises.
+What is wrong with the name and where.
 
 #### paths
 
@@ -137,7 +119,7 @@ forget_ecosystem()
 
 ## facet_chains
 
-The view of the is-a graph rooted at `@Facet`: suffix (`" Py Script"`) → full chain for every graph node whose chain roots at `facet`. `@Promise Facet` / `@Asset` contribute no suffix. Lenient where `concept_chains` is strict: an incoherent name (see `concept_graph_problems`) is left out instead of raising, so one bad folder breaks no read of the `@Cultivar - Ecosystem`. Cached; raises only when the `@Cultivar - Ecosystem` has no chain rooted at `@Facet`.
+Each `@Facet` in the `Variants/` chains of the `@Cultivar - Ecosystem`: suffix (`" Py Script"`) → its full ancestry from `facet` down, each name a `@Concept - Programmatic Name`. `@Promise Facet` / `@Asset` contribute no suffix. An incoherent name (see `concept_graph_problems`) is left out, so one bad folder breaks no read of the `@Cultivar - Ecosystem`. Cached; raises only when the `@Cultivar - Ecosystem` has no chain rooted at `@Facet`.
 
 ### Use
 
@@ -483,46 +465,6 @@ Path
 ### Raises
 
 `ValueError` when the file is missing or the checkout gives no single name.
-
----
-
-## path_to_concept
-
-Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it. For this `@Grove` that is the `@Folder - Root` of the copy in use.
-
-Resolves against `@Py Lib Py Module Wrapper - listed_paths`.
-
-### Use
-
-```
-path_to_concept(
-	<stem>
-)
-```
-
-### Arguments Table
-
-#### stem
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-The path of the `@Concept - Folder`.
-
-#### Type
-
-Path
-
-### Raises
-
-`RuntimeError` when no `@Concept` has the stem, or more than one does.
 
 ---
 

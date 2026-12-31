@@ -110,7 +110,6 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	env = {"CODEX_THREAD_ID": "current"}
 	assert detection.detected_instance(env).stem == "Codex Harness"
 	assert models.model_for("Coding").harness == "Claude Code Harness"
-	assert extension.extension_id() == "anthropic.claude-code"
 	assert connectors.connectors_address() == connectors.connectors_address(preference="Claude Code")
 	assert extension.ide_chat_link("Read it.") is not None
 	_file(choices, name="Claude Code").unlink()
@@ -118,26 +117,23 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	assert harness.instance_path().stem == "Claude Code Harness"
 	_save(choices)
 	assert models.model_for("Coding").harness == "Codex Harness"
-	assert extension.extension_id() == "openai.chatgpt"
 	assert connectors.connectors_address() == connectors.connectors_address(preference="Codex")
 	assert extension.ide_chat_link("Read it.") is None
-	assert extension.extension_id(preference="Claude Code") == "anthropic.claude-code"
+	assert extension.ide_chat_link("Read it.", preference="Claude Code") is not None
 	assert detection.detected_instance(env).stem == "Codex Harness"
 
 
 def test_each_use_of_a_harness_follows_its_commit(test_grove: Path) -> None:
 	path = concept_py_module.path_to_file("Codex Harness")
 	text = path.read_text().replace("CODEX_THREAD_ID", "OTHER_THREAD")
-	text = text.replace("`medium`", "`high`").replace("openai.chatgpt", "other.editor")
+	text = text.replace("`medium`", "`high`")
 	path.write_text(text.replace("https://chatgpt.com/apps", "https://example.org/settings"))
 	assert detection.detected_instance({"CODEX_THREAD_ID": "current"}).stem == path.stem
 	assert models.model_for("Assistant", preference="Codex").effort == "medium"
-	assert extension.extension_id(preference="Codex") == "openai.chatgpt"
 	assert connectors.connectors_address(preference="Codex") == "https://chatgpt.com/apps"
 	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Change the harness")
 	assert detection.detected_instance({"OTHER_THREAD": "current"}) == path
 	assert models.model_for("Assistant", preference="Codex").effort == "high"
-	assert extension.extension_id(preference="Codex") == "other.editor"
 	assert connectors.connectors_address(preference="Codex") == "https://example.org/settings"
 
 

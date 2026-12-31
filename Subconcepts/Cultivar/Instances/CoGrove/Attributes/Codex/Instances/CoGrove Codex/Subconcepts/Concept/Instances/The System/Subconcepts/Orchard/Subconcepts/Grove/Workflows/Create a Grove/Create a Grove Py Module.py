@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -105,29 +104,6 @@ def _require_clean(source: Path) -> None:
 			f"{source.name} has uncommitted changes; `@Commit a Writeset` them or let the "
 			f"work in progress finish before planting:\n{listing}"
 		)
-
-
-# ---------------------------------------------------------------------------
-# Copying
-# ---------------------------------------------------------------------------
-
-def _tracked_files(source: Path) -> list[Path]:
-	# Tracked only. Ignored files hold the personal and generated state
-	# (.env, .venv, each `@Artifact`, caches) that a copy must not carry.
-	try:
-		return [Path(item) for item in version_control_py_module.tracked_paths(root=source)]
-	except RuntimeError as exc:
-		raise CreateAGroveError(str(exc)) from exc
-
-
-def copy_tracked(*, source: Path, destination: Path) -> int:
-	copied = 0
-	for relative in _tracked_files(source):
-		target = destination / relative
-		target.parent.mkdir(parents=True, exist_ok=True)
-		shutil.copy2(source / relative, target)
-		copied += 1
-	return copied
 
 
 # ---------------------------------------------------------------------------

@@ -11,7 +11,6 @@ import pytest
 import py_bootstrap
 
 import concept_py_module
-import create_a_grove_py_module
 import orchard_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -56,7 +55,9 @@ def _test_grove(folder: Path, *, template: Path | None = None) -> Iterator[Path]
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
 		if template is None:
-			create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
+			for name in version_control_py_module.tracked_paths():
+				(copy / name).parent.mkdir(parents=True, exist_ok=True)
+				shutil.copy2(py_bootstrap.GROVE_FOLDER_ROOT / name, copy / name)
 			version_control_repository_py_module.start_repository("dev", root=copy)
 			version_control_py_module.commit_paths(["."], message="root", root=copy)
 		else:

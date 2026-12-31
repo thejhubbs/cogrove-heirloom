@@ -82,57 +82,6 @@ With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_age
 
 ---
 
-## copy_tracked
-
-Copy every file `source` tracks into `destination`, each at its own path. An ignored or untracked file stays behind. Returns the number of files copied.
-
-### Use
-
-```
-copy_tracked(
-	source=<source>,
-	destination=<destination>
-)
-```
-
-### Arguments Table
-
-#### source
-
-##### Description
-
-The `@Folder` of a `@Version Control Repository` whose tracked files are copied.
-
-##### Required
-
-##### Type
-
-Path
-
-#### destination
-
-##### Description
-
-The folder to copy into, made when it is absent.
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-int
-
-### Raises
-
-`CreateAGroveError` when the list of tracked files cannot be read in `source`.
-
----
-
 ## CreateAGroveError
 
 A `RuntimeError`.

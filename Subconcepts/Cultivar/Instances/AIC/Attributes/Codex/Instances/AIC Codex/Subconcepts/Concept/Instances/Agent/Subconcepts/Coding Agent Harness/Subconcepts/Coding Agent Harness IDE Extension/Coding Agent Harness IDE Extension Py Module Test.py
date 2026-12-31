@@ -17,11 +17,8 @@ import ide_py_module
 # Smoke
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize(("choice", "identity"), [
-	("Claude Code", "anthropic.claude-code"), ("Codex", "openai.chatgpt"),
-])
-def test_the_extension_id_identifies_the_chosen_harness(choice: str, identity: str) -> None:
-	assert extension.extension_id(preference=choice) == identity
+def test_a_chat_link_opens_the_extension_of_the_chosen_harness() -> None:
+	assert "://anthropic.claude-code/open?prompt=" in extension.ide_chat_link("Demo", preference="Claude Code")
 
 
 # ---------------------------------------------------------------------------

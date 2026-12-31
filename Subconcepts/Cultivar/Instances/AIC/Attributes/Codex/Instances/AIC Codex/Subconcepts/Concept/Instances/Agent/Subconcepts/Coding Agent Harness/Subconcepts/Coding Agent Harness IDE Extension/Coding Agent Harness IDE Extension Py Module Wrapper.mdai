@@ -10,46 +10,6 @@ import coding_agent_harness_ide_extension_py_module
 
 ---
 
-## extension_id
-
-The first code span under IDE Extension in the chosen `@Instance`, checked by `@IDE Extension Management`.
-
-### Use
-
-```
-extension_id(
-	preference=<preference>
-)
-```
-
-### Arguments Table
-
-#### preference
-
-##### Description
-
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`CodingAgentHarnessError` when the harness or extension cannot be identified.
-
----
-
 ## ide_chat_link
 
 A `@Coding Agent Harness IDE Chat Link` to the chosen extension, made by `@IDE Launch`. Returns `None` if the extension cannot offer that link or the prompt is too long. This opens nothing.
