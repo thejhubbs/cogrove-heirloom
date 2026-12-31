@@ -37,7 +37,7 @@ def declared_peers() -> tuple[dict[str, set[str]], list[dependency_py_module.Pro
 			continue
 		declared[facet["cultivar"]] = peers
 		for name in sorted(peers - declared.keys()):
-			problems.append((answer["path"], answer["line"], f"Missing Cultivar {name!r}"))
+			problems.append((answer["path"], answer["line"], f"Missing Cultivar {name!r}. Take its entry out of this section or bring the Cultivar back"))
 	return declared, problems
 
 

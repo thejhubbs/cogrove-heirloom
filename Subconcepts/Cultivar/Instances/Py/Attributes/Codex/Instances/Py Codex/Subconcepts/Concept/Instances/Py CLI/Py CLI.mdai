@@ -29,7 +29,7 @@ grove_from_commit install_dependencies_py_script
 
 ## Install
 
-Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry.
+Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry. Where those `@Grove`s are on different commits, keep the newest launcher. The others report a different one until they take the update.
 
 Use the line that `### Checking the Launcher` gives for the Python of the `@Machine`. With `grove_from_commit` defined as in `## Before Installation`, the usual install takes this form.
 

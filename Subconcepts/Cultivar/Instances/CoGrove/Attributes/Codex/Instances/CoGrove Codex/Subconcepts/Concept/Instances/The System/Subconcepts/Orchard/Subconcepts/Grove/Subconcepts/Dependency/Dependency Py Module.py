@@ -235,7 +235,9 @@ def _connected() -> None:
 		if offered is not None and answer is None:
 			problems.append((facet["path"], offered.line, f"Nobody reads these requests until {cultivar} answers {_MANAGES}"))
 	if problems:
+		# A caller that cuts this short shows only one of the places.
 		raise DeclarationError(problems, advice=(
+			f"Places to settle first: {len(problems)}. "
 			"If this came with an update, its steps are under \"Action needed\" in the summary of each `@Landing` that arrived."
 		))
 

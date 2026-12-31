@@ -152,7 +152,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 			{"folder": str(root)},
 			status="no_orchard",
 			reason=(
-				f"{grove} sits in no `@Orchard`, so there is no `@Heirloom` beside it to read, and its `@Version Control Repository` "
+				f"{grove} sits in no `@Orchard` (`@Orchard - Place`), so there is no `@Heirloom` beside it to read, and its `@Version Control Repository` "
 				f"names no `{_UPSTREAM}`. Nothing changed."
 			),
 		)

@@ -39,7 +39,7 @@ def heirloom_orchard(*, py_cli_command: str, root: Path | None = None) -> Path:
 	place, orchard = orchard_py_module.orchard_place(root=root)
 	if place == orchard_py_module.NO_ORCHARD:
 		raise ValueError(
-			f"{grove} sits in no `@Orchard`, and `@GroveHost` is one entry point for an `@Orchard`, "
+			f"{grove} sits in no `@Orchard` (`@Orchard - Place`), and `@GroveHost` is one entry point for an `@Orchard`, "
 			f"so there is none here. {py_cli_command} runs in the `@Heirloom` of an `@Orchard`."
 		)
 	if place == orchard_py_module.INSIDE_GROVES:

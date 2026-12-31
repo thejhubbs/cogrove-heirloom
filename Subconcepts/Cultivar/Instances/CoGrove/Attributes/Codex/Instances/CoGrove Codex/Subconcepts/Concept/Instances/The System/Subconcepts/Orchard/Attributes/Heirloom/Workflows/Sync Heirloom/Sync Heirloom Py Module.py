@@ -128,7 +128,7 @@ def _elsewhere() -> dict | None:
 		)
 	else:
 		reason = (
-			f"{folder} sits in no `@Orchard`, so it is no `@Heirloom`, and `@Sync Heirloom` moves an "
+			f"{folder} sits in no `@Orchard` (`@Orchard - Place`), so it is no `@Heirloom`, and `@Sync Heirloom` moves an "
 			"`@Heirloom` alone. Nothing changed."
 		)
 	return py_lib_py_module.refused({}, status="not_a_heirloom", reason=reason)

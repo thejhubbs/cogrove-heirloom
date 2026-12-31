@@ -66,7 +66,7 @@ Each entry names an `Artifacts/` folder left behind as described in `@Bring Stag
 
 #### artifacts_wanted
 
-Moving the contents of a folder in `stranded_artifacts` supplies any missing `@Artifact` still in that folder. Each `@Artifact` still missing after the move is new, so use `@Set Up a Grove` to fill it in with `@The User`.
+Moving the contents of a folder in `stranded_artifacts` supplies any missing `@Artifact` still in that folder. The list can also name an `@Artifact` that was missing before the update. Fill in what `@The User` wants in this copy, as `@Set Up a Grove` describes.
 
 ### Offer Each `@Grove`
 
