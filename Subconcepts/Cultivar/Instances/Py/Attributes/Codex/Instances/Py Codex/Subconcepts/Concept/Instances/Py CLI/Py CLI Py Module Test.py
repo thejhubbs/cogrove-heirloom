@@ -17,7 +17,6 @@ import py_cli_py_module
 import py_entry
 import py_lib_py_module
 import pycli_launcher
-import user_profile_py_module
 import version_control_py_module
 import version_control_repository_py_module
 import version_control_worktree_py_module
@@ -703,7 +702,7 @@ def test_preparation_uses_the_original_instructions_and_the_working_profile(test
 	create_a_grove_py_module.copy_tracked(source=test_grove, destination=code)
 	digest.write_text("# Grove Version Control Digest\n\nNew instructions.\n", encoding="utf-8")
 	version_control_py_module.commit_paths([py_lib_py_module.grove_path(digest)], message="Change the instructions")
-	profile = user_profile_py_module.profile_path()
+	profile = source.named("User Profile.mdai").parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"
 	profile.parent.mkdir(parents=True, exist_ok=True)
 	profile.write_text("Use the working profile.", encoding="utf-8")
 	artifact_history_py_module.commit_paths([py_lib_py_module.grove_path(profile)], message="Write a profile")

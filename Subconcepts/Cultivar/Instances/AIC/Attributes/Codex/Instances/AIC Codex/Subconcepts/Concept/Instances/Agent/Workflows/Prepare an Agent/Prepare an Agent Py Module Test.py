@@ -19,7 +19,6 @@ import prepare_an_agent_py_script
 import py_lib_py_module
 import start_a_session_py_module
 import system_probe_py_module
-import user_profile_py_module
 import version_control_branch_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -248,7 +247,7 @@ def test_preparation_reads_the_orchard_without_checking_the_branch(tmp_path: Pat
 
 def test_preparation_reads_only_the_committed_profile(test_grove: Path) -> None:
 	_keep_named_readings(test_grove)
-	path = user_profile_py_module.profile_path()
+	path = _profile()
 	rel = path.relative_to(test_grove).as_posix()
 	other = path.with_name("Other.mdai")
 	moved = other.relative_to(test_grove).as_posix()
@@ -284,7 +283,7 @@ def test_preparation_reads_only_the_committed_profile(test_grove: Path) -> None:
 def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_grove: Path, monkeypatch, stand_in_for_work_grove_install) -> None:
 	_keep_named_readings(test_grove)
 	_run("branch", "staging", root=test_grove)
-	profile = user_profile_py_module.profile_path()
+	profile = _profile()
 	rel = profile.relative_to(test_grove).as_posix()
 	original = "# User Profile Artifact\n\n---\n\n## User Profile\n\nShort answers.\n"
 	updated = original.replace("Short", "Detailed")
@@ -306,7 +305,7 @@ def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_gr
 
 
 def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_draft(test_grove: Path) -> None:
-	path = user_profile_py_module.profile_path()
+	path = _profile()
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("unfinished instructions")
 	artifact_history_py_module.history_folder().mkdir()
@@ -320,7 +319,7 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 def test_a_file_its_section_and_its_group_share_one_reading_of_each_history(test_grove: Path, monkeypatch) -> None:
 	recipe = "Artifacts/Bakery Recipe/Bakery Recipe.mdai"
 	guide = "Subconcepts/Cultivar/Instances/Bakery Guide/Bakery Guide.mdai"
-	profile = user_profile_py_module.profile_path().relative_to(test_grove).as_posix()
+	profile = _profile().relative_to(test_grove).as_posix()
 	original = "# Bakery Recipe\n\nBread for two.\n\n---\n\n## Baking\n\nBake for an hour.\n"
 	promise = "# Bakery Guide\n\nThe daily bake.\n"
 	path = _write(test_grove, rel=recipe, text=original)
@@ -589,8 +588,12 @@ def _prepare_file(root: Path, *, capsys) -> Path:
 	return root / json.loads(capsys.readouterr().out)["bundle_path"]
 
 
+def _profile() -> Path:
+	return concept_py_module.path_to_file("User Profile").parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"
+
+
 def _fill_profile(root: Path) -> None:
-	rel = user_profile_py_module.profile_path(root=root).relative_to(root).as_posix()
+	rel = _profile().relative_to(root).as_posix()
 	_write(root, rel=rel, text="notes")
 	artifact_history_py_module.commit_paths([rel], message="Set preferences", root=root)
 
