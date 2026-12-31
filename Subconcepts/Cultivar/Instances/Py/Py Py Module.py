@@ -7,7 +7,6 @@ import tomllib
 from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import py_entry
 
@@ -380,17 +379,10 @@ def _install_python(root: Path, *, pins: dict[str, str], declarations: list[depe
 # ---------------------------------------------------------------------------
 
 def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
-	# A timer or service can start while this install runs, long after the
-	# call that set it up has gone. Replace the whole file in one step.
-	launcher = source.root / py_cli_py_module.LOCAL_LAUNCHER
-	data = source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8")
-	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
-		return []
-	with TemporaryDirectory(dir=launcher.parent) as staging:
-		copy = Path(staging) / launcher.name
-		copy.write_bytes(data)
-		copy.replace(launcher)
-	return [py_cli_py_module.LOCAL_LAUNCHER]
+	# A timer or service can start from this file while the install runs.
+	text = source.read_text(source.root / py_cli_py_module.LAUNCHER)
+	changed = py_lib_py_module.write_whole(source.root / py_cli_py_module.LOCAL_LAUNCHER, text=text)
+	return [py_cli_py_module.LOCAL_LAUNCHER] if changed else []
 
 
 def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
@@ -535,8 +527,8 @@ def _check_venv(
 	if problem := _installed_problem(source, declarations=declarations):
 		return "fail", f"{problem}. {remedy}"
 	local = source.root / py_cli_py_module.LOCAL_LAUNCHER
-	if not local.is_file() or local.is_symlink():
-		return "warn", f"{local} is missing or is a symbolic link. {remedy}"
+	if not local.is_file():
+		return "warn", f"{local} is missing. {remedy}"
 	if local.read_bytes() != source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8"):
 		return "warn", f"{local} differs from {py_cli_py_module.LAUNCHER} at {source.commit[:12]}. {remedy}"
 	return "ok", f".venv current with {len(_requirement_tokens(declarations))} declared requirement(s)"
