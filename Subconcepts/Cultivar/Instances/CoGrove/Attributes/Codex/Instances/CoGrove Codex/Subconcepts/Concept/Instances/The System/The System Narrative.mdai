@@ -2,9 +2,7 @@
 
 ---
 
-## Stories
-
-### First `@Grove` on a New `@Machine`
+## First `@Grove` on a New `@Machine`
 
 I've got an idea for an application I'd like to build on my new computer.
 
@@ -24,7 +22,9 @@ I start a new `@AI Chat` in that window. My first message is just “Where would
 
 The `@Agent` finds our description of the first version in the `@Grove` and uses it to suggest what we could build first.
 
-### Troubleshooting an Insidious Pattern in `@The System`
+---
+
+## Troubleshooting an Insidious Pattern in `@The System`
 
 The best way to troubleshoot a recurring pattern is by tracing how an `@Agent` is exposed to the `@The System`.
 
@@ -42,7 +42,9 @@ You can recursively review down the tree - see what the reviews are taking into 
 
 And how each creates - `@Create a Grove`, `@Create a Cultivar` and `@Create a Concept`.
 
-### Re-Deriving the System From Scratch
+---
+
+## Re-Deriving the System From Scratch
 
 Consider the issues `@The System` was created to solve.
 
