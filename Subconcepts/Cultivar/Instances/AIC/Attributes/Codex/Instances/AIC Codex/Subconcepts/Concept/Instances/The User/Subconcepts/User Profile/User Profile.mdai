@@ -18,7 +18,7 @@ The settings in `@User Profile Artifact` take effect when committed to `@Artifac
 
 ## Declined Warnings
 
-When `@The User` gives a no to a warning that is theirs to call, the `@Agent` that hears the no writes it on `@User Profile Artifact`, under an `@Mdai Body Section` titled Declined Warnings, as a line of prose that names the warning it answers. The warning is still raised in full, so an `@Agent` still sees what is so. An `@Agent` that reads the no beside the warning treats the warning as settled, and does not put it to `@The User` again. `@The User` takes a no back by deleting its line.
+When `@The User` gives a no to a warning that is theirs to call, the `@Agent` that hears the no writes it on `@User Profile Artifact`, under an `@Mdai Body Section` titled Declined Warnings, as a line of prose that says in plain words which warning it answers, such as “Leave scheduled work off even though enabled schedules are waiting.” Naming the declined work by its `@Concept Reference` or its `@Py CLI - Command` would count as a use by `@AIC` under `@Cultivar - Uses`. The warning is still raised in full, so an `@Agent` still sees what is so. An `@Agent` that reads the no beside the warning treats the warning as settled, and does not put it to `@The User` again. `@The User` takes a no back by deleting its line.
 
 A no to a warning that is not theirs to call leaves the warning standing, so the `@Agent` tells `@The User` what clears it.
 

@@ -12,7 +12,7 @@ Confirmed. Each case below names the commit or the copy it was tried in.
 
 ### Understanding Status
 
-Who asks, who supplies, who checks and who finishes an interrupted update is settled. When a requirement applies (CAG-03 and CAG-04) and how `@GroveDb` explains a migration it holds back (CAG-07) are still open.
+Who asks, who supplies, who checks and who finishes an interrupted update is settled. When a requirement applies (CAG-03 and CAG-04), who misses a hosted service and how `@GroveDb` explains a migration it holds back (CAG-07) are still open.
 
 ### Plan Status
 
@@ -40,7 +40,7 @@ Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from
 
 ## The Universal Dependency Manager
 
-`@Universal Dependency Manager Scratch` shows a calendar that asks for every kind of dependency in one file. Each request belongs on the file that needs it. One H2 per provider lets the file ask the same provider for several things.
+Each request belongs on the file that needs it. The file has one H2 per provider, as in `@Dependency - Declaring a Requirement`, and can ask that provider for several things under it.
 
 1. `@Dependency - Provides a Heading Hook - Manages Dependencies` collects the providers. Each answers on its `@Promise Facet` and provides its own `Introduces <Name> Dependencies` hook.
 2. The provider collects its own requests, combines them and keeps the paths. `@Cultivar - Uses` is one such dependency. `@CoGrove` reads the peers, and `@CoGrove Gate` checks the uses against them.
@@ -220,6 +220,10 @@ Following the refusal through `@User Profile - Declined Warnings` led us to sepa
 `@Set Up a Remote Machine Skill` tells an `@Agent` to record two declines for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Find which caller knows the intended work and what a standalone inspection can establish.
 
 An owner who leaves `@GroveCron` off has answered the warning about schedules waiting. The same answer cannot settle a warning that a job ran and failed.
+
+### Who misses a hosted service?
+
+Once a peer has gone, the `@Mdai Linter` names each source under `@DaySteward Cultivar Source - Uses` that still links to it. The `@GroveHost Program - Declaration` gives a service by its name on `pycli`, and no `@Quality Gate - Check` notices when that service goes, even without the directive in `@GroveHost Program File Template`. What tells someone who takes the `@Cultivar` of that service away?
 
 ### CAG-07 · What if nothing new arrives tomorrow?
 

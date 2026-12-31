@@ -1,28 +1,48 @@
 # Saying No Counts as Use
 
-Why does recording a choice to leave `@GroveCron` off require `@AIC` to declare that it uses the scheduler? This question led to `@Rewrite the Dependency System`.
+Turning something down asks nothing of the file that records the answer.
 
 ---
 
-## Stage
+## Overview
 
-The Missing Promise
+### Researched Status
+
+Confirmed with copies of `@User Profile Artifact`.
+
+### Understanding Status
+
+Settled. The finding answers the link in the refusal, whichever way the owner decided.
+
+### Plan Status
+
+Carried out in `@User Profile - Declined Warnings`.
+
+### Work Status
+
+Settled.
+
+### Status Holds Until
+
+The change has been released. The concern is open again if a refusal in plain words draws a finding or can only be understood with a link to what it declines.
 
 ---
 
-## The Initial Absurdity
+## Missing `@Promise`
 
-During `@Grove` set up, the owner chose to leave scheduled work off. The `@Agent` wrote the answer in `@User Profile Artifact`, naming `@GroveCron`.
+Turning something down asks nothing of the file that records the answer.
 
-However, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for a declaration.
+### Decision
 
-The owner had declined something. Why would declining something require `@AIC` to declare that it uses `@GroveCron`? It doesn't make sense to have to include a `@Cultivar`, just to say "no" to it.
+A refusal says in plain words which warning it answers. `@The User` agreed that a refusal should no longer link to a `@Cultivar` the file does not use.
+
+`@Cultivar - Uses` still counts every link, whatever the sentence around it says. `@The User` wrote that rule. `@How Far Does One Pass Go - The Collision - A Suggestion Became a Rule` follows the attempt to change it instead.
 
 ---
 
-## Validate Truths
+## Truths
 
-### `@User Profile Artifact` names each warning `@The User` has declined
+### `@User Profile Artifact` says which warnings `@The User` has declined
 
 Under `@User Profile - Declined Warnings`, the next `@Agent` can tell which question `@The User` has already answered. A decision to leave the switch off settles the warning about waiting schedules. A warning that a job failed still needs attention.
 
@@ -40,24 +60,22 @@ Under `@Cultivar - Uses`, the link itself counts as use. Someone taking a `@Cult
 
 ---
 
-## Initial Investigation
+## The Collision
 
-### Pass 1
+During `@Grove` set up, the owner chose to leave scheduled work off. The `@Agent` wrote the answer in `@User Profile Artifact`, naming `@GroveCron`.
 
-#### My Theory
+However, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for a declaration.
 
-“Having to change `@AIC - Introduces CoGrove Dependencies - Cultivars` to record a refusal of `@GroveCron`” happens because “A `@Cultivar` declares each peer its checked files link to” is misguided. The main offending `@Concept` is `@Cultivar - Uses`.
+The owner had declined something. Why would declining something require `@AIC` to declare that it uses `@GroveCron`? It doesn't make sense to have to include a `@Cultivar`, just to say "no" to it.
 
-If “A `@Cultivar` declares each peer its shared files link to, and a link made only by an `@Artifact` counts as use by that `@Artifact` wherever it is present” were true, the absurdity would no longer happen.
-
-#### Confidence
-
-Moderate. In a trial with copies of `@User Profile Artifact`, “Leave `@GroveCron` off” and “Turn `@GroveCron` on” drew the same finding. “Leave scheduled work off even though enabled schedules are waiting” drew none.
-
-The link needs a destination wherever the answer goes. Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration in `@AIC - Introduces CoGrove Dependencies - Cultivars` without the only link that called for it. `@Dependency - The Bar` already ties a requirement to the presence of the file that asks for it.
-
-A harder case is `@DaySteward Cultivar Source - Uses`. The sync needs the peer’s instructions, and the source `@Artifact` naming the peer calls for a shared declaration. Yet `@GroveHost Program File Template` keeps a service chosen in an `@Artifact` out of `@GroveHost - Introduces CoGrove Dependencies - Cultivars` even though `@GroveHost` runs the service. How would someone removing a peer find every setting that still needs it?
+This question led to `@Rewrite the Dependency System`.
 
 ---
 
-## The Missing Promise
+## Checks
+
+In a disposable clone of the `@Grove`, commit one line under Declined Warnings of `@User Profile Artifact` and run the fast `@Quality Gate`.
+
+“Leave `@GroveCron` off.” and “Turn `@GroveCron` on.” each make Declared Use ask `@AIC` to declare `@GroveCron`. Quoting the warning from `@GroveCron Status` does so twice, for its link and for `grovecron_switch_py_script`.
+
+“Leave scheduled work off even though enabled schedules are waiting.” draws no finding and still tells the next `@Agent` which warning the owner answered.
