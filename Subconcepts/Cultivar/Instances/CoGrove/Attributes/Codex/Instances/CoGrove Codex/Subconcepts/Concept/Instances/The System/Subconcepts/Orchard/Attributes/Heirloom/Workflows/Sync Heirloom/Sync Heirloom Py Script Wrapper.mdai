@@ -34,7 +34,7 @@ The `brought_in` and `unfinished` results say what arrived. `@Grove Version Cont
 
 `@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`. Each `command_line` runs in the `@Heirloom`. A tracked file in `left_changed` would block the next sync.
 
-`findings` keeps the warnings and failures that are new or changed since the check before the `@Heirloom - Channel` advanced. If that check did not run, `findings` keeps them all.
+`findings` keeps the warnings and failures that are new or changed since the check before the `@Heirloom - Channel` advanced. If that check did not run, or the sync also finishes an earlier update, `findings` keeps every warning and failure.
 
 ---
 
@@ -108,7 +108,7 @@ An untracked local file occupies a path that the newer `@Heirloom` tracks. The `
 
 #### Keys
 
-`in_the_way` lists each blocked path. The result also includes `reason`.
+`in_the_way` lists each blocked path. The result also includes `reason` and what is arriving.
 
 ### unreachable
 

@@ -63,9 +63,9 @@ The `source` field identifies the `@Folder` of the `@Grove` that supplied the fi
 
 `@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
-On exit 1, the result is `{ "error": "<message>" }` alone, unless a step of `@Install What Arrived` is left. A refusal writes nothing. If copying the settings fails after the `@Work Grove` exists, the message explains how to finish by repeating the same `@Py CLI - Command - Line`.
-
 When a step of `@Install What Arrived` is left, `status` is `unfinished` and the exit code is 1. The result holds the same fields as on exit 0, and `error` has the same value as `reason`, which lists each remaining step. Finish in the `@Work Grove` as `@Install What Arrived - What Is Left Is Said` describes.
+
+Any other failure gives exit 1 with `{ "error": "<message>" }` alone. A refusal writes nothing. If copying the settings fails after the `@Work Grove` exists, the message explains how to finish by repeating the same `@Py CLI - Command - Line`.
 
 ---
 

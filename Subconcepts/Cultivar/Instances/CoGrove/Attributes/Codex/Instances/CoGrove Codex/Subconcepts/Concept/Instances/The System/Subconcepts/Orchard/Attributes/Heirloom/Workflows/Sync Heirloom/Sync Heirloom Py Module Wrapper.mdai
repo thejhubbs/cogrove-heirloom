@@ -18,7 +18,7 @@ import sync_heirloom_py_module
 
 `sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. Once `@Sync Heirloom - Before a Change of Packages` allows the move, `@Grove Version Control Py Module Wrapper - merge_in` fast-forwards the `@Heirloom - Channel`, unless the newer `@Heirloom` tracks a path that holds an untracked file.
 
-`@Install What Arrived Py Module Wrapper - install_after_merge` then installs what arrived, along with what an earlier update left. `sync_heirloom` leaves out each finding that the check before the move already had.
+`@Install What Arrived Py Module Wrapper - install_after_merge` then installs what arrived, along with what an earlier update left. When no earlier update is left to finish, `sync_heirloom` leaves out each finding that the check before the move already had.
 
 ### Use
 

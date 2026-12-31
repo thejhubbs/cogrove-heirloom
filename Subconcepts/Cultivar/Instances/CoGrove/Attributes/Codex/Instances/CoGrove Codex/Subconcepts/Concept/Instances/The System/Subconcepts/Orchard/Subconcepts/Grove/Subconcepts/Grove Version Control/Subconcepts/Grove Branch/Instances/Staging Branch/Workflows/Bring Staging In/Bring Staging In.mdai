@@ -20,7 +20,7 @@ In a `@Grove` with a `@Remote Repository`, `@Bring Staging In` starts with `@Sta
 
 The `@Grove - Primary` and each `@Work Grove` allow only one run of `@Bring Staging In` per folder at a time, regardless of who started it. A second run in the same folder reports that another run is active and changes nothing.
 
-A run concludes or aborts only a merge it opened itself. A failed run aborts its own merge, and a run that dies leaves later runs free to proceed.
+A run concludes or aborts only a merge it opened itself. A failed or stopped run aborts its own merge, and a run that dies leaves later runs free to proceed.
 
 `@Sync a Grove` and `@Sync Heirloom` perform the same merge as `@Bring Staging In` with a different commit. A shared merge lock lets one run at a time move the files of a `@Grove`.
 

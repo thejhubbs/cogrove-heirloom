@@ -116,7 +116,7 @@ A file that changes substantially can be hard to recognize after a move. When a 
 
 If the file moved, carry the change from `@The User` to the new location unless it is already there, then delete the old file. If the `@Heirloom` dropped the file entirely, tell `@The User` what they changed in it and ask whether to keep it as their own.
 
-After the merge, follow `@Version Control - From a Terminal` to compare files. Look for moves in the `@Heirloom` between `since` and `commit`, and changes in the `@Grove` between `since` and `was`.
+After the merge, follow `@Version Control - From a Terminal` to compare files. Look for moves in the `@Heirloom` between `since` and `commit`, and changes in the `@Grove` between `since` and the `head` from the preview.
 
 For each file on both lists, verify that the old path is gone and the new file contains the change from `@The User`. If the merge missed a move, reapply the change at the new location, delete the stray file and use `@Commit a Writeset` to commit both changes.
 

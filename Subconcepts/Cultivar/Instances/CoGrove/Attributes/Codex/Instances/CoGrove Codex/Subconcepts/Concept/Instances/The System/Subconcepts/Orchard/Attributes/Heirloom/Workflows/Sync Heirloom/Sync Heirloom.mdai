@@ -50,7 +50,7 @@ If the update changes a file that records a choice of packages, wait under `@Dep
 
 Whenever the `@Heirloom - Channel` advances, `@Install What Arrived` puts what arrived to use in the `@Heirloom`. The `@Heirloom - Channel` stays advanced even where a step is left.
 
-The sync compares `@Dependency - Inspection` from before and after the move and reports each warning and failure that is new or has changed. An issue that was there before stays with `@The User`.
+The sync compares `@Dependency - Inspection` from before and after the move and reports each warning and failure that is new or has changed. An issue that was there before stays with `@The User`. After a sync was cut off, the next one reports every warning and failure, because no report ever named them.
 
 ---
 

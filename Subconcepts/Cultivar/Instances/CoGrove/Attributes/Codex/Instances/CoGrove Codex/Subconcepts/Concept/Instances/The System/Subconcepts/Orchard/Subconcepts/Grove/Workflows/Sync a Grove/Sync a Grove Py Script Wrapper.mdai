@@ -224,7 +224,7 @@ Work that the merge would include by mistake blocks it, as does an uncommitted c
 
 #### Keys
 
-`blocking`, `reason`.
+`blocking`, `reason`, and what is arriving.
 
 ### in_the_way
 
@@ -234,7 +234,7 @@ The merge would overwrite an untracked file with a tracked file at the same path
 
 #### Keys
 
-The result includes `reason` and an `in_the_way` list of paths that would be overwritten.
+The result includes `reason`, what is arriving and an `in_the_way` list of paths that would be overwritten.
 
 ### busy
 
@@ -264,7 +264,7 @@ A file still contains a conflict marker, so `--conclude` leaves the merge open.
 
 #### Keys
 
-`conflicts`, `reason`.
+`conflicts`, `reason`, and what is arriving.
 
 ### no_shared_history
 
