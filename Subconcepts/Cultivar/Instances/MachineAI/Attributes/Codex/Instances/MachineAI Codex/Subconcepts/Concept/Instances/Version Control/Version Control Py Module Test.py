@@ -111,6 +111,19 @@ def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
 	assert version_control_py_module.merge_in_progress()
 
 
+# Two commits of another writer arrive, first by fast-forward and then beside a commit of this side.
+@pytest.mark.parametrize("here", [False, True])
+def test_the_commit_before_a_merge_can_still_be_told_after_it(grove: Path, here: bool) -> None:
+	assert version_control_py_module.commit_before_merge() is None
+	_git("switch", "-qc", "theirs", root=grove)
+	for message in ("one", "two"):
+		_commit(grove, message=message)
+	_git("switch", "-q", "-", root=grove)
+	before = _commit(grove, message="ours") if here else version_control_py_module.current_commit()
+	_git("merge", "-q", "-m", "theirs", "theirs", root=grove)
+	assert version_control_py_module.commit_before_merge() == before != version_control_py_module.current_commit()
+
+
 def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
 	tracked = _write(grove, rel="tracked.txt")
 	_git("add", "tracked.txt", root=grove)

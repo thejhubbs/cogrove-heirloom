@@ -410,17 +410,33 @@ def test_only_a_failed_step_leaves_the_installation_to_the_next_update(bakery: _
 	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
 
 
+# Rye and oat arrive in one update, and somebody closes the terminal during the first installation in this bakery. The next one
+# fails once barley has arrived.
+def test_a_first_installation_that_never_finishes_is_left_to_the_next_update(bakery: _Grove, test_grove: Path, monkeypatch) -> None:
+	before = version_control_py_module.current_commit()
+	_git("switch", "-qc", "mill", root=test_grove)
+	_deliver(test_grove, bread="rye")
+	_deliver(test_grove, bread="oat")
+	_git("switch", "-q", "dev", root=test_grove)
+	_git("merge", "-q", "--ff-only", "mill", root=test_grove)
+	with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
+		patch.setattr(py_cli_py_module, "run_py_script", _closed)
+		install_what_arrived_py_module.install_what_arrived()
+	_deliver(test_grove, bread="barley")
+	bakery.fails[_INSTALL] = "pip refused flour==2.0"
+	install_what_arrived_py_module.install_what_arrived()
+	result = install_what_arrived_py_module.install_after_merge(_update("current"))
+	assert (result["status"], result["was"]) == ("brought_in", before)
+	assert _titles(result) == ["Deliver barley", "Deliver oat", "Deliver rye"]
+
+
 # Somebody closes the terminal after the last step, before the report is out.
 def test_an_installation_without_a_report_is_left_to_the_next_update(bakery: _Grove, test_grove: Path, monkeypatch) -> None:
 	installed = version_control_py_module.current_commit()
 	install_what_arrived_py_module.install_what_arrived()
 	_deliver(test_grove, bread="rye")
-
-	def closed(*, root: Path) -> list[str]:
-		raise KeyboardInterrupt
-
 	with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
-		patch.setattr(stub_artifacts_py_module, "named_artifacts", closed)
+		patch.setattr(stub_artifacts_py_module, "named_artifacts", _closed)
 		install_what_arrived_py_module.install_what_arrived()
 	assert install_what_arrived_py_module.install_after_merge(_update("current"))["was"] == installed
 
@@ -439,13 +455,40 @@ def test_what_arrives_during_an_installation_is_left_to_the_next_update(bakery: 
 	assert install_what_arrived_py_module.install_after_merge(_update("current"))["was"] == installed
 
 
-# Nobody installed here yet, or the history that held the noted commit was taken back.
-def test_without_a_noted_commit_nothing_is_left_to_finish(bakery: _Grove, test_grove: Path) -> None:
+# A new bakery holds only the baker's own rye. Its first installation fails, and so does the one after the oat arrives. Then the
+# baker sends the oat back.
+def test_a_new_folder_is_installed_until_an_installation_has_finished(bakery: _Grove, test_grove: Path) -> None:
+	# Git keeps this commit where it keeps the one from before a merge.
+	_git("reset", "-q", root=test_grove)
+	_bake(test_grove, bread="rye")
+	bakery.fails[_INSTALL] = "pip refused flour==2.0"
+	install_what_arrived_py_module.install_what_arrived()
+	_deliver(test_grove, bread="oat")
+	install_what_arrived_py_module.install_what_arrived()
+	_git("reset", "-q", "--hard", "HEAD~1", root=test_grove)
+	bakery.ran.clear()
+	result = install_what_arrived_py_module.install_after_merge(_update("current"))
+	assert (result["ok"], result["status"], result["was"], _titles(result)) == (True, "brought_in", result["head"], [])
+	assert bakery.ran == [_ARRIVED]
+
+
+# An older version took the rye in, and nobody can tell whether it finished, because it left no note.
+def test_without_a_note_the_next_update_installs_and_names_only_what_it_brings(bakery: _Grove, test_grove: Path) -> None:
 	_deliver(test_grove, bread="rye")
-	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
+	result = install_what_arrived_py_module.install_after_merge(_update("current"))
+	assert (result["status"], result["was"], _titles(result)) == ("brought_in", result["head"], [])
+
+
+# The history that held the noted commit was taken back.
+def test_a_note_that_names_no_commit_leaves_the_installation_to_the_next_update(bakery: _Grove, test_grove: Path) -> None:
 	install_what_arrived_py_module.install_what_arrived()
 	(test_grove / ".cache/installed-commit").write_text("0" * 40, encoding="utf-8")
-	assert install_what_arrived_py_module.install_after_merge(_update("current")) == _update("current")
+	assert install_what_arrived_py_module.install_after_merge(_update("current"))["status"] == "brought_in"
+
+
+# Somebody closes the terminal.
+def _closed(*_, **__) -> None:
+	raise KeyboardInterrupt
 
 
 # What an update reports before anything is installed.

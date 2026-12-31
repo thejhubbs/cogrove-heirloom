@@ -72,4 +72,4 @@ Each installation in which no step failed therefore notes its commit in `.cache/
 
 `landings` names what came from the source of the update that gives the report. If the earlier update took its work from another source, read the history from `was` to `head` as well.
 
-In a `@Grove` that has yet to note a commit, an update reports only what it brings itself.
+Where a folder has no such note yet, the next update installs in any case and reports only what it brings itself. Before the first step, that installation notes the commit from before the last merge, so a step that fails is tried again there too. In a new folder nothing has run yet, so every update installs until one installation has finished.

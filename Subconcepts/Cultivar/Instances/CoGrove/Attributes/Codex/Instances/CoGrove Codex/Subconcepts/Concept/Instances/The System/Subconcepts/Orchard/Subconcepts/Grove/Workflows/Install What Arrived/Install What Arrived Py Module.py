@@ -25,7 +25,7 @@ _PY_SCRIPT = "install_what_arrived_py_script"
 _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK_FLAG = "--check"
-# Names the commit of the last installation in which no step failed.
+# Names the commit this folder last ran on. Empty where nothing has run yet.
 _INSTALLED_COMMIT = ".cache/installed-commit"
 # How long a reason runs before it is cut. What a failed `@Command - Run` says
 # usually ends with its cause, so a cut keeps more of the end than the start.
@@ -110,12 +110,22 @@ def _concepts(root: Path) -> list[dict]:
 	return steps
 
 
+# A folder that took in a merge ran on the commit before it. In a new one nothing has run yet.
+def _first_note(root: Path, *, head: str) -> str:
+	before = version_control_py_module.commit_before_merge(root=root)
+	return before if before and grove_version_control_py_module.landings(since=before, until=head, root=root) else ""
+
+
 def install_what_arrived(*, root: Path | None = None) -> dict:
 	# Each step runs in a process of its own: an install that rebuilds `.venv` can
 	# be rebuilding the one this process runs in, and what follows it has to read
 	# the code that arrived.
 	root = root or py_bootstrap.GROVE_FOLDER_ROOT
 	commit = py_lib_py_module.CommittedFiles(root=root).commit
+	note = root / _INSTALLED_COMMIT
+	# Written down before the first step. Should a step fail, Git forgets with the next merge where this folder stood.
+	if not note.is_file():
+		py_lib_py_module.write_whole(note, text=_first_note(root, head=commit))
 	installed, dependencies = _run("dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
 		concepts = [step(
@@ -142,7 +152,7 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 	}
 	# Last, since an update cut off before its report has more to say.
 	if all(taken["state"] != FAILED for taken in steps):
-		py_lib_py_module.write_whole(root / _INSTALLED_COMMIT, text=commit)
+		py_lib_py_module.write_whole(note, text=commit)
 	return report
 
 
@@ -201,11 +211,13 @@ def install_in_updated_grove(result: dict, *, root: Path | None = None) -> dict:
 # came with one that was cut off there, or in which a step failed. Each
 # `@Landing` is a merge, so one that arrived by fast-forward shows as well.
 def unfinished_since(*, until: str, root: Path | None = None) -> str | None:
-	noted = (root or py_bootstrap.GROVE_FOLDER_ROOT) / _INSTALLED_COMMIT
-	if not noted.is_file():
-		return None
-	commit = version_control_py_module.commit_of(noted.read_text(encoding="utf-8"), id_only=True, root=root)
-	if commit is None or not grove_version_control_py_module.landings(since=commit, until=until, root=root):
+	note = (root or py_bootstrap.GROVE_FOLDER_ROOT) / _INSTALLED_COMMIT
+	noted = note.read_text(encoding="utf-8") if note.is_file() else ""
+	commit = version_control_py_module.commit_of(noted, id_only=True, root=root)
+	if commit is None:
+		# Nothing is known to have run here, so an installation is due whatever this update brings.
+		return until
+	if not grove_version_control_py_module.landings(since=commit, until=until, root=root):
 		return None
 	# The noted commit can sit on another branch than the one now open.
 	return version_control_py_module.common_commit(left=commit, right=until, root=root)

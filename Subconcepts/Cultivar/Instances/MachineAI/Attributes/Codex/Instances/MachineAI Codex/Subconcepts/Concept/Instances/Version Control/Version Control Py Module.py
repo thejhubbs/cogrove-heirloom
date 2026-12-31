@@ -259,3 +259,8 @@ def merge_in_progress(*, root: Path | None = None) -> bool:
 def merging_commit(*, root: Path | None = None) -> str | None:
 	# In a linked worktree the state belongs to that folder alone.
 	return commit_of("MERGE_HEAD", root=root)
+
+
+def commit_before_merge(*, root: Path | None = None) -> str | None:
+	# Git notes it as a merge starts, whether the branch then moves by fast-forward or not.
+	return commit_of("ORIG_HEAD", root=root)

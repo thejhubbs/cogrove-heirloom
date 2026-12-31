@@ -686,6 +686,8 @@ def orchard_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str
 		_git("clone", "-q", "-b", heirloom_channel, str(official), str(heirloom), root=tmp_path)
 		_write(heirloom / _FILLED, text=_FILLED_TEXT)
 		_write(heirloom / "my-note.txt", text="mine\n")
+		# As the installer leaves it once no step has failed.
+		_write(heirloom / ".cache/installed-commit", text=_head(heirloom))
 
 		machine = _Machine()
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", heirloom)

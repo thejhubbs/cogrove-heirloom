@@ -63,7 +63,6 @@ def test_a_grove_takes_what_arrived_in_the_heirloom_and_keeps_its_own_work(
 #
 # Nothing has arrived since the `@Grove` last took the `@Heirloom` in.
 def test_nothing_new_is_a_clean_result_and_changes_nothing(orchard: _Orchard) -> None:
-	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
 	_commit(orchard.grove, files={"mine.txt": "my own\n"}, message="A file of my own")
 	was = _refs(orchard.grove)
 	result = orchard.sync()
@@ -94,7 +93,6 @@ def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orch
 # The sync that brought the page was cut off. Since then a `@Landing` has changed a line that
 # `@The User` changed as well.
 def test_a_conflict_after_a_sync_was_cut_off_names_what_both_bring(orchard: _Orchard) -> None:
-	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
 	_commit(orchard.grove, files={"README.md": "one\nMINE\nthree\n"}, message="My own words")
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	_git("pull", "-q", "--no-rebase", str(orchard.heirloom), "HEAD", root=orchard.grove)
@@ -114,7 +112,6 @@ def test_a_preview_answers_for_the_branch_that_is_open(orchard: _Orchard) -> Non
 	parted = _head(orchard.grove)
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	orchard.sync()
-	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
 	_git("switch", "-qc", "side", parted, root=orchard.grove)
 	_commit(orchard.grove, files={"side.txt": "mine\n"}, message="Work on the side")
 	_git("switch", "-qc", "mine", parted, root=orchard.grove)
@@ -136,6 +133,17 @@ def test_a_second_sync_starts_from_where_the_first_one_reached(orchard: _Orchard
 	assert result["since"] == first
 	assert [landing["title"] for landing in result["landings"]] == ["a-second-page"]
 	assert result["commits"] == 2
+
+
+# An older version finished the last sync of this `@Grove` and left no note of it.
+def test_a_preview_names_only_what_an_older_grove_still_lacks(orchard: _Orchard) -> None:
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	orchard.sync()
+	(orchard.grove / ".cache/installed-commit").unlink()
+	orchard.land("a-second-page", files={"second.txt": "more\n"})
+	preview = sync_a_grove_py_module.preview_sync(folder=orchard.grove)
+	assert (preview["status"], [landing["title"] for landing in preview["landings"]]) == ("behind", ["a-second-page"])
+	assert {key: preview[key] for key in ("since", "commits", "landings")}.items() <= orchard.sync().items()
 
 
 # A `@Grove` with no commit of its own since it was planted.
@@ -681,7 +689,7 @@ _GUIDE_TEXT = "".join(
 
 # Each file the `@Heirloom` holds when the `@Grove` is planted from it.
 _TRACKED: dict[str, str] = {
-	".gitignore": "**/Artifacts/\nlocal.cfg\n.worktrees/\n",
+	".gitignore": "**/Artifacts/\nlocal.cfg\n.worktrees/\n/.cache/\n",
 	"README.md": "one\ntwo\nthree\n",
 	_GUIDE: _GUIDE_TEXT,
 	f"{_SEED}/Seed.mdai": "# Seed\n",
@@ -768,6 +776,7 @@ class _Orchard:
 		assert not _merge_open(root)
 		assert name == "install_what_arrived_py_script" and args == ()
 		self.arrived_in.append(root)
+		_note_installed(root)
 		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
 
 	def sync(self, *, folder: Path | None = ..., source: str | None = None, open_merge: bool = False) -> dict:
@@ -806,6 +815,11 @@ class _Orchard:
 		return _head(self.heirloom)
 
 
+# As the installer does once no step has failed.
+def _note_installed(root: Path) -> None:
+	_write(root / ".cache/installed-commit", text=_head(root))
+
+
 # An `@Orchard` whose `@Grove` was planted with its source's history.
 @pytest.fixture
 def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
@@ -821,6 +835,7 @@ def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	_git("switch", "-q", "-c", "staging", root=heirloom)
 	grove = orchard_py_module.groves_folder(root) / "Bakery"
 	_plant(grove, source=heirloom)
+	_note_installed(grove)
 	orchard = _Orchard(root=root, grove=grove)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", orchard.run_py_script)

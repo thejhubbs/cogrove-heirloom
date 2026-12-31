@@ -422,12 +422,13 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 	first = _open(test_grove, capsys=capsys)
 	second = _open(test_grove, capsys=capsys)
 	assert first != second
-	assert json.loads(second.read_text(encoding="utf-8"))["bring_staging_in"]["status"] == "current"
-	result = json.loads(first.read_text(encoding="utf-8"))["bring_staging_in"]
-	assert result["status"] == "unfinished"
-	assert "the package index is down" in result["reason"]
-	assert result["steps"][0]["state"] == "failed"
-	assert result["findings"] == [{"name": "oven", "status": "warn", "detail": "the oven is off"}]
+	# Both openings say so, since the installation is still to finish.
+	for opening in (first, second):
+		result = json.loads(opening.read_text(encoding="utf-8"))["bring_staging_in"]
+		assert result["status"] == "unfinished"
+		assert "the package index is down" in result["reason"]
+		assert result["steps"][0]["state"] == "failed"
+		assert result["findings"] == [{"name": "oven", "status": "warn", "detail": "the oven is off"}]
 
 
 def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monkeypatch, capsys) -> None:
@@ -593,15 +594,18 @@ def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
 	root.mkdir(parents=True)
 	_run("init", "-q", "-b", first, root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
-	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n")
+	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n/.cache/\n")
 	_commit_all(root, message="root")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	# The install that follows each merge, which would install into the folder's own `.venv`.
-	monkeypatch.setattr(
-		py_cli_py_module, "run_py_script",
-		lambda name, *, root, args=(): {"ok": True, "steps": [], "findings": []},
-	)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", _install)
 	return root
+
+
+# Notes the commit, as the real one does once no step has failed.
+def _install(name: str, *, root: Path, args=()) -> dict:
+	_write(root, rel=".cache/installed-commit", text=_head(root))
+	return {"ok": True, "steps": [], "findings": []}
 
 
 @pytest.fixture
@@ -609,6 +613,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = _grove(tmp_path / "grove", monkeypatch=monkeypatch, first="main")
 	_run("branch", "staging", root=root)
 	_run("switch", "-q", "-c", "dev", root=root)
+	_install("install_what_arrived_py_script", root=root)
 	return root
 
 

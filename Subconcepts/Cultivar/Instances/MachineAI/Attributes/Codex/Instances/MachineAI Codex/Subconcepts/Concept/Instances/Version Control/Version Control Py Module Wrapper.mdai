@@ -1341,3 +1341,35 @@ None
 #### Type
 
 str | None
+
+---
+
+## commit_before_merge
+
+The commit this folder held before its last `@Version Control Merge`, or before a later reset or rebase. `None` where none of these has run here. A worktree starts with the commit it was opened at.
+
+### Use
+
+```
+commit_before_merge(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None

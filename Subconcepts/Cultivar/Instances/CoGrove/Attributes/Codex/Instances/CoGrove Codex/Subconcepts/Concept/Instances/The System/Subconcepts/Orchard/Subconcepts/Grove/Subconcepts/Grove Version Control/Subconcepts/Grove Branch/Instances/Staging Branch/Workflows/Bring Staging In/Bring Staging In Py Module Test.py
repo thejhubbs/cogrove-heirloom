@@ -114,15 +114,17 @@ def grove(
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
+	_write(root, rel=".gitignore", text="/.cache/\n")
 	_commit_all(root, message="root")
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
+	# As the installer leaves it once no step has failed.
+	_write(root, rel=".cache/installed-commit", text=_head(root))
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	return root
 
 
 def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, install: _Install) -> None:
-	_write(grove, rel=".cache/installed-commit", text=_head(grove))
 	_add_concept(grove, name="alpha")
 	head = _head(grove)
 	result = bring_staging_in_py_module.bring_staging_in()
@@ -134,7 +136,6 @@ def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, in
 
 # The run that brought in alpha was cut off before it installed, and nothing has landed since.
 def test_a_run_finishes_what_one_that_was_cut_off_had_brought_in(grove: Path, install: _Install) -> None:
-	_write(grove, rel=".cache/installed-commit", text=_head(grove))
 	_on_staging_branch(grove, change=lambda side: _land(side, name="alpha"))
 	_git("merge", "-q", "--ff-only", "staging", root=grove)
 	result = bring_staging_in_py_module.bring_staging_in()
@@ -146,7 +147,6 @@ def test_a_run_finishes_what_one_that_was_cut_off_had_brought_in(grove: Path, in
 
 # Alpha was made in this folder and has landed since. The `@Landing` comes back with no file in it.
 def test_ones_own_landing_brings_no_file(grove: Path) -> None:
-	_write(grove, rel=".cache/installed-commit", text=_head(grove))
 	_add_concept(grove, name="alpha")
 	was = _head(grove)
 	_on_staging_branch(grove, change=lambda side: _git("merge", "-q", "--no-ff", "-m", "alpha", "dev", root=side))
@@ -571,7 +571,8 @@ def test_a_run_that_dies_holds_up_no_other(grove: Path) -> None:
 		held.kill()
 		held.wait()
 	assert bring_staging_in_py_module.bring_staging_in()["status"] == "brought_in"
-	assert _git("status", "--porcelain", "--ignored", root=grove) == ""
+	# Beside its work the folder holds only the note of the installer.
+	assert _git("status", "--porcelain", "--ignored", root=grove) == "!! .cache/\n"
 
 
 def test_a_grove_without_the_staging_branch_is_refused(grove: Path) -> None:
