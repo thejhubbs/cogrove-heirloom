@@ -74,7 +74,7 @@ If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a
 
 ## What Is Arriving
 
-Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers changes in the `@Heirloom` since the newest commit the two histories share. `@Version Control` keeps track of that starting point, so nobody has to write it down separately. After a sync was cut off, the list also covers what that sync brought, because no report ever named it.
+Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers each `@Landing` of the `@Heirloom` that the `@Grove` still lacks. `@Version Control` compares the two histories, so nobody has to write down where the last sync ended. After a sync was cut off, the list also covers what that sync brought, because no report ever named it.
 
 ---
 

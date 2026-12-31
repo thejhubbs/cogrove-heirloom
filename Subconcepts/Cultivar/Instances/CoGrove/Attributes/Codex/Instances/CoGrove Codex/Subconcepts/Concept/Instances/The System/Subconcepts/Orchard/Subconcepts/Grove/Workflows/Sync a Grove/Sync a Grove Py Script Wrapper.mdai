@@ -128,7 +128,7 @@ Every result includes `folder`, the target folder. Except for `heirloom` and `no
 
 The `source` field names the source folder or link without a sign-in embedded in the URL. The results for `heirloom`, `no_orchard`, `--conclude` and `--abort` omit `source`. After reading the `@Heirloom`, `@Sync a Grove Py Script` returns its current commit in `commit`. With `--conclude`, the incoming `commit` comes from the open merge itself.
 
-A sync describes what is arriving, as does a preview that finds new work. The fields `since`, `commits`, `files` and `landings` follow `@Grove Version Control Py Module Wrapper - arriving`, so `since` marks the last time the `@Grove` finished taking in the `@Heirloom`.
+A sync describes what is arriving, as does a preview that finds new work. The fields `since`, `commits` and `landings` follow `@Grove Version Control Py Module Wrapper - arriving`. After a sync was cut off, `commits` and `landings` also cover what that sync brought.
 
 ---
 
@@ -152,7 +152,7 @@ Only `--preview` returns `behind`, which means the `@Heirloom` has work that the
 
 #### Keys
 
-The result includes `since`, `commits`, `files` and `landings`. The `conflicts` list names each file the merge could not settle. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
+The result includes `since`, `commits` and `landings`. The `conflicts` list names each file the merge could not settle. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
 
 ### brought_in
 

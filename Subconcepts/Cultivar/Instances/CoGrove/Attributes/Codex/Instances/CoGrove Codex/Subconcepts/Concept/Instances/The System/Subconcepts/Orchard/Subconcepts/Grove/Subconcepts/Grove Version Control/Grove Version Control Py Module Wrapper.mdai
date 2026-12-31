@@ -348,7 +348,7 @@ None
 
 ### Returns
 
-`commit` is the incoming commit and `since` the newest commit both sides share. From `since` to `commit`, `commits` counts the commits, `files` counts the files they changed and `landings` lists each `@Landing` as `## landings` gives it.
+`commit` is the incoming commit and `since` a most recent commit both sides share. `commits` counts the commits `head` lacks, and `landings` lists each `@Landing` among them as `## landings` gives it.
 
 If the two sides share no commit, `since` is null and the other fields are missing.
 

@@ -44,12 +44,13 @@ def arriving(commit: str, *, head: str, root: Path | None = None) -> dict:
 	since = version_control_py_module.common_commit(left=head, right=commit, root=root)
 	if since is None:
 		return {"commit": commit, "since": None}
+	# Work can reach both sides in two ways, and then `since` is only one of the
+	# newest commits they share. Counting from `head` leaves out all the folder holds.
 	return {
 		"commit": commit,
 		"since": since,
-		"commits": version_control_py_module.commit_count(since=since, until=commit, root=root),
-		"files": len(version_control_py_module.changed_paths(old=since, new=commit, root=root)),
-		"landings": landings(since=since, until=commit, root=root),
+		"commits": version_control_py_module.commit_count(since=head, until=commit, root=root),
+		"landings": landings(since=head, until=commit, root=root),
 	}
 
 

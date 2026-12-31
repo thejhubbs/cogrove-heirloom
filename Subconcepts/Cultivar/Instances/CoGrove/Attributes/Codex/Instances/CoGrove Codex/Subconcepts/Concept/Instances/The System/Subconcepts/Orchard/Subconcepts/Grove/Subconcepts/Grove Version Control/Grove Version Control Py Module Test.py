@@ -353,25 +353,36 @@ def test_a_landing_is_a_merge_commit_on_the_staging_branch_itself(grove: Path) -
 
 
 # Two `@Landing`s, the later one arriving in a folder that holds the first and work of its own.
-def test_what_a_commit_brings_is_counted_from_the_last_one_both_sides_share(grove: Path) -> None:
+def test_what_a_commit_brings_is_what_the_folder_lacks(grove: Path) -> None:
+	def merge(name: str) -> str:
+		_git("merge", "-q", "--no-ff", "-m", name, name, root=grove)
+		return _git("rev-parse", "HEAD", root=grove).strip()
+
 	def land(name: str) -> str:
 		_git("switch", "-q", "-c", name, "shop", root=grove)
 		_write(grove, rel=f"{name}.txt")
 		_git("add", f"{name}.txt", root=grove)
 		_commit(grove, message=f"bake {name}")
 		_git("switch", "-q", "shop", root=grove)
-		_git("merge", "-q", "--no-ff", "-m", name, name, root=grove)
-		return _git("rev-parse", "HEAD", root=grove).strip()
+		return merge(name)
 
 	_git("switch", "-q", "-c", "shop", root=grove)
 	rye = land("rye")
-	_git("switch", "-q", "-c", "mine", root=grove)
+	# The newer of the two that both will share, so `git` names this one.
+	_git("switch", "-q", "-c", "flour", "shop~1", root=grove)
+	_commit(grove, message="grind flour")
+	_git("switch", "-q", "-c", "mine", "shop", root=grove)
 	head = _commit(grove, message="my own")
 	_git("switch", "-q", "shop", root=grove)
 	spelt = land("spelt")
 	assert grove_version_control_py_module.arriving(spelt, head=head) == {
-		"commit": spelt, "since": rye, "commits": 2, "files": 1, "landings": [{"commit": spelt, "title": "spelt"}],
+		"commit": spelt, "since": rye, "commits": 2, "landings": [{"commit": spelt, "title": "spelt"}],
 	}
+	# Both take in the same flour, so two commits are now the newest they share.
+	flour = merge("flour")
+	_git("switch", "-q", "mine", root=grove)
+	brought = grove_version_control_py_module.arriving(flour, head=merge("flour"))
+	assert (brought["commits"], [landing["title"] for landing in brought["landings"]]) == (3, ["flour", "spelt"])
 	# Work that was never copied from here shares no commit to count from.
 	_git("switch", "-q", "--orphan", "elsewhere", root=grove)
 	other = _commit(grove, message="another bakery")

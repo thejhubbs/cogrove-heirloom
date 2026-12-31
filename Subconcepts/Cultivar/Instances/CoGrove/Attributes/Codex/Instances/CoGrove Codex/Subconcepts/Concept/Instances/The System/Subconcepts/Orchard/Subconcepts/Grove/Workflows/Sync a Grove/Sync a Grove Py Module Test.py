@@ -86,7 +86,7 @@ def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orch
 	result = orchard.sync()
 	assert (result["ok"], result["status"], result["commit"]) == (True, "brought_in", arrived)
 	assert ([landing["title"] for landing in result["landings"]], result["commits"], result["files"]) == (["a-new-page"], 2, 1)
-	assert {key: preview[key] for key in ("since", "commits", "files", "landings")}.items() <= result.items()
+	assert {key: preview[key] for key in ("since", "commits", "landings")}.items() <= result.items()
 	assert [step["step"] for step in result["steps"]] == ["oven"]
 	assert orchard.arrived_in == [orchard.grove]
 
@@ -104,7 +104,7 @@ def test_a_conflict_after_a_sync_was_cut_off_names_what_both_bring(orchard: _Orc
 	assert preview["conflicts"] == ["README.md"]
 	stopped = orchard.sync()
 	assert stopped["status"] == "conflict"
-	told = ("since", "commits", "files", "landings", "conflicts")
+	told = ("since", "commits", "landings", "conflicts")
 	assert {key: preview[key] for key in told}.items() <= stopped.items()
 
 

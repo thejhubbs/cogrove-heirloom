@@ -63,7 +63,7 @@ For `unfinished`, `busy`, `blocked`, `in_the_way`, `conflict`, `merge_open` or `
 
 ### What Is Arriving
 
-`opened`, `blocked`, `in_the_way`, `conflict` and `unresolved` also say what is arriving. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits`, `files` and `landings`.
+`opened`, `blocked`, `in_the_way`, `conflict` and `unresolved` also say what is arriving. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`.
 
 ### The Remote
 
