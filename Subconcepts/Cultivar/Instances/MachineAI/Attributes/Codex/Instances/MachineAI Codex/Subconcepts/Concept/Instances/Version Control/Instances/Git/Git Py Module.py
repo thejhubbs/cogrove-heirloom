@@ -50,8 +50,10 @@ def _start(
 	seconds: int | None = None, root: Path | None = None,
 ) -> subprocess.CompletedProcess[bytes]:
 	# A stop reaches `git` as well, and one that ends halfway leaves half of the
-	# files moved. Only an exchange with a remote has a time limit. It ends at once.
-	stops = _held_stops() if seconds is None else nullcontext()
+	# files moved. Two calls move none and can wait for somebody, so they end at
+	# once: an exchange with a remote, which alone has a time limit, and a commit
+	# with its hooks and its signature.
+	stops = nullcontext() if seconds is not None or "commit" in args else _held_stops()
 	# Binary pipes keep line endings intact in filenames, file contents and
 	# NUL-separated path lists. A long list can travel over stdin in one call.
 	try:
