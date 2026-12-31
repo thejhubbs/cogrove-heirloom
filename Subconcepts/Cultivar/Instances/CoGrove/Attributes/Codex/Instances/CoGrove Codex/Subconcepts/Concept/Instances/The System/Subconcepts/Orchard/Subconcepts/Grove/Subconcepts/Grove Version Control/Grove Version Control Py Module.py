@@ -129,18 +129,10 @@ def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) ->
 	return stranded
 
 
-def commit_writeset(
-	writeset: list[Path],
-	*,
-	message: str,
-) -> str:
-	return commit_writeset_result(writeset, message=message)["committed"]
-
-
 _SEPARATE_HISTORY = "`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`"
 
 
-def commit_writeset_result(
+def commit_writeset(
 	writeset: list[Path],
 	*,
 	message: str,
@@ -227,7 +219,7 @@ def commit(
 		raise ValueError(
 			f"paths must name files, not folders: {', '.join(folders)}"
 		)
-	return commit_writeset_result(writeset, message=message)
+	return commit_writeset(writeset, message=message)
 
 
 def format_commit_message(*, operation: str, target_abs: Path) -> str:

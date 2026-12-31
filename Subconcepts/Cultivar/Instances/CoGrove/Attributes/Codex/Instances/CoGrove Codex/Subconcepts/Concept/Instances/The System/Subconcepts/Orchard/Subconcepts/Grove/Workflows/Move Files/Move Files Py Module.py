@@ -509,7 +509,7 @@ def _commit_move(
 			expected[target] = rewrite["content"] if rewrite else plan["originals"][rel]
 	_check(expected)
 	with artifact_history_py_module.expect_files(expected):
-		result = grove_version_control_py_module.commit_writeset_result(writeset, message=message)
+		result = grove_version_control_py_module.commit_writeset(writeset, message=message)
 	report = result.get("artifact_history", {})
 	if expected and not (report.get("committed") or report.get("not_kept")):
 		error = report.get("error") or "No commit in `@Artifact History` for " + ", ".join(expected)

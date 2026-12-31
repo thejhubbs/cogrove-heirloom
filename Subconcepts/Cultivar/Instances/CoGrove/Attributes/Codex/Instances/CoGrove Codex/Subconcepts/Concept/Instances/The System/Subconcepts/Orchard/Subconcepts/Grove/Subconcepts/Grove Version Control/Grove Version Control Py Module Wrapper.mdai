@@ -12,7 +12,7 @@ import grove_version_control_py_module
 
 ## commit_writeset
 
-`commit_writeset` gives the shared commit id alone. Use `## commit_writeset_result` when later work depends on the commit to `@Artifact History`.
+Submit a writeset to `@Commit a Writeset` from code that already knows its paths, such as a move of a whole folder.
 
 ### Use
 
@@ -49,52 +49,7 @@ str
 
 ### Returns
 
-`commit_writeset` returns the new commit id. When every path in `writeset` already matches the current commit or is an `@Artifact`, it returns the current id without making a new commit in the `@Grove`.
-
-#### Type
-
-str
-
-### Raises
-
-A failed `@Version Control` operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before touching the writeset. A path outside the `@Grove` `@Folder` raises `ValueError`.
-
----
-
-## commit_writeset_result
-
-Submit the same paths and message as `## commit_writeset` and return the full result of `## commit`. An error after acceptance goes to stderr and leaves the shared commit in place.
-
-### Use
-
-```
-commit_writeset_result(
-	<writeset>,
-	message=<message>
-)
-```
-
-### Arguments Table
-
-#### writeset
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[Path]
-
-#### message
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
+The same result as `## commit`. When every path in `writeset` already matches the current commit or is an `@Artifact`, `committed` is the current id and the `@Grove` gets no new commit. An error in `@Artifact History` after the shared commit goes to stderr as well and leaves the shared commit in place.
 
 #### Type
 
@@ -102,7 +57,7 @@ dict
 
 ### Raises
 
-`commit_writeset_result` raises the same exceptions as `## commit_writeset`.
+A failed `@Version Control` operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before touching the writeset. A path outside the `@Grove` `@Folder` raises `ValueError`.
 
 ---
 

@@ -447,7 +447,7 @@ def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -
 		return scan(**kwargs)
 
 	with py_lib_py_module.one_commit() as started:
-		result = grove_version_control_py_module.commit_writeset_result(
+		result = grove_version_control_py_module.commit_writeset(
 			[promise_facet, router, tenet], message="Open the bakery"
 		)
 		assert result["committed"] == _head(test_grove)

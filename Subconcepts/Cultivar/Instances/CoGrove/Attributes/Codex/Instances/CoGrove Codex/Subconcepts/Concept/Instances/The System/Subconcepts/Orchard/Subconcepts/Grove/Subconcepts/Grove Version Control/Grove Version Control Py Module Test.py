@@ -111,9 +111,9 @@ def test_only_the_merge_needs_a_new_commit_when_the_files_already_match(grove: P
 	draft = _write(grove, rel="notes.txt", text="private notes")
 	shared = _write(grove, rel="shared.txt", text="revised wording")
 
-	ours = grove_version_control_py_module.commit_writeset([shared], message="revise wording")
+	ours = grove_version_control_py_module.commit_writeset([shared], message="revise wording")["committed"]
 	assert _git("show", "HEAD:shared.txt", root=grove) == "revised wording"
-	assert grove_version_control_py_module.commit_writeset([shared], message="again") == ours
+	assert grove_version_control_py_module.commit_writeset([shared], message="again") == {"committed": ours}
 
 	with grove_version_control_py_module.merge_turn() as mine:
 		assert mine
@@ -142,7 +142,7 @@ def test_the_staging_branch_is_read_from_git(grove: Path) -> None:
 def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
 	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
+	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")["committed"]
 	committed = _git("show", "--name-only", "--format=", sha, root=grove).split()
 	assert committed == [_PROMISE_FACET]
 	# The index holds no change, and the note is still on disk, ignored.
@@ -153,7 +153,15 @@ def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
 def test_an_artifact_alone_leaves_the_head_of_the_grove_where_it_was(grove: Path) -> None:
 	head = _git("rev-parse", "HEAD", root=grove).strip()
 	note = _write(grove, rel=_ARTIFACT)
-	assert grove_version_control_py_module.commit_writeset([note], message="note") == head
+	assert grove_version_control_py_module.commit_writeset([note], message="note")["committed"] == head
+
+
+# A file saved with the line endings of Windows is as its author left it.
+def test_a_commit_leaves_the_line_endings_of_a_file(grove: Path) -> None:
+	sample = grove / "sample.py"
+	sample.write_bytes(b"x = 1\r\n")
+	grove_version_control_py_module.commit_writeset([sample], message="sample")
+	assert sample.read_bytes() == b"x = 1\r\n"
 
 
 def test_commit_says_where_an_artifact_went(grove: Path) -> None:
@@ -219,10 +227,10 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 	for message in ("submit", "again"):
 		if caller == "commit":
 			result = grove_version_control_py_module.commit(message=message, paths=paths)
-			heads.append(result["committed"])
-			assert ("artifact_history" in result) == (_ARTIFACT in paths)
 		else:
-			heads.append(grove_version_control_py_module.commit_writeset(files, message=message))
+			result = grove_version_control_py_module.commit_writeset(files, message=message)
+		heads.append(result["committed"])
+		assert ("artifact_history" in result) == (_ARTIFACT in paths)
 	assert calls == [(paths, "submit"), (paths, "again")]
 	assert heads[0] == heads[1] and (before != heads[0]) == (_PROMISE_FACET in paths)
 	if _PROMISE_FACET in paths:
@@ -294,7 +302,7 @@ def test_the_script_reports_the_paths_to_retry_without_repeating_the_shared_comm
 	assert report["paths"] == [_ARTIFACT, _OTHER]
 	for detail in (f"{failed} failed", _ARTIFACT, _OTHER):
 		assert detail in printed.err and detail in report["error"]
-	retry = grove_version_control_py_module.commit_writeset_result(
+	retry = grove_version_control_py_module.commit_writeset(
 		[grove / path for path in report["paths"]], message="save the notes"
 	)
 	assert retry["committed"] == result["committed"]
@@ -334,7 +342,7 @@ def test_a_failed_history_commit_leaves_the_writeset_committed(
 	monkeypatch.setattr(artifact_history_py_module, "commit_paths", refuse)
 	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
+	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")["committed"]
 	assert _git("show", "--name-only", "--format=", sha, root=grove).split() == [_PROMISE_FACET]
 	said = capsys.readouterr().err
 	assert "index.lock exists" in said and _ARTIFACT in said
