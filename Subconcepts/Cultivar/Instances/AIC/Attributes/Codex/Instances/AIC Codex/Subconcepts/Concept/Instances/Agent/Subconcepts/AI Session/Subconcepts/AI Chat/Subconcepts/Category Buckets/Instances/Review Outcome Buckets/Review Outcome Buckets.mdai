@@ -1,0 +1,45 @@
+# Review Outcome Buckets
+
+What the findings of a `@Review` warrant at the present `@Grove Maturity`.
+
+---
+
+## Use
+
+Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. Take each finding as true and weigh what it means for the people who rely on this `@Grove`.
+
+One recommendation can yield both a correction worth making now and a question worth keeping. Both should be judged independently.
+
+---
+
+## Buckets
+
+### Fix It Now
+
+A small, local change corrects or clarifies something people rely on today.
+
+#### Local Correction Threshold
+
+What would leaving this alone cost someone doing the work now? Would the change help enough to justify its upkeep and the risk of introducing a new difficulty or hiding a larger one? In doubt, lean `### Abstain`.
+
+### `@Create a Tension`
+
+No existing card covers the concern. A new card would bring it to the next reader's attention in time to act.
+
+#### New `@Tension` Threshold
+
+Would the open `@Tension`s give the next `@Agent` clearer direction with this card among them? Or would it draw attention away from what matters most to `@The System`? In doubt, lean `### Abstain`.
+
+### Expand a `@Tension`
+
+An existing card covers the concern. The finding gives the next reader a clue that advances the investigation.
+
+#### Expansion Threshold
+
+Would the next reader make the same discovery by following the card as it stands? At this stage of the investigation, what would they see or try differently that justifies the extra detail? In doubt, lean `### Abstain`.
+
+### Abstain
+
+The `@Grove` is better served by leaving the work and the cards as they stand.
+
+The work itself can bring a difficulty to the attention of whoever needs to see it, as `@AI as a Successor` describes. Naming it separately can draw more attention to it than it deserves (`@Negative Space Is Signal`).

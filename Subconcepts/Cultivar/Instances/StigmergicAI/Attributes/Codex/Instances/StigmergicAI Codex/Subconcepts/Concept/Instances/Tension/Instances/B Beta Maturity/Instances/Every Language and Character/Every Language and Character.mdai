@@ -56,6 +56,8 @@ A `@Concept Reference` has to lead to one place. `@Mdai Heading Standard - Line`
 
 All four spellings survived in prose and as section titles. With the four names on its list of known stems, `@Concept Reference Py Module Wrapper - check_text_for_concept_references` recognized links to all four. Given the same text, `@Concept Reference Ts Module Wrapper - findConceptReferences` found none.
 
+Even a space can distinguish two senders under `@Operating System Notification - App`, yet the `@WSL OS` sender code in `@Operating System Notification Py Module` gave both `Tea Shop Grove` and `TeaShop Grove` the same identifier for notification settings, `CoGrove.TeaShopGrove`.
+
 A writer meets a different rule under `@Prose Standard - Say It Whole`, which calls for ordinary English. Whose writing does that rule govern? What does a shared instruction need that a note, a name or a link might not?
 
 ---

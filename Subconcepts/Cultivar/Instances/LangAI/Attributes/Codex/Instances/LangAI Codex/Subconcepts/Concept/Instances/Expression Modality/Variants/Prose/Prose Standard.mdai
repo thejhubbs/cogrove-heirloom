@@ -6,7 +6,7 @@ A writer can find all the rules and guidance for `@Prose` in this one file.
 
 ## House Voice
 
-`@House Voice`
+The `@House Voice` is the default for every `@Facet`. A storyteller in a `@Narrative` follows `@Narrative Standard - Natural Voice`.
 
 ---
 
@@ -133,7 +133,7 @@ A `@<Cover>`, `@<Pages>` and a `@<Spine>` make up a `@<Book>`.
 
 ## Say It Whole
 
-Each sentence is a complete thought in ordinary English and makes sense quoted alone. A sentence names its subject even when the `@Mdai Heading` above it already does. The verb says what actually happens, and each noun names exactly what the writer means. A pronoun points back to a noun in the same sentence, and the reader can tell exactly which noun.
+In the `@House Voice`, each sentence is a complete thought in ordinary English and makes sense quoted alone. A sentence names its subject even when the `@Mdai Heading` above it already does. The verb says what actually happens, and each noun names exactly what the writer means. A pronoun points back to a noun in the same sentence, and the reader can tell exactly which noun.
 
 A sentence keeps every word a reader needs to understand it in isolation, however long the sentence becomes.
 

@@ -14,7 +14,9 @@ import py_bootstrap
 
 import executable_module_wrapper_py_module
 import py_linter_py_module
+import py_py_module
 import quality_gate_py_module
+import ts_py_module
 import version_control_repository_py_module
 
 
@@ -88,14 +90,6 @@ def _test_failure(failure: dict, *, root: Path) -> _Finding:
 
 def _pip_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	lock = files.root / _LOCKFILE
-	if not lock.is_file():
-		return [
-			_Finding(
-				path=_LOCKFILE,
-				code="lockfile-missing",
-				message=f"{_LOCKFILE} is missing. Run `pycli install_dependencies_py_script --resolve python` and commit it.",
-			)
-		]
 	with tempfile.TemporaryDirectory() as folder:
 		report_file = Path(folder) / "audit.json"
 		result = _tool(
@@ -115,7 +109,7 @@ def _advisory_findings(report: dict, *, lock_text: str) -> list[_Finding]:
 	lines = _lock_lines(lock_text)
 	findings: list[_Finding] = []
 	for dependency in report.get("dependencies", []):
-		line = lines.get(_normalized(dependency["name"]))
+		line = lines.get(py_py_module.distribution_name(dependency["name"]))
 		for vuln in dependency.get("vulns", []):
 			fixed = ", ".join(vuln.get("fix_versions") or []) or "no fixed release"
 			findings.append(
@@ -130,17 +124,12 @@ def _advisory_findings(report: dict, *, lock_text: str) -> list[_Finding]:
 	return findings
 
 
-def _normalized(name: str) -> str:
-	# Package names compare as PEP 503 writes them, which is how pip-audit gives them.
-	return re.sub(r"[-_.]+", "-", name).lower()
-
-
 def _lock_lines(lock_text: str) -> dict[str, int]:
 	lines: dict[str, int] = {}
 	for number, line in enumerate(lock_text.splitlines(), start=1):
 		name = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*==", line)
 		if name:
-			lines[_normalized(name.group(1))] = number
+			lines[py_py_module.distribution_name(name.group(1))] = number
 	return lines
 
 
@@ -379,8 +368,8 @@ def _private_reaches(tree: ast.Module) -> list[tuple[int, str]]:
 
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
-		quality_gate_py_module.Check(name="pytest", tier="full", run=_pytest_findings, packages=("python", "npm")),
-		quality_gate_py_module.Check(name="Py Linter", tier="fast", run=py_linter_py_module.lint, packages=("python",)),
-		quality_gate_py_module.Check(name="pip-audit", tier="full", run=_pip_audit_findings, packages=("python",)),
+		quality_gate_py_module.Check(name="pytest", tier="full", run=_pytest_findings, packages=(py_py_module.PACKAGES, ts_py_module.PACKAGES)),
+		quality_gate_py_module.Check(name="Py Linter", tier="fast", run=py_linter_py_module.lint, packages=(py_py_module.PACKAGES,)),
+		quality_gate_py_module.Check(name="pip-audit", tier="full", run=_pip_audit_findings, packages=(py_py_module.PACKAGES,)),
 		quality_gate_py_module.Check(name="`@Py Module Wrapper`", tier="fast", run=_py_module_wrapper_findings),
 	]

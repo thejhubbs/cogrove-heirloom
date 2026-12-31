@@ -10,118 +10,29 @@ import coding_agent_harness_connector_py_module
 
 ---
 
-## connectors_on
+## check_connectors
 
-Names the services the chosen harness reports as connected under `@Coding Agent Harness Connector - Neutral Name`. The empty set means none. `None` means the harness could not be checked, including when it takes longer than two minutes. The check can contact the service.
+Ask the harness under `@Coding Agent Harness - Declaration of Use - Default` which services it has connected. Return `ok` if all are present or none are required, `warn` if no harness is chosen or the harness cannot answer within two minutes and `fail` with the declaring paths and settings address if services are missing. The check can contact each service.
 
 ### Use
 
 ```
-connectors_on(
-	preference=<preference>
+check_connectors(
+	<declared>
 )
 ```
 
 ### Arguments Table
 
-#### preference
+#### declared
 
-##### Description
-
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-set[str] | None
-
-### Raises
-
-`CodingAgentHarnessError` when the choice of harness cannot be settled.
-
----
-
-## connectors_address
-
-The address where `@The User` can manage the connections for this harness: the first code span under Connectors in the chosen `@Instance`.
-
-### Use
-
-```
-connectors_address(
-	preference=<preference>
-)
-```
-
-### Arguments Table
-
-#### preference
-
-##### Description
-
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`CodingAgentHarnessError` when the choice of harness cannot be settled, or when the Connectors section of the chosen `@Instance` opens on no address.
-
----
-
-## check_grove
-
-Return the status and detail of `connectors` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
-
-Ask the default under `@Coding Agent Harness - Declaration of Use - Default` even from another harness. Give `fail` for each of `@Dependency - Connectors` missing from `## connectors_on`, compared without case. Include each declaring path and `## connectors_address`. Give `warn` where there is no default or the harness cannot answer. With no declaration ask nothing and give `ok`.
-
-### Use
-
-```
-check_grove(
-	root=<root>,
-	environ=<environ>
-)
-```
-
-### Arguments Table
-
-#### root
+##### Positional
 
 ##### Required
 
 ##### Type
 
-Path
-
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
+dict[str, list[str]]
 
 ### Returns
 

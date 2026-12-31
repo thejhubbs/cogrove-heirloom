@@ -4,6 +4,7 @@ import pytest
 
 import py_bootstrap
 import orchard_py_module
+import py_cli_py_module
 import grovehost_arrival_py_module
 
 
@@ -28,7 +29,7 @@ class _Served:
 		self.ran: list[str] = []
 		self.ran_in: list[Path] = []
 
-	def run(self, name: str, *, root: Path, args=()) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		self.ran_in.append(root)
 		if self.fails is not None:
@@ -51,7 +52,7 @@ class _Served:
 		return "localhost"
 
 	def install(self) -> dict[str, dict]:
-		return {step["step"]: step for step in grovehost_arrival_py_module.install(run_in_grove=self.run)}
+		return {step["step"]: step for step in grovehost_arrival_py_module.install()}
 
 
 @pytest.fixture
@@ -61,6 +62,7 @@ def served(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Served:
 	served.heirloom.mkdir(parents=True)
 	served.bakery.mkdir(parents=True)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", served.bakery)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", served.run_py_script)
 	monkeypatch.setattr(grovehost_arrival_py_module.orchard_py_module, "orchard_place", lambda: ("inside_groves", orchard))
 	monkeypatch.setattr(grovehost_arrival_py_module.py_lib_py_module, "is_work_grove", lambda: False)
 	monkeypatch.setattr(grovehost_arrival_py_module.grovehost_machine_entry_point_py_module, "orchard_address", served.address)
@@ -84,6 +86,7 @@ def test_a_restart_follows_the_root_when_both_copies_have_one_name(served: _Serv
 	served.unit, served.running = _UNIT, False
 	step = served.install()["grovehost_program"]
 	assert served.ran == [_SYNC, f"{_RESTART} --primary-grove Subconcepts/Grove/Instances/Heirloom Grove"]
+	assert served.ran_in == [served.heirloom, served.heirloom]
 	assert '--primary-grove "Subconcepts/Grove/Instances/Heirloom Grove"' in step["command_line"]
 
 

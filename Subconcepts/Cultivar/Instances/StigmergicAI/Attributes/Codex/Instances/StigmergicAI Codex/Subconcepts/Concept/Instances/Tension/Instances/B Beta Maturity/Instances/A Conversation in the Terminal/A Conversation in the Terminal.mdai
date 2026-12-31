@@ -1,0 +1,53 @@
+# A Conversation in the Terminal
+
+What would someone gain by working with an `@Agent` in a terminal for a whole `@AI Session`?
+
+---
+
+## Overview
+
+### Researched Status
+
+Link generation verified. Demand unknown.
+
+### Understanding Status
+
+Open on who would use it and for what work
+
+### Plan Status
+
+No design chosen
+
+### Work Status
+
+Deferred to `@Grove Maturity - Beta`
+
+### Status Holds Until
+
+`@The Publisher` chose to keep `@AI Chat` in the `@IDE` during `@Grove Maturity - Alpha`. A link alone gave too little reason to trust that someone could work from a terminal. At `@Grove Maturity - Beta`, start with someone who wants to try a `@Grove` that way and find out what they want to do.
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A Prompt Waits for Its Reader
+
+A `@DaySteward Alert` can offer an `@AI Chat - Link`. `@The User` can read and change the prompt before sending it.
+
+### Unattended Work Takes One Prompt
+
+A `@Coding Agent Harness Headless Run` returns one reply without waiting for anyone to answer a question.
+
+---
+
+## The Collision
+
+Suppose someone working in a terminal gets word that their `@DaySteward Brief` is ready. They want to read it with an `@Agent`, ask a follow-up question and act on the answer in the right `@Grove`.
+
+At `8fcab66d`, leaving the editor out of `@User Profile` made `@DaySteward Alert` ask for a terminal link, even if the owner had never made a choice. `@Claude Code Harness` could supply a link without checking whether the desktop could open it. `@Codex Harness` supplied none. The tests checked the link that came back. They stopped before anyone clicked it.
+
+Where, if anywhere, does opening the `@IDE` get in the way? Would someone choose to start and finish the work in a terminal even if no alert brought them there?

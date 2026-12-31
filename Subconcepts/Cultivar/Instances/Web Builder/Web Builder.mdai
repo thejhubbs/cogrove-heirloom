@@ -48,20 +48,24 @@ If the list fails to load, say so. If the list loads but differs, name each miss
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@GroveDb`
+#### `@AIC`
 
-### `@GroveHost`
+#### `@CoGrove`
 
-### `@LangAI`
+#### `@GroveDb`
 
-### `@MachineAI`
+#### `@GroveHost`
 
-### `@Mdai`
+#### `@LangAI`
 
-### `@Py`
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`

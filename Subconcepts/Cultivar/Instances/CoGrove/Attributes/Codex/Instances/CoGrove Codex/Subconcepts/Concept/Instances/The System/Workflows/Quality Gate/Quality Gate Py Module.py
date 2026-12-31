@@ -1,7 +1,6 @@
 import hashlib
 import importlib
 import json
-import os
 import re
 import sys
 import traceback
@@ -11,18 +10,17 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from functools import cached_property
 from pathlib import Path, PurePosixPath
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import Literal
 
 import py_bootstrap
 
 import artifact_history_py_module
+import dependency_py_module
 import heading_hook_py_module
-import install_dependencies_py_module
 import py_lib_py_module
 import system_probe_py_module
-import version_control_py_module
 
 
 _TIERS = ("fast", "full")
@@ -79,11 +77,7 @@ def checked_files() -> Iterator[CheckedFiles]:
 			if data is None:
 				raise RuntimeError(f"Cannot read committed {path}")
 			private[path] = data
-		if py_bootstrap.CALL_COMMIT == source.commit and py_bootstrap.CODE_FOLDER != source.root:
-			shared = {path: (py_bootstrap.CODE_FOLDER / path).read_bytes() for path in source.paths}
-		else:
-			shared = version_control_py_module.files_at(commit=source.commit, root=source.root)
-		shared = {path: data for path, data in shared.items() if not py_lib_py_module.is_artifact_path(path)}
+		shared = {path: data for path, data in source.read_all().items() if not py_lib_py_module.is_artifact_path(path)}
 		# A tool may write a map or a cache. Keep that and the private files
 		# out of the folder Python is still importing from.
 		with TemporaryDirectory(prefix="quality-gate-") as folder:
@@ -108,34 +102,40 @@ class Check:
 	name: str
 	tier: _Tier
 	run: Callable[[CheckedFiles], list[Finding]]
-	packages: tuple[Literal["python", "npm"], ...] = ()
+	packages: tuple[dependency_py_module.PackageSet, ...] = ()
+
+	def __post_init__(self) -> None:
+		# A wrong entry found here is one finding on its own gate. Found while the run holds the packages, it would end the run.
+		for entry in self.packages:
+			if not isinstance(entry, dependency_py_module.PackageSet):
+				raise TypeError(f"`packages` of {self.name!r} holds {entry!r}. `@Quality Gate Py Module Wrapper - Check` says what it takes.")
 
 
 @dataclass(frozen=True)
-class GateInstance:
+class _GateInstance:
 	cultivar: str
 	concept: str
 	py_module: str
 	path: str
 
 
-def emit_progress(message: str = "") -> None:
+def _emit_progress(message: str = "") -> None:
 	print(message, file=sys.stderr)
 
 
-def discover_instances(files: CheckedFiles | None = None) -> list[GateInstance]:
+def _discover_instances(files: CheckedFiles | None = None) -> list[_GateInstance]:
 	payload = system_probe_py_module.probe_system(
 		facet=["promise_facet"],
 		concept_kind=["instance"],
 		parent_concept="Quality Gate",
 		system_probe_records=files.records if files is not None else None,
 	)
-	instances: list[GateInstance] = []
+	instances: list[_GateInstance] = []
 	for system_probe_record in payload["system_probe_records"]:
 		concept = system_probe_record["concept"]
 		promise_facet = PurePosixPath(system_probe_record["path"])
 		instances.append(
-			GateInstance(
+			_GateInstance(
 				cultivar=system_probe_record["cultivar"],
 				concept=concept,
 				py_module=py_lib_py_module.identifier_from_concept(concept) + "_py_module",
@@ -168,7 +168,7 @@ def run(*, tier: str = "full", gate: str | None = None) -> dict:
 
 
 def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) -> dict:
-	instances = discover_instances(files)
+	instances = _discover_instances(files)
 	if gate is not None:
 		instances = [instance for instance in instances if instance.concept == gate]
 		if not instances:
@@ -178,21 +178,19 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	planned = [(instance, check) for instance in instances for check in _checks(instance, tier=tier)]
 	# Check each installation once and keep it through the last check.
 	# A problem with one tool leaves independent checks free to run.
-	deps = install_dependencies_py_module
-	unavailable: dict[str, Finding] = {}
-	with heading_hook_py_module.one_scan(shared_files=files.shared):
-		for packages in sorted({name for _, check in planned for name in check.packages}):
+	unavailable: dict[dependency_py_module.PackageSet, Finding] = {}
+	with heading_hook_py_module.one_scan(system_probe_records=files.records):
+		for packages in dict.fromkeys(held for _, check in planned for held in check.packages):
 			try:
-				using.enter_context(deps.using_packages(packages=packages))
+				using.enter_context(packages.using())
 			except (OSError, RuntimeError, ValueError) as exc:
-				path = deps.LOCKFILE_NAME if packages == "python" else deps.NODE_LOCKFILE_NAME
-				unavailable[packages] = Finding(path=path, code="packages-unavailable", message=str(exc))
+				unavailable[packages] = Finding(path=packages.lockfile, code="packages-unavailable", message=str(exc))
 
 	results: list[dict] = []
 	findings: list[dict] = []
 	for i, (instance, check) in enumerate(planned, start=1):
-		emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
-		problem = next((unavailable[name] for name in check.packages if name in unavailable), None)
+		_emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
+		problem = next((unavailable[packages] for packages in check.packages if packages in unavailable), None)
 		report = [problem] if problem else _run_check(check, instance=instance, files=files)
 		found = [
 			{"gate": instance.concept, "check": check.name, **asdict(finding), "content_sha256": _digest(finding, files=files)}
@@ -226,20 +224,13 @@ def _results_folder() -> Path:
 
 
 def _write_result(payload: dict) -> None:
-	# Written beside its place and renamed over it, so a reader never sees half of it.
 	folder = _results_folder() / payload["commit"] / (payload["artifact_commit"] or "none")
-	folder.mkdir(parents=True, exist_ok=True)
-	written = NamedTemporaryFile(dir=folder, mode="w", encoding="utf-8", delete=False)
-	try:
-		with written:
-			json.dump(payload, written, indent=2, ensure_ascii=False)
-			written.write("\n")
-		os.replace(written.name, folder / f"{payload['tier']}.json")
-	finally:
-		Path(written.name).unlink(missing_ok=True)
+	py_lib_py_module.write_whole(
+		folder / f"{payload['tier']}.json", text=json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+	)
 
 
-def _checks(instance: GateInstance, *, tier: str) -> list[Check]:
+def _checks(instance: _GateInstance, *, tier: str) -> list[Check]:
 	try:
 		checks = _load(instance).checks()
 	except Exception as exc:
@@ -253,11 +244,11 @@ def _checks(instance: GateInstance, *, tier: str) -> list[Check]:
 	return [check for check in checks if tier == "full" or check.tier == "fast"]
 
 
-def _load(instance: GateInstance) -> ModuleType:
+def _load(instance: _GateInstance) -> ModuleType:
 	return importlib.import_module(instance.py_module)
 
 
-def _run_check(check: Check, *, instance: GateInstance, files: CheckedFiles) -> list[Finding]:
+def _run_check(check: Check, *, instance: _GateInstance, files: CheckedFiles) -> list[Finding]:
 	try:
 		return list(check.run(files))
 	except Exception as exc:
@@ -287,12 +278,12 @@ def _render_check(name: str, *, ok: bool, findings: list[dict]) -> None:
 	counts = ", ".join(
 		f"{count} {label}" for count, label in ((errors, "error(s)"), (warnings, "warning(s)")) if count
 	)
-	emit_progress(f"{'PASS' if ok else 'FAIL'} {name}" + (f": {counts}" if counts else ""))
+	_emit_progress(f"{'PASS' if ok else 'FAIL'} {name}" + (f": {counts}" if counts else ""))
 	for finding in findings[:_SHOWN_PER_CHECK]:
-		emit_progress(f"  {_line(finding)}")
+		_emit_progress(f"  {_line(finding)}")
 	if len(findings) > _SHOWN_PER_CHECK:
-		emit_progress(f"  … {len(findings) - _SHOWN_PER_CHECK} more on stdout")
-	emit_progress()
+		_emit_progress(f"  … {len(findings) - _SHOWN_PER_CHECK} more on stdout")
+	_emit_progress()
 
 
 def _render_verdict(
@@ -300,13 +291,13 @@ def _render_verdict(
 ) -> None:
 	errors = [finding for finding in findings if finding["severity"] == "error"]
 	if errors:
-		emit_progress("Errors:")
+		_emit_progress("Errors:")
 		for finding in errors[:_SHOWN_AT_THE_END]:
-			emit_progress(f"  {finding['gate']} · {finding['check']}: {_line(finding)}")
+			_emit_progress(f"  {finding['gate']} · {finding['check']}: {_line(finding)}")
 		if len(errors) > _SHOWN_AT_THE_END:
-			emit_progress(f"  … {len(errors) - _SHOWN_AT_THE_END} more on stdout")
+			_emit_progress(f"  … {len(errors) - _SHOWN_AT_THE_END} more on stdout")
 	failed = sum(1 for result in results if not result["ok"])
-	emit_progress(
+	_emit_progress(
 		f"{gate or 'Quality Gate'} ({tier}): {'PASS' if ok else 'FAIL'}, "
 		f"{failed} of {len(results)} check(s) failed "
 		f"[commit {files.commit[:12]}, artifacts {(files.artifact_commit or 'none')[:12]}]"

@@ -24,9 +24,11 @@ Where `@The System` provides a `@Workflow` for an operation, the `@Agent` uses i
 
 ## What a Merge Can Rebuild
 
-An `@Agent` can rebuild as much of a file as the merged inputs determine without another choice. The merge keeps what only the authors' files can supply. Under `@Install Dependencies - Floors`, the declarations give the Python minimum. The author's reason for that minimum may appear only beside the number in `pyproject.toml`.
+An `@Agent` can rebuild as much of a file as the merged inputs determine without another choice. The merge keeps what only the authors' files can supply. The declarations give the `@Py - Python Minimum`. The author's reason for that minimum may appear only beside the number in `pyproject.toml`.
 
-The combined inputs can give a different answer from either parent even when `@Git` reports no conflict. The `@Agent` reviews `left_changed` from `@Install What Arrived Py Module Wrapper - install_after_merge` and uses `@Commit a Writeset` for corrections the shared declarations require.
+The combined inputs can give a different answer from either parent even when `@Git` reports no conflict. The install after such a merge stops and names each file with the command that writes the file. The `@Agent` runs `pycli install_dependencies_py_script --resolve files`, uses `@Commit a Writeset` for what the command writes and installs again. A lockfile follows `## Package Choices in a Merge`.
+
+Where a merge conflicts in a file that `--resolve files` writes, the `@Agent` first settles the declarations and runs the same command while the merge is open. The command writes the file whatever the conflict left in it. In `pyproject.toml` the command writes only the number, so the `@Agent` settles a conflict there by hand before running the command. Concluding the merge takes each file that was in conflict. A file that the command changed without a conflict waits for its own commit after the merge. Where the `@Agent` abandons the merge, `git restore` puts that file back before `--abort`.
 
 ---
 
@@ -35,6 +37,8 @@ The combined inputs can give a different answer from either parent even when `@G
 The `@Agent` compares the package requirements and versions on each side with the last shared commit. The merge keeps compatible changes and leaves other versions alone. A package can move within `node_modules/` while each caller still loads the version its author chose.
 
 At `@Grove Maturity - Pre-Alpha`, when both sides changed package requirements or versions, the `@Agent` tries the merge in a `@Trial Work Grove` first, even if `@Git` reports no conflict. If `@Bring Staging In` has already made the merge commit, the `@Agent` compares the result with both parents. In either case the `@Agent` checks that the packages install and that each affected caller loads the intended version.
+
+Where a merge conflicts in a file under `@Py - Lockfile` or `@Ts - Lockfile`, the `@Agent` first settles the requests. The `@Agent` then writes the file by hand so that it names the ranges both sides ask for and keeps the versions both sides chose. The install after the merge checks the file and names the command to run where the versions do not fit together. `--resolve python` and `--resolve npm` wait until the merge is concluded, because an author may have picked a version in that file. A resolution chooses anew and can move a version neither author touched, so the `@Agent` compares the result with both sides.
 
 Where the choices cannot stand together or the merge needs a version neither author chose, the `@Agent` explains what would change and asks `@The User` to choose. An unavailable package leaves the check open and the choice in place.
 

@@ -16,13 +16,15 @@ def bring_staging_in(*, open_merge: bool = False) -> dict:
 		# Followed before the `@Staging Branch` is read, so a clone that has none yet takes
 		# that of the `@Remote Repository`.
 		followed = _follow_remote()
-		base = {**_base(), **followed}
+		staging_branch = grove_version_control_py_module.staging_branch_commit()
+		if staging_branch is None:
+			raise RuntimeError("this `@Grove` has no `@Staging Branch`")
 		# While the run still holds its turn.
 		return install_what_arrived_py_module.install_after_merge(
 			grove_version_control_py_module.merge_in(
-				base["staging_branch"],
+				staging_branch,
 				label="the `@Staging Branch`",
-				base=base,
+				base={**_base(), **followed},
 				open_merge=open_merge,
 				merge_as=_STAGING_BRANCH,
 			)
@@ -62,11 +64,7 @@ def _follow_remote() -> dict:
 
 
 def _base() -> dict:
-	staging_branch = grove_version_control_py_module.staging_branch_commit()
-	if staging_branch is None:
-		raise RuntimeError("this `@Grove` has no `@Staging Branch`")
 	return {
 		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
-		"staging_branch": staging_branch,
 		"head": version_control_py_module.current_commit(),
 	}

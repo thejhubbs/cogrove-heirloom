@@ -592,8 +592,8 @@ def _in_the_shop(paths: Iterable[str]) -> list[str]:
 def _last_commit(shop: Path) -> str:
 	root = _grove(shop)
 	head = version_control_py_module.current_commit(root=root)
-	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
-	return f"{head} {title}\n"
+	last = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{last['commit']} {last['title']}\n"
 
 
 # The message of each commit made in a copy after its first, which holds
@@ -601,7 +601,7 @@ def _last_commit(shop: Path) -> str:
 def _commits_after_the_first(shop: Path) -> list[str]:
 	root = _grove(shop)
 	head = version_control_py_module.current_commit(root=root)
-	return [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)][:-1]
+	return [commit["title"] for commit in version_control_py_module.commits(since=None, until=head, root=root)][:-1]
 
 
 # Nothing remains uncommitted once a rename has committed all it did.

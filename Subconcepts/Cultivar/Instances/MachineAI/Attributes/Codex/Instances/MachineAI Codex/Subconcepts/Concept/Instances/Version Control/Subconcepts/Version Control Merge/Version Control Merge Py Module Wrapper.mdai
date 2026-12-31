@@ -12,7 +12,7 @@ import version_control_merge_py_module
 
 ## merge_blockers
 
-Each file that would carry unfinished work into the merge or lose that work. Return the paths in order, before opening anything.
+Each tracked file that would carry unfinished work into the merge or lose that work. Return the paths in order, before opening anything. `## untracked_in_the_way` answers for the files that are not `@Version Control - Tracked`.
 
 ### Use
 

@@ -55,9 +55,13 @@ Code reads CLI, URL Scheme, Extensions and Recommended Extensions through `@IDE 
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 [ Give the path under Recommended Extensions with a leading slash in a fenced block. ]
 

@@ -1,0 +1,119 @@
+# Investigate a Tension Skill
+
+---
+
+## Use
+
+```
+`@Investigate a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card chosen for this pass.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Goal
+
+Decide whether to edit this `@Tension` or advance it under `@Investigate a Tension Standard - Stages`. Take one pass at the stage named on the card. Leave the next pass to another `@Agent`, even if yours ends early.
+
+---
+
+## Preparation
+
+---
+
+## The Steps
+
+### Take One Pass By Stage
+
+#### Validate Truths
+
+##### Start Each Pass By:
+
+Consider, if you arrived to the `@Tension` fresh, and it didn't already have anything listed, what would say are the qualities of `@The System` that we want to preserve, that, individually make sense on their own; but, when combined, *cause* the absurdity? What is the simplest way to express the absurdity using truths found in `@The System`?
+
+##### Each Pass Goes Until:
+
+You can read the headings in a sentence, and it makes full, logical, sense. 
+
+```
+Because [ Each Truth Heading, Verbatim ], 
+even though it might initially seem absurd, that's actually why it makes sense we find ourselves in a position where [ Initial Absurdity ].
+
+```
+
+##### The Stage Goes Until:
+
+You arrive at a `@Tension`, and there is no change that needs making more than passing it on to the next stage.
+
+#### Initial Investigation
+
+##### Start Each Pass By
+
+Ask - which truth is misguided and why?
+
+What does the `@Grove` do today, and how did it come to work that way? Which `@Concept` brings the trouble to our attention? Where does one `@Concept` require what the others merely allow?
+
+Investigate and gather information about the core parts involved. Compare similar cases, eliminate incidental circumstances, and examine how other similar parts deal with their responsibilities.
+
+###### Who Asked for This?
+
+For each part involved in the collision, who asked it to do what it does? What would happen if it stopped?
+
+###### Who Has Already Had This problem?
+
+Where else does someone have the same responsibility? Where has someone already overcome the difficulty we face here?
+
+###### What Business Is It of Theirs?
+
+Read each participant's `@Promise Facet`. What about its purpose makes it the right place for this responsibility?
+
+###### Who is the Outlier?
+
+Which `@Concept` is asking something of the rest of `@The System` that nothing else like it asks?
+
+##### Each Pass Goes Until:
+
+You give a recommendation for any truth; with a confidence rating, phrased in the following way:
+
+```
+### Pass <Number>
+
+#### My Theory
+
+"[ Initial Absurdity ]" happens because "[ Truth Heading, Verbatim ]" is misguided. The main offending `@Concept`(s) is/are [ Chosen Concept ].
+If "[ rewritten, new Truth ]" were true, the absurdity would no longer happen.
+```
+
+##### The Stage Goes Until:
+
+All Truths have been considered seriously. There is one clear Validated Truth that should not be true within `@The System`. You arrive and can fully defend and agree with the last recommendation as the troubled area. 
+
+---
+
+## Completeness Condition
+
+The card is complete as it can be so far.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Name the stage you took up and explain why you advanced the card or left it at that stage.

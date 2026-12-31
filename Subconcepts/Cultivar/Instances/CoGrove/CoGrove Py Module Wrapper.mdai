@@ -1,0 +1,59 @@
+# CoGrove Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import cogrove_py_module
+```
+
+---
+
+## declared_peers
+
+Read `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies` in the current scan. Return each `@Cultivar` with the names it declares, and a list with a `@Dependency Py Module Wrapper - Problem` for each faulty peer list.
+
+### Use
+
+```
+declared_peers()
+```
+
+### Returns
+
+#### Type
+
+tuple[dict[str, set[str]], list[dependency_py_module.Problem]]
+
+---
+
+## needs
+
+Give the needs under `@CoGrove - Manages Dependencies`. A missing peer stops an install.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

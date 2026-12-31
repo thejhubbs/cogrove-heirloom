@@ -1,0 +1,92 @@
+# Command Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import command_py_module
+```
+
+---
+
+## RequiredCommand
+
+One `@Command` with its `name`, `floor`, `systems` and declaring `paths`. `floor` is the lowest version as the request writes it, empty where any version will do. `systems` names each `@Operating System` that needs the program, empty where every `@Machine` does.
+
+---
+
+## combined
+
+Read what each request says under `@MachineAI - Commands` and combine the requests for each program. Keep the highest minimum, each system named and all the paths that ask. One request that names no system makes the program required everywhere.
+
+### Use
+
+```
+combined(
+	<requests>
+)
+```
+
+### Arguments Table
+
+#### requests
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+list[RequiredCommand]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` for each request with an invalid program name, a body that cannot be read or a name that is no `@Operating System`.
+
+---
+
+## check_commands
+
+Check the programs this `@Machine` needs, outside the local environment. Return `ok` or `fail` with the versions found or the problems and their sources. A program with an unreadable request gets no verdict, and the others are still checked.
+
+### Use
+
+```
+check_commands(
+	<root>,
+	requests=<requests>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### requests
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+tuple[str, str]

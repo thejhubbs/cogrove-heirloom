@@ -50,14 +50,14 @@ Looking into this for someone? Start with `@Inspect the Heirloom Skill`. For the
 
 - **This computer** — `@Orchard`, `@Orchard Standard` and `@Heirloom`.
 - **A new or existing application** — `@Create a Grove Skill`, `@Readme File Template` and `@Grove Charter`.
-- **Installation** — `@Install a Grove Skill`, `@Set Up an Orchard Py Script Wrapper`, `@Py CLI` and `@Check a Grove`.
+- **Installation** — `@Install a Grove Skill`, `@Set Up an Orchard Py Script Wrapper`, `@Py CLI` and `@Install Dependencies Py Script Wrapper`.
 - **System requirements** — [Python](.python-version), [Node](.nvmrc), `@Ubuntu OS`, `@Mac OS`, `@WSL OS` and `@Unix OS`.
-- **What runs** — [workspace instructions](AGENTS.md), `pycli_launcher.py`, `Set Up an Orchard Py Module.py`, `Install Dependencies Py Module.py` and `Check a Grove Py Module.py`.
+- **What runs** — [workspace instructions](AGENTS.md), `pycli_launcher.py`, `Set Up an Orchard Py Module.py`, `Install Dependencies Py Module.py` and `Dependency Py Module.py`.
 - **Services that can run after the editor closes** — `@Operating System Service Standard` and `@Operating System Timer`.
 
 **What a fresh clone needs**
 
-`@Check a Grove` checks the shared requirements below even for features you plan to leave off (`@Dependency`). A package can start a service when installed. The operating system pages cover those effects. Your choices can add further requirements.
+Run `pycli install_dependencies_py_script --check` to inspect the shared requirements below, including those for features you plan to leave off (`@Dependency`). A package can start a service when installed. The operating system pages cover those effects. Your choices can add further requirements.
 
 ---
 

@@ -1,16 +1,13 @@
-from collections.abc import Callable
 from contextlib import nullcontext
-from pathlib import Path
 
 import py_bootstrap
-import create_a_grove_py_module
-import install_dependencies_py_module
+import dependency_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
-import version_control_merge_py_module
 import version_control_py_module
 import version_control_remote_py_module
 
@@ -23,22 +20,32 @@ _FETCH_SECONDS = 300
 # How many names a sentence holds before it says how many more there are.
 _NAMED = 10
 
-_CHECK = "check_a_grove_py_script"
-_CHECK_OK = "ok"
+_CHECK = "install_dependencies_py_script"
 
 
-def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
-	run_in_grove = run_in_grove or create_a_grove_py_module.run_py_script
+def sync_heirloom() -> dict:
 	elsewhere = _elsewhere()
 	if elsewhere is not None:
 		return elsewhere
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	version_control_branch = version_control_branch_py_module.current_version_control_branch()
-	head = version_control_py_module.current_commit()
-	base: dict = {"heirloom": str(root), "version_control_branch": version_control_branch, "head": head}
-	if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
-		on = f"on `{version_control_branch}`" if version_control_branch else "on no `@Version Control Branch`"
-		return _refused(
+	with grove_version_control_py_module.merge_turn() as mine:
+		if not mine:
+			return grove_version_control_py_module.merge_busy(_base())
+		return _sync(_base())
+
+
+def _base() -> dict:
+	return {
+		"heirloom": str(py_bootstrap.GROVE_FOLDER_ROOT),
+		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
+		"head": version_control_py_module.current_commit(),
+	}
+
+
+def _sync(base: dict) -> dict:
+	heirloom_channel, head = base["version_control_branch"], base["head"]
+	if heirloom_channel not in orchard_py_module.HEIRLOOM_CHANNELS:
+		on = f"on `{heirloom_channel}`" if heirloom_channel else "on no `@Version Control Branch`"
+		return py_lib_py_module.refused(
 			base,
 			status="no_heirloom_channel",
 			reason=(
@@ -48,7 +55,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 			),
 		)
 	if not version_control_remote_py_module.has_remote():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="no_remote",
 			reason=(
@@ -57,50 +64,43 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 			),
 		)
 	try:
-		remote = version_control_remote_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
+		commit = version_control_remote_py_module.remote_branch_commit(heirloom_channel, seconds=_FETCH_SECONDS)
 	except RuntimeError as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="unreachable",
-			reason=f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {exc}",
+			reason=f"The official remote gave nothing for `{heirloom_channel}`, so nothing changed: {exc}",
 		)
-	base["remote"] = remote
-
-	parted = _not_as_cloned(base, head=head, remote=remote)
+	base["commit"] = commit
+	parted = _not_as_cloned(base)
 	if parted is not None:
 		return parted
-	if remote == head:
-		return {**base, "ok": True, "status": "current"}
-	blocked = _in_the_way(base, old=head, new=remote)
-	if blocked is not None:
-		return blocked
 
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
-	before = _check(run_in_grove, root=root)
-	changed = version_control_py_module.changed_paths(old=head, new=remote)
-	deps = install_dependencies_py_module
-	packages = {deps.LOCKFILE_NAME, deps.NODE_PACKAGE_FILE_NAME, deps.NODE_LOCKFILE_NAME}
+	before = [] if commit == head else _check()
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
+	quiet = (
+		dependency_py_module.changing_packages(py_bootstrap.GROVE_FOLDER_ROOT)
+		if _may_change_packages(old=head, new=commit) else nullcontext()
+	)
 	try:
-		with deps.changing_packages(root) if packages.intersection(changed) else nullcontext():
-			version_control_merge_py_module.fast_forward(remote, expected=head)
-	except deps.InstallDependenciesError as exc:
-		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
-	try:
-		return _carried(
-			base,
-			old=head,
-			changed=changed,
-			before=before,
-			run_in_grove=run_in_grove,
-		)
-	except Exception as exc:
-		raise RuntimeError(
-			f"The `@Heirloom` moved from {head} to {remote} on `{version_control_branch}`, and what followed "
-			f"the move stopped: {type(exc).__name__}: {exc}"
-		) from exc
+		with quiet:
+			merged = grove_version_control_py_module.merge_in(commit, label="the commit of the official remote", base=base)
+	except dependency_py_module.DependencyError as exc:
+		return py_lib_py_module.refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
+	report = install_what_arrived_py_module.install_after_merge(merged)
+	if report["status"] not in ("brought_in", "unfinished"):
+		return report
+	# What the folder lacked before the move is no news, and stays with `@The User` as it
+	# was. A sync that was cut off told nothing, so after one each finding is news.
+	known = before if report["was"] == head else []
+	return {
+		**report,
+		"versions": _versions(old=report["was"], new=commit),
+		"findings": [found for found in report["findings"] if found not in known],
+	}
 
 
 # ---------------------------------------------------------------------------
@@ -128,27 +128,22 @@ def _elsewhere() -> dict | None:
 		)
 	else:
 		reason = (
-			f"{folder} sits in no `@Orchard`, so it is no `@Heirloom`, and `@Sync Heirloom` moves an "
+			f"{folder} sits in no `@Orchard` (`@Orchard - Place`), so it is no `@Heirloom`, and `@Sync Heirloom` moves an "
 			"`@Heirloom` alone. Nothing changed."
 		)
-	return _refused({}, status="not_a_heirloom", reason=reason)
+	return py_lib_py_module.refused({}, status="not_a_heirloom", reason=reason)
 
 
-def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
-	heirloom_channel = base["version_control_branch"]
+def _not_as_cloned(base: dict) -> dict | None:
+	heirloom_channel, head, remote = base["version_control_branch"], base["head"], base["commit"]
 	changed = version_control_py_module.uncommitted_paths(tracked_only=True)
-	commits = []
-	if not version_control_py_module.is_ancestor(ancestor=head, descendant=remote):
-		commits = [
-			{"commit": commit, "name": title}
-			for commit, title in version_control_py_module.commits(since=remote, until=head)
-		]
+	commits = version_control_py_module.commits(since=remote, until=head)
 	merge_open = version_control_py_module.merge_in_progress()
 	if not (changed or commits or merge_open):
 		return None
 	found = []
 	if commits:
-		titles = [f"{commit['commit'][:8]} \"{commit['name']}\"" for commit in commits]
+		titles = [f"{commit['commit'][:8]} \"{commit['title']}\"" for commit in commits]
 		found.append(
 			f"`{heirloom_channel}` holds {_count(len(commits), noun='commit')} the official remote lacks: "
 			f"{_named(titles)}."
@@ -157,7 +152,7 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 		found.append(f"These tracked files are changed: {_named(changed)}.")
 	if merge_open:
 		found.append("A merge is open in the folder.")
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="not_as_cloned",
 		reason=(
@@ -171,68 +166,21 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 	)
 
 
-def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
-	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=old, new=new)
-	if not in_the_way:
-		return None
-	return _refused(
-		base,
-		status="blocked",
-		reason=(
-			f"The newer `@Heirloom` tracks {_count(len(in_the_way), noun='file')} at a path where this "
-			"folder holds an untracked file. An untracked file is never "
-			f"touched, so nothing moved: {_named(in_the_way)}. Move each aside, and run again."
-		),
-		in_the_way=in_the_way,
-	)
+def _may_change_packages(*, old: str, new: str) -> bool:
+	_, providers, *found = dependency_py_module.needs(py_lib_py_module.CommittedFiles())
+	try:
+		providers.read()
+	except dependency_py_module.DependencyError:
+		# A provider that does not load cannot name its files. The update may be
+		# its repair, so the sync waits for the packages and goes on.
+		return True
+	changed = set(version_control_py_module.changed_paths(old=old, new=new))
+	return any(need.packages is not None and need.packages.lockfile in changed for need in found)
 
 
 # ---------------------------------------------------------------------------
 # After the Move
 # ---------------------------------------------------------------------------
-
-def _carried(
-	base: dict,
-	*,
-	old: str,
-	changed: list[str],
-	before: dict | None,
-	run_in_grove: Callable[..., dict],
-) -> dict:
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	head = version_control_py_module.current_commit()
-	report = {
-		**base,
-		"was": old,
-		"head": head,
-		"commits": version_control_py_module.commit_count(since=old, until=head),
-		"files": len(changed),
-		"landings": grove_version_control_py_module.landings(since=old, until=head),
-		"versions": _versions(old=old, new=head),
-		"stranded_artifacts": grove_version_control_py_module.stranded_artifacts(
-			old_head=old, head=head
-		),
-	}
-	arrived = install_what_arrived_py_module.install_in_updated_grove(root=root, run_in_grove=run_in_grove)
-	report.update(
-		artifacts_wanted=arrived.get("artifacts_wanted", []),
-		steps=arrived["steps"],
-		findings=_new_findings(before=before, after=arrived["findings"]),
-		# A tracked file a step wrote, which the next sync would refuse over.
-		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
-	)
-	if "artifacts_error" in arrived:
-		report["artifacts_error"] = arrived["artifacts_error"]
-	elif "artifacts_wanted" not in arrived:
-		report["artifacts_error"] = "The installer returned no list of missing `@Artifact`s."
-	if arrived["ok"]:
-		return {**report, "ok": True, "status": "synced"}
-	return _refused(
-		report,
-		status="unfinished",
-		reason=f"The `@Heirloom` moved to {head[:8]} on `{base['version_control_branch']}`. {arrived['reason']}",
-	)
-
 
 def _versions(*, old: str, new: str) -> list[str]:
 	numbered = grove_version_control_py_module.numbered_releases(
@@ -248,34 +196,20 @@ def _versions(*, old: str, new: str) -> list[str]:
 	return [grove_version_control_py_module.release_tag(number) for number in sorted(passed)]
 
 
-def _check(run_in_grove: Callable[..., dict], *, root: Path) -> dict | None:
+def _check() -> list[dict]:
 	# What the folder lacks, by the `@Grove`'s own account of it. A check that
 	# cannot run answers nothing, and holds up nothing.
 	try:
-		report = run_in_grove(_CHECK, root=root)
-	except RuntimeError:
-		return None
-	return {check["name"]: check for check in report.get("checks", [])}
-
-
-def _new_findings(*, before: dict | None, after: list[dict]) -> list[dict]:
-	# What the folder lacked before the `@Heirloom - Channel` moved is no news, and stays
-	# with `@The User` as it was. Only what the newer `@Heirloom` asks for is reported.
-	found = []
-	for check in after:
-		was = (before or {}).get(check["name"])
-		if was is None or (was["status"], was["detail"]) != (check["status"], check["detail"]):
-			found.append({"name": check["name"], "status": check["status"], "detail": check["detail"]})
-	return found
+		return dependency_py_module.findings(
+			py_cli_py_module.run_py_script(_CHECK, root=py_bootstrap.GROVE_FOLDER_ROOT, args=("--check",))
+		)
+	except (RuntimeError, OSError, ValueError):
+		return []
 
 
 # ---------------------------------------------------------------------------
 # Reading and Saying
 # ---------------------------------------------------------------------------
-
-def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
 
 def _count(number: int, *, noun: str) -> str:
 	return f"{number} {noun}" if number == 1 else f"{number} {noun}s"

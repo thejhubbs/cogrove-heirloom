@@ -20,7 +20,7 @@ The caller names the account filed as an `@Artifact` under `@DaySteward - Promis
 
 ## Reach
 
-The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@Dependency - Connectors` on each `@DaySteward Connector Source` that uses it. `@The User` signs in through the harness.
+The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@AIC - Connectors` on each `@DaySteward Connector Source` that uses it. `@The User` signs in through the harness.
 
 ---
 

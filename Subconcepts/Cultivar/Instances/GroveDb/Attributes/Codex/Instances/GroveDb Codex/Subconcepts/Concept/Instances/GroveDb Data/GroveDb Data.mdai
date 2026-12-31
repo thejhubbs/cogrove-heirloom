@@ -36,9 +36,13 @@ Deleting the `@Folder` removes `grovedb.db` and its local snapshots. Check wheth
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 *.db

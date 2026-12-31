@@ -46,7 +46,9 @@ The next `@Agent` should be able to pick up the work from the `@Grove` without a
 
 #### `@Tension`
 
-`@Create a Tension Skill Wrapper` keeps a finding on a new or existing card. `@Review a Tension Skill Wrapper` takes up one part worth pursuing now. `@Close a Tension Skill Wrapper` removes the card when a fresh review finds the matter settled.
+`@Tend the Tensions Tick Skill Wrapper` weighs what kind of attention the `@Grove` needs. `@Orchestrate Tensions Skill Wrapper` chooses and carries out a pass on what the `@Grove` remembers. `@Review a Tension Skill Wrapper` takes one pass on a given card. `@StigmergicAI Router` points to the work of keeping a finding, investigating a question and deciding whether a card can go.
+
+When implementation starts, look for the card under `@0 Landing`. Once the change lands, look under `@1 Release`. A settled card stays for review until its change has been released.
 
 ### A `@Coding Agent Harness` Can Change
 

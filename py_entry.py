@@ -26,13 +26,16 @@ def _git(*args: str, root: Path, data: bytes | None = None) -> bytes:
 	return result.stdout
 
 
-def install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
+def _machine_python() -> str:
+	# Inside a `.venv`, this is the Python that environment was made from.
+	return sys.executable if sys.prefix == sys.base_prefix else sys._base_executable
+
+
+def _install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
 	# pip builds in its source folder. Keep drafts, other build files and
 	# all build outputs apart from the two files this package needs.
 	if argv not in ([], ["--break-system-packages"]):
 		raise RuntimeError("usage: --install-launcher [--break-system-packages]")
-	if sys.prefix != sys.base_prefix:
-		raise RuntimeError("install the launcher with the Python of the machine, outside any .venv")
 	with TemporaryDirectory() as package:
 		for name in ("pyproject.toml", "pycli_launcher.py"):
 			data = _git("cat-file", "blob", f"{commit}:{name}", root=root)
@@ -40,7 +43,7 @@ def install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
 		env = dict(os.environ)
 		env.pop("PYTHONPATH", None)
 		env.pop("PYTHONHOME", None)
-		command = [sys.executable, "-m", "pip", "install", "--user", *argv, "."]
+		command = [_machine_python(), "-m", "pip", "install", "--user", *argv, "."]
 		return subprocess.run(command, cwd=package, env=env).returncode
 
 
@@ -78,6 +81,8 @@ def _copy_code(code: Path, *, root: Path, commit: str) -> None:
 
 
 def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
+	if argv[:1] == ["--install-launcher"]:
+		return _install_launcher(root=root, commit=commit, argv=argv[1:])
 	calls = root / ".cache/pycli"
 	if calls.resolve() != calls:
 		raise RuntimeError(f"the folder for running commands must be inside {root}: {calls}")
@@ -91,9 +96,9 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		if child is None:
 			raise SystemExit(128 + signum)
 		try:
-			# A new call that runs past its deadline has no time left to
-			# shut down. Kill its group and let the launcher remove the copy.
-			os.killpg(child.pid, signal.SIGKILL if signum == signal.SIGALRM else signum)
+			# SIGALRM, for a command that did not stop when asked, ends Python at
+			# once. The launcher of a call inside the group passes it on as well.
+			os.killpg(child.pid, signum)
 		except ProcessLookupError:
 			pass
 
@@ -105,7 +110,8 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		with TemporaryDirectory(dir=calls) as run:
 			code = Path(run) / commit
 			_copy_code(code, root=root, commit=commit)
-			python = venv_python(root) or Path(sys.executable)
+			# Without a .venv, `main` answers under this Python with what to run.
+			python = _python_for(argv, root=root) or Path(sys.executable)
 			# Ignore inherited PYTHONPATH. The entry imports its own neighbors.
 			command = [str(python), "-E", "-B", str(code / "py_entry.py"), *argv]
 			with subprocess.Popen(command, cwd=cwd, start_new_session=bool(previous)) as child:
@@ -116,62 +122,56 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 			signal.signal(sig, handler)
 
 
-def below_the_floor(version: tuple, *, floor_text: str) -> str:
+def below_the_floor(version: tuple, *, held: str | None = None) -> str:
 	# What a Python older than the floor is told, and nothing for a Python
-	# that is new enough.
-	floor = tuple(int(part) for part in floor_text.strip().split(".")[:2])
-	if tuple(version[:2]) >= floor:
+	# that is new enough. `held` stands in for `.python-version` of this commit.
+	try:
+		if held is None:
+			with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")) as file:
+				held = file.read()
+		floor = tuple(int(part) for part in held.strip().split("."))
+	except (OSError, ValueError):
+		return ""
+	if tuple(version[:3]) >= floor:
 		return ""
 	return (
 		"this is Python {0}, and this `@Grove` needs Python {1} or newer; the `@Instance` "
-		"of the `@Operating System` of this `@Machine` says how to install one"
+		"of the `@Operating System` of this `@Machine` says how to install one, and "
+		"`@Py CLI - Install` how to run `pycli` with it"
 	).format(".".join(str(part) for part in version[:3]), ".".join(str(part) for part in floor))
 
 
 # Check the floor before importing code that needs that version of Python.
 def _refuse_an_old_python() -> None:
-	floor_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")
-	try:
-		with open(floor_file) as held:
-			said = below_the_floor(tuple(sys.version_info), floor_text=held.read())
-	except (OSError, ValueError):
-		return
+	said = below_the_floor(tuple(sys.version_info))
 	if said:
 		# As `emit_error` prints it, which is not imported yet.
 		print(json.dumps({"error": said}, indent=2))
 		sys.exit(1)
 
 
-_INSTALL_PY_SCRIPT = "install_dependencies_py_script"
-# Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
-# file the requirements for this machine, check the folder or create the environment.
-_NO_VENV_PY_SCRIPTS = (
-	_INSTALL_PY_SCRIPT, "check_a_grove_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
-)
+def _runs_before_install(argv: list[str]) -> bool:
+	# The interpreter we need to inspect or repair may exist but fail to start.
+	if not argv:
+		return False
+	if argv[0] == "install_what_arrived_py_script":
+		return len(argv) == 1
+	return argv[0] in (
+		"commit_a_writeset_py_script", "install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
+	)
 
 
 def venv_python(root: Path) -> Path | None:
-	# Same path as `@Install Dependencies`.
+	# `@Py - Virtualenv`
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
 
 
-def same_interpreter(*, left: Path, right: Path) -> bool:
-	return os.path.abspath(left) == os.path.abspath(right)
-
-
-def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
-	# `rerun` into `.venv`, `refuse` when it is missing, or `continue`.
-	venv = venv_python(root)
-	if venv is not None and not same_interpreter(left=executable, right=venv):
-		return "rerun"
-	# The whole installation starts by creating the environment.
-	# Its --concepts step alone needs the packages already in it.
-	if venv is None and argv == ["install_what_arrived_py_script"]:
-		return "continue"
-	if venv is None and (not argv or argv[0] not in _NO_VENV_PY_SCRIPTS):
-		return "refuse"
-	return "continue"
+def _python_for(argv: list[str], *, root: Path) -> Path | None:
+	if not _runs_before_install(argv):
+		return venv_python(root)
+	# A command that can rebuild `.venv` never runs from inside one.
+	return Path(_machine_python())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -184,19 +184,12 @@ def main(argv: list[str] | None = None) -> int:
 	configure_utf8_stdout()
 	args = list(sys.argv[1:] if argv is None else argv)
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	action = interpreter_action(root, executable=Path(sys.executable), argv=args)
-	if action == "rerun":
-		venv = venv_python(root)
-		assert venv is not None
-		completed = subprocess.run(
-			[str(venv), str(Path(__file__).resolve()), *args]
-		)
-		return completed.returncode
-	if action == "refuse":
-		emit_error(
-			"no .venv in this `@Grove`; run install_dependencies_py_script"
-		)
+	python = _python_for(args, root=root)
+	if python is None:
+		emit_error("no .venv in this `@Grove`; run install_dependencies_py_script")
 		return 1
+	if os.path.abspath(python) != os.path.abspath(sys.executable):
+		return subprocess.run([str(python), str(Path(__file__).resolve()), *args]).returncode
 	return py_cli_py_module.dispatch(args, replace_process=py_bootstrap.CALL_COMMIT is not None)
 
 

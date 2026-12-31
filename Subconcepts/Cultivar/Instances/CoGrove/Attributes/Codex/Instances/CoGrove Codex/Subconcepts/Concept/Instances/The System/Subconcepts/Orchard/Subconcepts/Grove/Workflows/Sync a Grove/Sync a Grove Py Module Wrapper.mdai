@@ -25,8 +25,7 @@ sync_a_grove(
 	folder=<folder>,
 	source=<source>,
 	open_merge=<open_merge>,
-	reviewed=<reviewed>,
-	run_in_grove=<run_in_grove>
+	reviewed=<reviewed>
 )
 ```
 
@@ -83,20 +82,6 @@ The `head` and `commit` from `## preview_sync`, in that order. If either has cha
 ##### Type
 
 tuple[str, str] | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-`run_in_grove(<name>, root=<folder>, args=<words>)` runs the folder's own `@Py Script` there and returns its output as a dict. If the `@Py Script` fails, `run_in_grove` raises `RuntimeError`. The default is `@Create a Grove Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
@@ -173,82 +158,6 @@ As `sync_a_grove`.
 
 ---
 
-## join_histories
-
-When the current `@Version Control Branch` of the `@Grove` at `folder` shares no commit with the `@Heirloom`, join their histories at the commit the `@Grove` was planted from. Under `@Sync a Grove - A Grove Planted Before History Was Kept - The Join`, `join_histories` calls `@Version Control Py Module Wrapper - join_history`. The new commit keeps the files as they stand and identifies `planted_from` as the point the two histories share.
-
-`join_histories` moves the `@Version Control Branch` to the new commit only if it still points to the commit read at the start. The join changes no file in the commit or on disk and leaves the index untouched.
-
-If the histories already share a commit, `join_histories` returns `shares_history`. For unrelated histories, `join_histories` checks that `planted_from` belongs to the history of the `@Heirloom`. The files in `planted_from` must also match those of at least one first commit on the current `@Version Control Branch` exactly. If either check fails, `join_histories` returns `not_planted_from`. The join takes the folder's merge lock and merges nothing else.
-
-### Use
-
-```
-join_histories(
-	<planted_from>,
-	folder=<folder>,
-	source=<source>
-)
-```
-
-### Arguments Table
-
-#### planted_from
-
-##### Description
-
-The ID of the `@Heirloom` commit the `@Grove` was planted from.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### folder
-
-##### Description
-
-The same argument as in `sync_a_grove`.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-#### source
-
-##### Description
-
-The same argument as in `sync_a_grove`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-### Returns
-
-As `sync_a_grove`, with `joined`, `not_planted_from`, `shares_history`, `merge_open`, `busy`, `heirloom`, `no_orchard` or `cloned`.
-
-#### Type
-
-dict
-
-### Raises
-
-The same exceptions as `sync_a_grove`. `join_histories` also raises `RuntimeError` if `@Version Control` lacks the name and email needed to commit or the current `@Version Control Branch` moves during the join.
-
----
-
 ## conclude_sync
 
 Take the folder's merge lock and use `@Grove Version Control Py Module Wrapper - conclude_merge_in` to conclude a merge that `sync_a_grove` left open. Install what arrived as `sync_a_grove` does.
@@ -257,8 +166,7 @@ Take the folder's merge lock and use `@Grove Version Control Py Module Wrapper -
 
 ```
 conclude_sync(
-	folder=<folder>,
-	run_in_grove=<run_in_grove>
+	folder=<folder>
 )
 ```
 
@@ -273,20 +181,6 @@ The same argument as in `sync_a_grove`.
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-The same argument as in `sync_a_grove`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 

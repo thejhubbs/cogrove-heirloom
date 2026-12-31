@@ -21,26 +21,8 @@ The sync identifies each copy by its `root`. If the sync reports a unit for this
 ### Use
 
 ```
-install(
-	run_in_grove=<run_in_grove>
-)
+install()
 ```
-
-### Arguments Table
-
-#### run_in_grove
-
-##### Description
-
-A `@Function` that runs a `@Py Script` in the folder of its `@Grove`. Defaults to `@Create a Grove Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
-
-##### Default
-
-None
 
 ### Returns
 

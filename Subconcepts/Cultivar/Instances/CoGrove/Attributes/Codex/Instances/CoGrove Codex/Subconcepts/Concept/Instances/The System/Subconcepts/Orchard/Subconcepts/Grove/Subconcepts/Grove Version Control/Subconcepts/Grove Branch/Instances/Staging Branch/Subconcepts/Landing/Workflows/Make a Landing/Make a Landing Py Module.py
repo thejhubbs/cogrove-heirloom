@@ -1,8 +1,8 @@
 import py_bootstrap
-import create_a_grove_py_module
 import forge_pull_request_py_module
 import version_control_forge_py_module
 import remote_repository_py_module
+import py_cli_py_module
 import py_lib_py_module
 import quality_gate_py_module
 import readme_py_module
@@ -34,10 +34,10 @@ def make_a_landing(
 		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
 		"staging_branch": staging_branch,
 		"head": head,
-		"waiting": _waiting(staging_branch=staging_branch, head=head),
+		"waiting": version_control_py_module.commits(since=staging_branch, until=head),
 	}
 	if work_grove_py_module.is_trial_work_grove_branch(base["version_control_branch"]):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=(
 				"This folder is a `@Trial Work Grove`, and a trial makes no `@Landing`, so the `@Staging Branch` did not move. "
@@ -45,7 +45,7 @@ def make_a_landing(
 			),
 		)
 	if py_bootstrap.CALL_COMMIT is not None and py_bootstrap.CALL_COMMIT != head:
-		return _refused(
+		return py_lib_py_module.refused(
 			base, status="changed",
 			reason="The commit changed before the review began. Run `@Make a Landing` again.",
 		)
@@ -61,12 +61,12 @@ def make_a_landing(
 	try:
 		has_remote = version_control_remote_py_module.has_remote()
 	except RuntimeError as exc:
-		return _refused(base, reason=f"Could not tell where to land. Nothing moved. {exc}")
+		return py_lib_py_module.refused(base, reason=f"Could not tell where to land. Nothing moved. {exc}")
 	if has_remote:
 		try:
 			remote = remote_repository_py_module.open_remote()
 		except version_control_forge_py_module.SignInRequired as exc:
-			return _refused(
+			return py_lib_py_module.refused(
 				base,
 				reason=(
 					f"You have {_count(base)} to land, and this `@Grove` has a "
@@ -74,7 +74,7 @@ def make_a_landing(
 				),
 			)
 		except version_control_forge_py_module.UnsupportedHost as exc:
-			return _refused(
+			return py_lib_py_module.refused(
 				base,
 				reason=(
 					f"You have {_count(base)} to land, and the remote of this "
@@ -82,18 +82,27 @@ def make_a_landing(
 				),
 			)
 		except RuntimeError as exc:
-			return _refused(base, reason=f"Could not read the remote address. Nothing was pushed. {exc}")
+			return py_lib_py_module.refused(base, reason=f"Could not read the remote address. Nothing was pushed. {exc}")
 
-	not_installed = _install(base)
-	if not_installed is not None:
-		return not_installed
+	# In a process of its own, since the install can replace the `.venv` this one runs in.
+	try:
+		py_cli_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
+	except (RuntimeError, OSError) as exc:
+		return py_lib_py_module.refused(
+			base,
+			status="install_failed",
+			reason=(
+				f"You have {_count(base)} to land, and `@Install Dependencies` failed, so the "
+				f"`@Quality Gate` did not run and the `@Staging Branch` did not move: {' '.join(py_lib_py_module.said(exc).split())}"
+			),
+		)
 
 	try:
 		changed = readme_py_module.write()
 	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
-		return _refused(base, status="readme_failed", reason=f"Writing README.md failed before the `@Quality Gate`: {exc}")
+		return py_lib_py_module.refused(base, status="readme_failed", reason=f"Writing README.md failed before the `@Quality Gate`: {exc}")
 	if changed:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="readme_changed",
 			reason="The application changed README.md. `@Commit a Writeset` it and run `@Make a Landing` again.",
@@ -102,12 +111,12 @@ def make_a_landing(
 
 	gate = quality_gate_py_module.run()
 	if gate.get("commit") != head or gate.get("tier") != "full":
-		return _refused(
+		return py_lib_py_module.refused(
 			base, status="changed",
 			reason="The full `@Quality Gate` has no verdict for this commit. Run `@Make a Landing` again.",
 		)
 	if not gate["ok"]:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="red",
 			reason="The `@Quality Gate` is red, so the `@Staging Branch` did not move.",
@@ -115,7 +124,7 @@ def make_a_landing(
 		)
 	uncommitted = version_control_py_module.uncommitted_paths()
 	if version_control_py_module.current_commit() != head or uncommitted or version_control_py_module.merge_in_progress():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="changed",
 			reason=(
@@ -136,7 +145,7 @@ def make_a_landing(
 			summary=staging_changeset["summary"],
 		)
 	except RuntimeError as exc:
-		return _refused(base, status="staging_branch_refused", reason=f"The `@Staging Branch` did not move. {exc}")
+		return py_lib_py_module.refused(base, status="staging_branch_refused", reason=f"The `@Staging Branch` did not move. {exc}")
 	return {**base, "ok": True, "status": "landed", "staging_branch": landing, "name": staging_changeset["name"]}
 
 
@@ -148,7 +157,7 @@ def _land_on_remote(
 	try:
 		remote_repository_py_module.publish_names(remote, branches={name: head}, tags={})
 	except version_control_forge_py_module.Refused as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="not_pushed",
 			reason=(
@@ -176,7 +185,7 @@ def _land_on_remote(
 		if not remote_repository_py_module.includes_staging(remote, commit=head):
 			return _moved(base, opened=opened)
 	except version_control_forge_py_module.Refused as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=f"The forge stopped `@Make a Landing`, and the `@Staging Branch` did not move. {exc}",
 			**opened,
@@ -190,7 +199,7 @@ def _land_on_remote(
 			message=staging_changeset["summary"],
 		)
 	except version_control_forge_py_module.Refused as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=(
 				"The `@Remote Quality Gate` is green and the forge refused the merge, so the "
@@ -215,39 +224,6 @@ def _land_on_remote(
 	return {**landed, "fetched": True}
 
 
-def _install(base: dict) -> dict | None:
-	# In a process of its own: an install that rebuilds `.venv` starts again under
-	# the base Python, and this process can be running inside that `.venv`.
-	try:
-		create_a_grove_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
-	except (RuntimeError, OSError) as exc:
-		said = " ".join(str(exc).split()) or type(exc).__name__
-		return _refused(
-			base,
-			status="install_failed",
-			reason=(
-				f"You have {_count(base)} to land, and `@Install Dependencies` failed, so the "
-				f"`@Quality Gate` did not run and the `@Staging Branch` did not move: {said}"
-			),
-		)
-	# Nothing was uncommitted before the install, so each file listed now is one the
-	# install wrote from the declarations the `@Staging Changeset` holds.
-	uncommitted = version_control_py_module.uncommitted_paths()
-	if not uncommitted:
-		return None
-	return _refused(
-		base,
-		status="install_changed",
-		reason=(
-			f"You have {_count(base)} to land, and `@Install Dependencies` changed files the "
-			"`@Staging Changeset` does not hold, so the `@Quality Gate` did not run and the "
-			"`@Staging Branch` did not move. `@Commit a Writeset` them, then run `@Make a Landing` again: "
-			+ ", ".join(uncommitted)
-		),
-		uncommitted=uncommitted,
-	)
-
-
 def _held_by_remote_quality_gate(base: dict, *, opened: dict, remote_quality_gate: dict) -> dict | None:
 	state = remote_quality_gate["state"]
 	if state == "green":
@@ -262,7 +238,7 @@ def _held_by_remote_quality_gate(base: dict, *, opened: dict, remote_quality_gat
 			if steps
 			else "The forge named no failed step."
 		)
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="remote_quality_gate_red",
 			reason=(
@@ -279,12 +255,12 @@ def _held_by_remote_quality_gate(base: dict, *, opened: dict, remote_quality_gat
 			if remote_quality_gate["retried"]
 			else "No run came for its commit."
 		)
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=f"The `@Remote Quality Gate` has not started, so the `@Staging Branch` did not move. {tried}",
 			**opened,
 		)
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="remote_quality_gate_running",
 		reason=(
@@ -296,7 +272,7 @@ def _held_by_remote_quality_gate(base: dict, *, opened: dict, remote_quality_gat
 
 
 def _moved(base: dict, *, opened: dict) -> dict:
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="behind",
 		reason=(
@@ -340,7 +316,7 @@ def _staging_changeset(base: dict, *, name: str | None, title: str | None, summa
 
 
 def _unnamed(base: dict, *, said: str) -> dict:
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="unnamed",
 		reason=f"You have {_count(base)} to land, and the `@Staging Changeset` {said}.",
@@ -353,7 +329,7 @@ def _in_the_way(base: dict) -> dict | None:
 	if not base["waiting"]:
 		return {**base, "ok": True, "status": "nothing_waiting"}
 	if version_control_py_module.merge_in_progress():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=(
 				f"You have {_count(base)} to land, and a merge is open in "
@@ -361,7 +337,7 @@ def _in_the_way(base: dict) -> dict | None:
 			),
 		)
 	if not version_control_py_module.is_ancestor(ancestor=staging_branch, descendant=head):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="behind",
 			reason=(
@@ -371,7 +347,7 @@ def _in_the_way(base: dict) -> dict | None:
 		)
 	uncommitted = version_control_py_module.uncommitted_paths()
 	if uncommitted:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			reason=(
 				f"You have {_count(base)} to land, and these files are "
@@ -382,17 +358,6 @@ def _in_the_way(base: dict) -> dict | None:
 	return None
 
 
-def _refused(base: dict, *, reason: str, status: str = "refused", **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
 def _count(base: dict) -> str:
 	count = len(base["waiting"])
 	return f"{count} commit{'' if count == 1 else 's'}"
-
-
-def _waiting(*, staging_branch: str, head: str) -> list[dict]:
-	return [
-		{"sha": commit, "subject": title}
-		for commit, title in version_control_py_module.commits(since=staging_branch, until=head)
-	]

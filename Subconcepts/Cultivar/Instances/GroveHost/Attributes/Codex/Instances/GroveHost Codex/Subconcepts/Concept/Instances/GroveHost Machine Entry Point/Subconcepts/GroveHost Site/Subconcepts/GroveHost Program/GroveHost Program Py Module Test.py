@@ -1,8 +1,10 @@
 import asyncio
+import fcntl
 import json
+import sys
 import tempfile
 import venv
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,9 +12,11 @@ import pytest
 
 import py_bootstrap
 
+import dependency_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
 import orchard_py_module
+import py_py_module
 import version_control_py_module
 
 
@@ -166,6 +170,29 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 	]
 
 
+# serve
+#
+# The `@Operating System` starts the `@GroveHost Program` of Guest Book...
+
+
+# ...and hears that an install asks for its turn. The install waits until it has stopped.
+def test_an_install_waits_until_the_program_has_stopped(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed_packages,
+) -> None:
+	async def install_meanwhile(*, changing: Callable[[], bool], **kwargs) -> None:
+		with (tmp_path / ".cache/packages-changing").open("a") as notice:
+			fcntl.flock(notice, fcntl.LOCK_EX)
+			assert changing()
+		with dependency_py_module.changing_packages(tmp_path):
+			pass
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(grovehost_program_py_module, "_listen", install_meanwhile)
+	with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
+		grovehost_program_py_module.serve(service="serve_guest_book_py_service", arguments=[], port=18100)
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -185,6 +212,34 @@ def test_each_request_keeps_its_server_and_its_code_through_a_commit(test_grove:
 	with tempfile.TemporaryDirectory() as folder:
 		asyncio.run(_across_a_commit(test_grove, folder=Path(folder), patch=monkeypatch))
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+# A visitor stops reading halfway down a long page, and its server does not listen when asked
+# to stop. An install still gets its turn, with nothing left running.
+def test_an_unfinished_reply_holds_up_no_change_of_packages(monkeypatch: pytest.MonkeyPatch) -> None:
+	started: list[asyncio.subprocess.Process] = []
+
+	async def start(*, path: Path, **kwargs) -> asyncio.subprocess.Process:
+		started.append(await asyncio.create_subprocess_exec(sys.executable, "-c", _LONG_PAGE, str(path)))
+		return started[0]
+
+	async def stop_reading(folder: Path) -> None:
+		change = asyncio.Event()
+		_, listener = await _open_listener(folder, changing=change.is_set, patch=monkeypatch)
+		reader, writer = await asyncio.open_unix_connection(folder / "listener")
+		try:
+			writer.write(b"O")
+			assert await reader.readexactly(1) == b"!"
+			change.set()
+			await asyncio.wait_for(listener, timeout=10)
+			assert started[0].returncode is not None
+		finally:
+			writer.close()
+
+	monkeypatch.setattr(grovehost_program_py_module, "STOP_SECONDS", 0.1)
+	monkeypatch.setattr(grovehost_program_py_module, "_start", start)
+	with tempfile.TemporaryDirectory() as folder:
+		asyncio.run(stop_reading(Path(folder)))
 
 
 # ---------------------------------------------------------------------------
@@ -268,6 +323,41 @@ asyncio.run(main())
 """
 
 
+# A server that writes one long page and stays, even when asked to stop.
+_LONG_PAGE = """import signal, socket, sys, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+server = socket.socket(socket.AF_UNIX)
+server.bind(sys.argv[1])
+server.listen()
+visitor, _ = server.accept()
+try:
+	visitor.sendall(b"!" * 20_000_000)
+finally:
+	time.sleep(60)
+"""
+
+
+# Give the real listener a private socket and leave the signals of the test
+# process alone.
+async def _open_listener(
+	folder: Path, *, changing: Callable[[], bool], patch: pytest.MonkeyPatch,
+) -> tuple[asyncio.Server, asyncio.Task[None]]:
+	loop = asyncio.get_running_loop()
+	opened = loop.create_future()
+
+	async def listen(receive, *args):
+		server = await asyncio.start_unix_server(receive, folder / "listener")
+		opened.set_result(server)
+		return server
+
+	patch.setattr(asyncio, "start_server", listen)
+	patch.setattr(loop, "add_signal_handler", lambda *args: None)
+	listener = asyncio.create_task(grovehost_program_py_module._listen(
+		service="serve_guest_book_py_service", arguments=["--book", "Guest Book"], port=18100, changing=changing,
+	))
+	return await opened, listener
+
+
 async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatch) -> None:
 	book = root / "Subconcepts/Cultivar/Instances/GroveHost/Serve Guest Book"
 	book.mkdir()
@@ -286,20 +376,8 @@ async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatc
 
 	save("A")
 	before = commit()
-	# Give the real listener a private socket and leave the signals of
-	# the test process alone.
 	address = folder / "listener"
-	loop = asyncio.get_running_loop()
-	opened = loop.create_future()
 	change = asyncio.Event()
-
-	async def listen(receive, *args):
-		server = await asyncio.start_unix_server(receive, address)
-		opened.set_result(server)
-		return server
-
-	patch.setattr(asyncio, "start_server", listen)
-	patch.setattr(loop, "add_signal_handler", lambda *args: None)
 
 	async def ask() -> list:
 		reader, writer = await asyncio.open_unix_connection(address)
@@ -310,12 +388,9 @@ async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatc
 		finally:
 			writer.close()
 
-	listener = asyncio.create_task(grovehost_program_py_module._listen(
-		service="serve_guest_book_py_service", arguments=["--book", "Guest Book"], port=18100, changing=change.is_set,
-	))
+	server, listener = await _open_listener(folder, changing=change.is_set, patch=patch)
 	try:
 		async with asyncio.timeout(30):
-			server = await opened
 			first = await ask()
 			assert first[:3] == ["A", "A", before]
 			save("B")
@@ -329,6 +404,20 @@ async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatc
 				assert changed == other
 				assert changed[:3] == ["B", "B", after]
 				assert changed[3] != first[3]
+
+				# A commit made while a server starts is for the next request.
+				save("C")
+				chosen = commit()
+				locked_versions = py_py_module.locked_versions
+
+				def commit_meanwhile(commit_read: str) -> dict[str, str]:
+					save("D")
+					commit()
+					return locked_versions(commit_read)
+
+				with patch.context() as during:
+					during.setattr(py_py_module, "locked_versions", commit_meanwhile)
+					assert (await ask())[:3] == ["C", "C", chosen]
 
 				# A working Grove can commit a new choice before installing it.
 				# Saving the old lock over it cannot bring this route back.

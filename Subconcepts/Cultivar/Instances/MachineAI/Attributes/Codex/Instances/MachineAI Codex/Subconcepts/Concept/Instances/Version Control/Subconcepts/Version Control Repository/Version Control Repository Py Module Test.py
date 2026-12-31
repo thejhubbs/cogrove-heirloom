@@ -76,6 +76,26 @@ def test_a_missing_private_commit_is_not_an_empty_history(grove: Path) -> None:
 		history.snapshot()
 
 
+# `@The User` signs every commit and has a hook for every repository, which turns each commit down.
+# A private note asks for neither.
+def test_a_private_commit_needs_no_signature_and_no_hook(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	hook = grove / "hooks/pre-commit"
+	hook.parent.mkdir()
+	hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+	hook.chmod(0o755)
+	settings = {"commit.gpgsign": "true", "gpg.program": "false", "core.hooksPath": str(hook.parent)}
+	monkeypatch.setenv("GIT_CONFIG_COUNT", str(len(settings)))
+	for number, (key, value) in enumerate(settings.items()):
+		monkeypatch.setenv(f"GIT_CONFIG_KEY_{number}", key)
+		monkeypatch.setenv(f"GIT_CONFIG_VALUE_{number}", value)
+	(grove / "note").write_text("first", encoding="utf-8")
+	with pytest.raises(RuntimeError, match="git commit failed"):
+		version_control_py_module.commit_paths(["note"], message="shared")
+	history = version_control_repository_py_module.private_history("notes")
+	head = history.commit_paths(["note"], message="private")
+	assert history.snapshot() == (head, {"note": b"first"})
+
+
 def test_an_indexed_copy_keeps_its_files_and_only_the_chosen_commit(grove: Path) -> None:
 	first = version_control_py_module.current_commit()
 	(grove / "new").write_text("later")
@@ -107,7 +127,7 @@ def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: P
 	assert version_control_py_module.tags(root=folder) == {}
 	version_control_branch_py_module.create_branch("extra", commit=commit, root=folder)
 	assert version_control_branch_py_module.branch_commit("extra", root=folder) == commit
-	assert version_control_py_module.first_commits(commit, root=folder) == [(commit, "root")]
+	assert version_control_py_module.commits(since=None, until=commit, root=folder) == [{"commit": commit, "title": "root"}]
 	with pytest.raises(RuntimeError):
 		version_control_repository_py_module.start_repository("again", source=str(grove), root=folder)
 

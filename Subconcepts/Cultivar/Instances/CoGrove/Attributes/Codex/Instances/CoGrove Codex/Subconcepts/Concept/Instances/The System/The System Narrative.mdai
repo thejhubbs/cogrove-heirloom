@@ -2,23 +2,29 @@
 
 ---
 
-## Stories
+## First `@Grove` on a New `@Machine`
 
-### First `@Grove` on a New `@Machine`
+I've got an idea for an application I'd like to build on my new computer.
 
-`@The User` opens a chosen `@Folder` on their `@Machine` in an `@IDE`, on an otherwise fresh install of an `@Operating System`.
+All I've installed so far is my `@IDE` and the `@Coding Agent Harness` I use with it.
 
-`@The User` downloads the `@Coding Agent Harness` extension in the `@IDE`, and starts a new `@AI Chat`.
+I open an `@AI Chat` in the editor and send my `@Agent` the GitHub link to the `@Heirloom`.
 
-They send the link to the `@Heirloom`. The `@Agent` looks into it for them. Once they agree to go ahead, the two talk through what they want this computer ready for. They settle the work before downloading anything.
+The `@Agent` looks through the project and tells me what it would take to get started. I want to know what would keep running on my computer after I close the editor. We go over that together before I decide to go ahead.
 
-The `@Agent` clones the serving `@Heirloom` in its final place and starts the local `@Orchard` there. They can stop with the computer ready. They have a first application in mind, so they carry on in the same `@AI Chat`, set up that `@Grove` and open its own `@IDE` window.
+We talk about what I want to use this computer for and where I'd like to keep my work. Once we've agreed on what to set up, the `@Agent` installs what's missing and sets up my `@Orchard`.
 
-In that window, `@The User` and the `@Agent - Live` open their first `@AI Session` in the new `@Grove`.
+The computer's ready. I could leave it at that for today.
 
-`@The User` and `@The System` continue to build and tend the `@Orchard` and each `@Grove`, on the `@Machine` and beyond it.
+I'd like to get started on the application, so we carry on in the same `@AI Chat` where I sent the link. We work out what the first version should do and write it down. The `@Agent` plants a `@Grove` for the application and opens its folder in a new window.
 
-### Troubleshooting an Insidious Pattern in `@The System`
+I start a new `@AI Chat` in that window. My first message is just “Where would you start?”
+
+The `@Agent` finds our description of the first version in the `@Grove` and uses it to suggest what we could build first.
+
+---
+
+## Troubleshooting an Insidious Pattern in `@The System`
 
 The best way to troubleshoot a recurring pattern is by tracing how an `@Agent` is exposed to the `@The System`.
 
@@ -36,7 +42,9 @@ You can recursively review down the tree - see what the reviews are taking into 
 
 And how each creates - `@Create a Grove`, `@Create a Cultivar` and `@Create a Concept`.
 
-### Re-Deriving the System From Scratch
+---
+
+## Re-Deriving the System From Scratch
 
 Consider the issues `@The System` was created to solve.
 

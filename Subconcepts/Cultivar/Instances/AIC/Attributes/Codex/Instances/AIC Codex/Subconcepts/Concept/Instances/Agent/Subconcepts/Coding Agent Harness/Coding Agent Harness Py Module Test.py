@@ -4,9 +4,10 @@ import pytest
 
 import py_bootstrap
 import artifact_history_py_module
+import command_py_module
 import concept_py_module
-import dependency_py_module as dependency
-import install_dependencies_py_module as installer
+import dependency_py_module
+import machineai_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 import coding_agent_harness_py_module as harness
@@ -94,15 +95,14 @@ def test_templates_and_stubs_ask_for_nothing_and_filing_one_harness_adds_only_it
 		artifact.write_text(filed.rstrip() + "\n", encoding="utf-8")
 		rel = artifact.relative_to(test_grove).as_posix()
 		artifact_history_py_module.commit_paths([rel], message="File the harness")
-		read = installer.collect_declarations(test_grove)
-		commands = {item.name: item.paths for item in installer.declared_commands(read)}
-		extensions = {item.name: item.paths for item in installer.declared_ide_extensions(read)}
+		commands = {item.name: item.paths for item in command_py_module.combined(machineai_py_module.declared_commands(test_grove))}
+		extensions = dependency_py_module.named_paths(machineai_py_module.declared_extensions(test_grove))
 		assert set(commands) & {"codex", "claude"} == {command}
 		assert set(extensions) & {"openai.chatgpt", "anthropic.claude-code"} == {extension_id}
-		assert commands[command] == extensions[extension_id] == (artifact.relative_to(test_grove).as_posix(),)
+		assert commands[command] == tuple(extensions[extension_id]) == (artifact.relative_to(test_grove).as_posix(),)
 		artifact.write_text(stub, encoding="utf-8")
 		artifact_history_py_module.commit_paths([rel], message="Clear the harness")
-	assert not {"codex", "claude"}.intersection(dependency.declared_names(test_grove, section="Commands"))
+	assert not {"codex", "claude"}.intersection(item.name for item in machineai_py_module.declared_commands(test_grove))
 
 
 # Changing the default affects new work while the running harness remains a fact.
@@ -110,35 +110,31 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	env = {"CODEX_THREAD_ID": "current"}
 	assert detection.detected_instance(env).stem == "Codex Harness"
 	assert models.model_for("Coding").harness == "Claude Code Harness"
-	assert extension.extension_id() == "anthropic.claude-code"
-	assert connectors.connectors_address() == connectors.connectors_address(preference="Claude Code")
-	assert harness.terminal_chat_link("Read it.") is not None
+	assert connectors._connectors_address() == connectors._connectors_address(preference="Claude Code")
+	assert extension.ide_chat_link("Read it.") is not None
 	_file(choices, name="Claude Code").unlink()
 	_mark(choices, name="Codex")
 	assert harness.instance_path().stem == "Claude Code Harness"
 	_save(choices)
 	assert models.model_for("Coding").harness == "Codex Harness"
-	assert extension.extension_id() == "openai.chatgpt"
-	assert connectors.connectors_address() == connectors.connectors_address(preference="Codex")
-	assert harness.terminal_chat_link("Read it.") is None
-	assert extension.extension_id(preference="Claude Code") == "anthropic.claude-code"
+	assert connectors._connectors_address() == connectors._connectors_address(preference="Codex")
+	assert extension.ide_chat_link("Read it.") is None
+	assert extension.ide_chat_link("Read it.", preference="Claude Code") is not None
 	assert detection.detected_instance(env).stem == "Codex Harness"
 
 
 def test_each_use_of_a_harness_follows_its_commit(test_grove: Path) -> None:
 	path = concept_py_module.path_to_file("Codex Harness")
 	text = path.read_text().replace("CODEX_THREAD_ID", "OTHER_THREAD")
-	text = text.replace("`medium`", "`high`").replace("openai.chatgpt", "other.editor")
+	text = text.replace("`medium`", "`high`")
 	path.write_text(text.replace("https://chatgpt.com/apps", "https://example.org/settings"))
 	assert detection.detected_instance({"CODEX_THREAD_ID": "current"}).stem == path.stem
 	assert models.model_for("Assistant", preference="Codex").effort == "medium"
-	assert extension.extension_id(preference="Codex") == "openai.chatgpt"
-	assert connectors.connectors_address(preference="Codex") == "https://chatgpt.com/apps"
+	assert connectors._connectors_address(preference="Codex") == "https://chatgpt.com/apps"
 	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Change the harness")
 	assert detection.detected_instance({"OTHER_THREAD": "current"}) == path
 	assert models.model_for("Assistant", preference="Codex").effort == "high"
-	assert extension.extension_id(preference="Codex") == "other.editor"
-	assert connectors.connectors_address(preference="Codex") == "https://example.org/settings"
+	assert connectors._connectors_address(preference="Codex") == "https://example.org/settings"
 
 
 # A filed harness outside the declaration cannot answer a request.

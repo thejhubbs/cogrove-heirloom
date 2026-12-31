@@ -12,16 +12,13 @@ import prepare_an_agent_py_module
 
 ## prepare_an_agent
 
-Read the instructions in effect in this folder. A missing or unreadable `@User Profile` gives a warning and leaves the profile out of the bundle. Each call is independent of any `@Start a Session` report.
+Read the instructions in effect in this folder. Each call is independent of any `@Start a Session` report.
 
 ### Use
 
 ```
 prepare_an_agent(
-	environ=<environ>,
-	platform=<platform>,
-	release=<release>,
-	kernel=<kernel>
+	environ=<environ>
 )
 ```
 
@@ -31,53 +28,11 @@ prepare_an_agent(
 
 ##### Description
 
-The environment that `@Coding Agent Harness` detection and each `env` test of `@Operating System Standard - Detection` are read from. Defaults to the process environment.
+The environment that `@Coding Agent Harness Detection` reads. Defaults to the process environment.
 
 ##### Type
 
 Mapping[str, str] | None
-
-##### Default
-
-None
-
-#### platform
-
-##### Description
-
-What each `platform` test of `@Operating System Standard - Detection` is compared to. Defaults to Python's `sys.platform`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### release
-
-##### Description
-
-Where each `release` test of `@Operating System Standard - Detection` is read from. Defaults to the release file of the `@Machine`.
-
-##### Type
-
-Mapping[str, str] | None
-
-##### Default
-
-None
-
-#### kernel
-
-##### Description
-
-What each `kernel` test of `@Operating System Standard - Detection` is searched in. Defaults to the kernel release of the `@Machine` itself.
-
-##### Type
-
-str | None
 
 ##### Default
 
@@ -87,33 +42,21 @@ None
 
 In `files` each named file goes by its stem. Each section goes by its full name from `@Prepare an Agent Py Script Wrapper - Autoload` without the backticks and the `@`, and includes the `@Mdai Heading` and everything under it. The section for `@Prepare an Agent Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`.
 
-Each `@System Probe` entry goes by its arguments exactly as written inside the backticks. The value maps each matching file stem to its `@Mdai Definition` or whole text. One scan of the shared files at `#### commit` supplies every group. The `@User Profile` comes separately from `@Artifact History`.
+Each `@System Probe` entry goes by its arguments exactly as written inside the backticks. The value maps each matching file stem to its `@Mdai Definition` or whole text. One scan supplies every group.
 
-`operating_systems` lists the `@Operating System` `@Instance` names from `@Operating System Py Module Wrapper - resolve_systems`. The list is empty when none matches.
+Names, sections and groups all read the files at `#### commit` together with the `@Artifact History` snapshot in effect in this folder. If the snapshot cannot be read, the bundle reports the problem and still reads the shared files.
 
-The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last.
+The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last. An empty or unreadable Autoload list gives a warning. A failed reading names its line in `warnings` and leaves the other readings in `files`. A repeated entry leaves the first reading in place.
 
 #### commit
 
-The last commit in this `@Grove` when preparation began. It supplies the Autoload list and the instructions named there, the application and its charter, and the harness section.
-
-#### application
-
-The `@Grove - Name` from `@Concept Py Module Wrapper - grove_promise_facet` at the chosen commit. The `@Promise Facet` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing `@Promise Facet` gives a warning.
+The last commit in this `@Grove` when preparation began. It supplies the Autoload list, the shared files and the harness section.
 
 #### orchard
 
-On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Promise Facet` and optional `@Charter` from the last commit of the `@Orchard` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
+`place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Promise Facet` and optional `@Charter` from the last commit of the `@Orchard` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
 
-#### folder
-
-The `@Grove - Primary` on the `@Dev Branch` gives `{"kind": "primary_grove", "dev_branch", "path"}`. On any other `@Version Control Branch` the folder gives `version_control_branch` in place of `dev_branch`. A detached folder gives null for `version_control_branch`.
-
-A `@Work Grove` gives `{"kind": "work_grove", "name", "work_grove_branch", "path", "primary_grove_folder"}`. A `@Trial Work Grove` gives `trial_work_grove` as its `kind`.
-
-#### work_groves
-
-On the `@Dev Branch`: `{"name", "kind", "work_grove_branch", "path"}` for each open `@Work Grove`, `kind` as `folder` gives it, empty when none is.
+If the lookup fails, the bundle omits `orchard`, reports the problem in `warnings` and keeps the other readings.
 
 #### Type
 
@@ -121,7 +64,7 @@ dict
 
 ### Raises
 
-An unreadable commit, a missing or ambiguous name or an invalid or repeated Autoload entry raises `RuntimeError`. A failed reading under `@System Probe Py Module Wrapper - probe_system` names the line and stops preparation.
+An unreadable commit of this `@Grove` raises `RuntimeError`.
 
 ---
 

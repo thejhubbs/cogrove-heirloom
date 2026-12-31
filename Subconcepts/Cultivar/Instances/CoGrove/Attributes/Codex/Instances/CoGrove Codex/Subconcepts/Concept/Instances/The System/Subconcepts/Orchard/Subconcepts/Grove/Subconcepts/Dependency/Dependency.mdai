@@ -1,51 +1,55 @@
 # Dependency
 
-What a file asks a `@Grove` to install and keep working for as long as the file is there.
+What a file needs a `@Cultivar` to supply and keep working while the file is present.
 
 ---
 
 ## The Bar
 
-Declare what it takes to run the work. What a shared file declares is required of everyone. What an `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
+Declare what it takes to run the work. What a shared file declares is required of everyone. A provider can let a request say where it applies, as `@MachineAI - Commands` does for one `@Operating System`. What an `@Artifact` declares is required wherever that file is present. Listing an outside system under Support does not ask anyone to install it.
 
-Where several files declare the same requirement, `@Check a Grove` gives every declaring path. The last removal ends the requirement. Removing the file leaves any account it used alone.
+A requirement lasts while any file declares it, and a finding names every file that does.
 
 ---
 
 ## Provides a `@Heading Hook`
 
-### Depends On
+### Manages Dependencies
 
-On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries.
+Each `@Cultivar` that manages requirements answers on its `@Promise Facet` and says there what it checks, what an install puts in place and which files an author commits. On the same file it provides a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
 
-Before combining the requirements, `@Install Dependencies` and `@Check a Grove` collect and read every section. A section they cannot read fails the install before it writes anything and fails each check that needs those declarations. The report names each faulty file. A failed search names the `@Heading Hook`.
+`@Dependency` calls `needs(source)` on the `@Py Module` of each answering `@Cultivar` with the files of one commit. The `@Cultivar` reads its own requests, hands them to each `@Concept` that does the checking and returns a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. Use `@Dependency Py Module Wrapper - shared_file` for a file an author commits that follows from the declarations, and `@Dependency Py Module Wrapper - kept_file` for a file each copy writes for itself. All of this runs before any package is installed, so a provider and everything it imports use the standard library alone.
 
----
+`@Dependency - Inspection` and `@Install Dependencies` go through the same needs, so whatever can be repaired is also checked. Reading a need judges the commit. Checking or preparing a need compares this copy with what the commit asks for. `@CoGrove Gate` reads every need as an install does, so an author hears of a faulty commit before anyone installs it.
 
-## Python Packages
-
-Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the lockfile.
+A request that cannot be read fails the checks that need it, and a `@Cultivar` that cannot answer fails `dependency providers`. Every other check still reports, and an install stops before it writes anything.
 
 ---
 
-## Npm Packages
+## Declaring a Requirement
 
-Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. `@Install Dependencies` refuses two different ranges for the same name and names each file.
+On the file that needs something, use one H2 named `Introduces <Name> Dependencies` per provider. The first line names its `@Heading Hook`. For example, `@Ts Language` uses `@Ts Language - Introduces Ts Dependencies` for packages and `@Ts Language - Introduces MachineAI Dependencies` for commands and ignore rules.
 
----
+The provider gives the groups it accepts and says what each name and body mean. Each group gets an H3, and each entry under it gets an H4. Leave out groups with no entries. A fenced example asks for nothing.
 
-## `@Command`s
-
-Give the name as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave the body empty for any version. The highest floor holds. `@Install Dependencies - Floors` writes it where the tool reads it. The `@Operating System` of the `@Machine` gives the `@Command - Package` under `@Operating System - Package Manager - Packages`.
+A commit that changes a declaration also carries the files under `@Install Dependencies - What the Author Commits`.
 
 ---
 
-## Connectors
+## While Packages Are in Use
 
-Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` asks the harness that runs unattended work.
+Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. For npm those requests include the `@Ts - Node and Npm Minimums`. Any shared file can raise a minimum under `@MachineAI - Commands`, so work with npm packages also stops when the `@Command`s of a file cannot be listed or a shared request for `node` or `npm` cannot be read.
+
+Several calls can share the installation until the last one finishes.
+
+Work that replaces a set, or moves the commit that chose it, runs inside `@Dependency Py Module Wrapper - changing_packages`. Services get ten seconds to finish their current requests and new calls are held off. If the installation is still in use after 30 seconds, it stays in place. Try again when the calls finish.
+
+The locks belong to the working folder. Closing the files releases them, even if a process stops unexpectedly. A second `@Grove` has its own installation and can keep working.
 
 ---
 
-## IDE Extensions
+## Inspection
 
-Use the ID that `@IDE - Extensions` gives the extension with an empty body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` and `@IDE Extension Management - Checks Its Requirements` asks the `@IDE` which are installed.
+Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`, needs only Git and Python and can report on a missing or incomplete installation. Inspecting leaves the installation and the declarations alone.
+
+A `fail` tells the reader what is missing or broken and how to proceed. A `warn` explains what remains uncertain or needs attention. `dependency declarations` fails while a request reaches no provider, and `dependency providers` while a provider cannot answer. `@Dependency Py Module Wrapper - inspect` gives the shape of the report.

@@ -9,7 +9,6 @@ Plant a new `@Grove` from another: start a new folder from the commit its source
 ```
 pycli create_a_grove_py_script <destination>
 	[--source <folder or link>]
-	[--no-move-test]
 ```
 
 ---
@@ -40,21 +39,23 @@ Give the folder of the `@Grove` to plant from, relative to the current directory
 
 str
 
-### no-move-test
-
-#### Description
-
-Skip the rename-and-rerun check at the end.
-
-#### Type
-
-bool
-
 ---
 
 ## Returns
 
-JSON. Exit 0: `name`, `destination`, `source`, `install_dependencies`, `commit` (the commit the new `@Grove` starts from, which is the one its source held), `move_test` (`ok`, `command_line`, `launcher`, and `error` on failure; or `skipped`), `concepts` (as `pycli install_what_arrived_py_script --concepts` gives it), and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. Exit 1: `{ "error": "<message>" }`. Progress goes to stderr.
+Progress goes to stderr.
+
+### Exit 0
+
+`status` is `planted`. `name` and `destination` say where the new `@Grove` is, and `source` says what it was planted from. `commit` is the commit the new `@Grove` starts from, which is the one its source held. `next` names `@Install a Grove`, then `@Set Up a Grove`.
+
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`.
+
+### Exit 1
+
+When a step of `@Install What Arrived` is left, `status` is `unfinished`. The new `@Grove` stays in place, the result holds the same fields as on exit 0, and `error` has the same value as `reason`, which lists each remaining step.
+
+Any other failure returns `{ "error": "<message>" }` alone.
 
 ---
 

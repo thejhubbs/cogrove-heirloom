@@ -1,0 +1,40 @@
+# Orchestrate a Review Skill Wrapper
+
+An independent `@Review`, a second opinion, a `@Review` that turns up too much noise.
+
+---
+
+## Use
+
+```
+`@Orchestrate a Review Skill`
+`@Skill`: <Skill>
+```
+
+---
+
+## Arguments Table
+
+### `@Skill`
+
+#### Description
+
+The work to have a fresh reader assess before any changes are made.
+
+#### Required
+
+#### Values
+
+The call of a `@Skill`, with the arguments it takes.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` in `@Review Outcome Buckets` on what the findings warrant and what changed.
+
+---
+
+## `@Promise`
+
+Each finding will be weighed by what it means for the people who rely on this `@Grove`. Within the authority given for the `@Review`, worthwhile local corrections will be made and checked, and the next reader will find what deserves attention in the work itself or on a `@Tension`.

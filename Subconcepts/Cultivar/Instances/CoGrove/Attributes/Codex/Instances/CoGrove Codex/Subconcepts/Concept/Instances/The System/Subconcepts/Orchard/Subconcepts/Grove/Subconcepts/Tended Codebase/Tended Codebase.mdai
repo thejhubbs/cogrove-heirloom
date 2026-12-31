@@ -22,15 +22,19 @@ A `@Grove` `@Concept` can describe a Tended Codebase, naming its code in plain b
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 /Tended Codebases/
 ```
 
-### Keep Searchable
+#### Keep Searchable
 
 ```
 /Tended Codebases/

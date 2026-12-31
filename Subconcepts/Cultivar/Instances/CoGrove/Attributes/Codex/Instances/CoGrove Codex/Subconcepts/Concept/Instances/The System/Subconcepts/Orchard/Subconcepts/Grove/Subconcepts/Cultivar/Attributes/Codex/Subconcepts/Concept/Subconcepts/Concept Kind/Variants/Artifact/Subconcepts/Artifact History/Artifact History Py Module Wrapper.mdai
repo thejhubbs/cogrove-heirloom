@@ -46,9 +46,87 @@ Path
 
 ---
 
+## artifact_files
+
+`artifact_files` lists the files on disk that `@Version Control` ignores under the `Artifacts/` collectors described in `@Py Lib Py Module Wrapper - is_artifact_path`. The sorted paths are relative to `folder` and use forward slashes.
+
+### Use
+
+```
+artifact_files(
+	<folder>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Description
+
+The `@Grove - Primary` `@Folder` or the `@Folder` of a `@Work Grove`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`artifact_files` raises `RuntimeError` when `@Version Control` cannot list `folder`.
+
+---
+
+## artifact_of
+
+`artifact_of` returns the `@Concept - Folder` and the `@Artifact` `@Folder` that contain a file listed by `artifact_files`.
+
+### Use
+
+```
+artifact_of(
+	<path>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Description
+
+A path `artifact_files` returned.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+`artifact_of` returns `(concept, artifact)` with both paths relative to the same folder as `path`. When the application holds the `@Artifact`, `concept` is `.`.
+
+#### Type
+
+tuple[str, str]
+
+---
+
 ## after_writeset
 
-Answer `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` once the shared submission succeeds.
+Commit the `@Artifact` paths of a writeset once the shared submission succeeds, as `@Artifact History - How an Artifact Reaches It - Through Commit a Writeset` describes. A failure comes back in the result.
 
 ### Use
 
@@ -330,39 +408,122 @@ Iterator[None]
 
 ---
 
-## records
+## take_snapshot
 
-Use `@System Probe` to classify the files in the last commit and the `@Artifact`s in `## snapshot`.
+Give the `@Work Grove` at `folder` its settings. From one version of `source`, take a snapshot of each `@Artifact` whose `@Concept` has a `@Folder` in `commit`, then put an editable copy of each file in place where none stands.
+
+A `@Work Grove` that already has a snapshot gets its missing files from that one, so a planting that was cut off finishes with the settings it began with.
 
 ### Use
 
 ```
-records(
-	include_text=<include_text>
+take_snapshot(
+	<folder>,
+	source=<source>,
+	commit=<commit>
 )
 ```
 
 ### Arguments Table
 
-#### include_text
+#### folder
 
-##### Description
+##### Positional
 
-Keep the text read by `@System Probe Py Module Wrapper - scan_system_probe_records`.
+##### Required
 
 ##### Type
 
-bool
+Path
 
-##### Default
+#### source
 
-False
+##### Description
+
+The `@Folder` that supplies the settings. `## snapshot` chooses the version.
+
+##### Required
+
+##### Type
+
+Path
+
+#### commit
+
+##### Description
+
+The commit of the `@Grove` that the `@Work Grove` starts from.
+
+##### Required
+
+##### Type
+
+str
 
 ### Returns
 
+`copied` counts each `@Artifact` in the snapshot and `files` the files this call put in place. `left_behind` lists each `@Artifact` whose `@Concept` has no `@Folder` in `commit`.
+
 #### Type
 
-list[dict]
+dict
+
+### Raises
+
+`RuntimeError` or `OSError` when a read or write fails.
+
+---
+
+## refresh_snapshot
+
+Replace the snapshot of the `@Work Grove` at `folder` with one from the current version of `source`, for the `@Concept`s now in the `@Work Grove`. Each editable file that still matches the old snapshot follows. A file edited in the `@Work Grove` stays as its author left it.
+
+The old snapshot stays in effect until the copies are ready. If copying fails, repeat the refresh. The next run skips completed copies and leaves edits made between attempts with their authors.
+
+### Use
+
+```
+refresh_snapshot(
+	<folder>,
+	source=<source>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### source
+
+##### Description
+
+As `## take_snapshot` takes it.
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+The `commit` of the new snapshot, the paths `refreshed` and the paths `kept` because of local edits.
+
+#### Type
+
+dict
+
+### Raises
+
+`## NoSnapshot` when the `@Work Grove` has none to refresh. `RuntimeError` or `OSError` when a read or write fails.
 
 ---
 
@@ -536,7 +697,7 @@ str | None
 
 ## log
 
-Each commit of `@Artifact History` that changed `path`, newest first, as `commit`, `date` and `message`. Give the current path to include commits from before the move to `Subconcepts/Cultivar/Instances/`.
+Each commit of `@Artifact History` that changed `path`, newest first, as `commit`, `date` and `title`. Give the current path to include commits from before the move to `Subconcepts/Cultivar/Instances/`.
 
 ### Use
 
@@ -585,7 +746,7 @@ list[dict]
 
 ### Raises
 
-`ValueError` for a path that is not an `@Artifact`. `NotHere` in a `@Work Grove`.
+`ValueError` in a `@Work Grove`, and for a path that is not an `@Artifact`.
 
 ---
 
@@ -655,13 +816,7 @@ str
 
 ### Raises
 
-`ValueError` for a path that is not an `@Artifact`, a commit `@Artifact History` does not hold, or a path that commit does not hold. `NotHere` in a `@Work Grove`. `RuntimeError` when a `@Version Control` operation fails.
-
----
-
-## NotHere
-
-A `ValueError`: Only the `@Grove - Primary` can list the history or restore a version.
+`ValueError` in a `@Work Grove`, and for a path that is not an `@Artifact`, a commit `@Artifact History` does not hold, or a path that commit does not hold. `RuntimeError` when a `@Version Control` operation fails.
 
 ---
 

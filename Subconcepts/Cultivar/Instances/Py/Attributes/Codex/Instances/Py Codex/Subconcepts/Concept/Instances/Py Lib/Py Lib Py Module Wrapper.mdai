@@ -90,9 +90,146 @@ str
 
 ---
 
+## refused
+
+The result of work that stopped before it was done: `base` with `ok` set to false, a `status` that names why it stopped and a `reason` to read aloud.
+
+### Use
+
+```
+refused(
+	<base>,
+	reason=<reason>,
+	status=<status>,
+	extra=<extra>
+)
+```
+
+### Arguments Table
+
+#### base
+
+##### Description
+
+What the work already knows, such as the `@Grove` it runs in.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### reason
+
+##### Required
+
+##### Type
+
+str
+
+#### status
+
+##### Type
+
+str
+
+##### Default
+
+"refused"
+
+#### extra
+
+##### Description
+
+Any other key the result carries.
+
+##### Repeatable
+
+##### Type
+
+object
+
+### Returns
+
+#### Type
+
+dict
+
+---
+
+## emit_result
+
+Print a result as JSON to stdout and return the exit code for it under `@Executable Script - CLI-Tool-First Contract`. A result whose `ok` is false also gets `error`, with the same value as `reason`.
+
+### Use
+
+```
+emit_result(
+	<result>
+)
+```
+
+### Arguments Table
+
+#### result
+
+##### Description
+
+A result with `ok`, and with `reason` when `ok` is false.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+int
+
+---
+
+## said
+
+What an exception says, to give back in a report. The name of its type where it says nothing.
+
+### Use
+
+```
+said(
+	<exc>
+)
+```
+
+### Arguments Table
+
+#### exc
+
+##### Positional
+
+##### Required
+
+##### Type
+
+BaseException
+
+### Returns
+
+#### Type
+
+str
+
+---
+
 ## run_main
 
-Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits `{"error": str(exc)}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through.
+Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits what `said` gives for it as `{"error": …}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through. The first SIGINT, SIGTERM or SIGHUP raises `KeyboardInterrupt`, and later ones are ignored, so a stopped call can still put back what it had set aside.
 
 ### Use
 
@@ -158,19 +295,54 @@ str
 
 ---
 
-## CLOSED_MODE
+## write_whole
 
-The mode of a file that holds a secret value: `0o600`, so only its owner reads it.
+Write `text` to `path` in one step, so whoever reads the file meanwhile finds the earlier text or the new one and never half of either. A missing `@Folder` is made on the way. A symbolic link at `path` gives way to the file, and its target stays as it is. Return whether the file changed: one that already holds `text` is left alone.
 
-### Type
+### Use
 
-int
+```
+write_whole(
+	<path>,
+	text=<text>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### text
+
+##### Description
+
+Written as UTF-8 with its line endings as given.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
 
 ---
 
 ## write_closed
 
-Writes `content` to `path` at `CLOSED_MODE`, whatever the umask. The file is created at that mode, or set to it before a byte is written, so no value sits in a file another user reads.
+Writes `content` to `path` so that only its owner can read or write it (`0o600`), whatever the umask. The file is created at that mode, or set to it before a byte is written, so no value sits in a file another user reads.
 
 ### Use
 
@@ -200,6 +372,49 @@ Path
 ##### Type
 
 bytes
+
+---
+
+## copy_missing
+
+Copies `source` to `target` with its mode and time, unless something already stands at `target`. A file that appears there while the copy runs stays as it is. A missing `@Folder` is made on the way.
+
+### Use
+
+```
+copy_missing(
+	<source>,
+	target=<target>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### target
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+Whether this call put the file there.
+
+#### Type
+
+bool
 
 ---
 

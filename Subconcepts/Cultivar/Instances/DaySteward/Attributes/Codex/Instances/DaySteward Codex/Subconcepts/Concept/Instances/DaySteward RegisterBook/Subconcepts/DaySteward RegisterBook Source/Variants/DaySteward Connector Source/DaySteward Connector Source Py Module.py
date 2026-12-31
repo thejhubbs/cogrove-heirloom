@@ -1,5 +1,6 @@
 import artifact_history_py_module
 import daysteward_registerbook_source_py_module
+import system_probe_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiError, MdaiFile
 
@@ -42,7 +43,8 @@ def _account(record: dict) -> dict | None:
 		raise ValueError("The source needs preferences for one book that reads an account.")
 
 	promise_facets = [
-		row for row in artifact_history_py_module.records(include_text=True) if row["facet"] == "promise_facet"
+		row for row in system_probe_py_module.scan_system_probe_records(include_text=True)
+		if row["facet"] == "promise_facet"
 	]
 	accounts = [row for row in promise_facets if row["concept"] == name and row["concept_kind"] == "artifact"]
 	if len(accounts) != 1 or accounts[0]["parent_concept"] != wrapper:

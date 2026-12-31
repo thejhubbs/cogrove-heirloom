@@ -21,26 +21,13 @@ _WORK_GROVE_ONLY = "work_grove_only"
 _CHANGED = "changed"
 
 
-class RetireAWorkGroveError(RuntimeError):
-	pass
-
-
 def _names(name: str, *, root: Path | None) -> dict:
-	try:
-		work_grove_branch = work_grove_py_module.work_grove_branch(name)
-		folder = work_grove_py_module.work_grove_folder(name, root=root)
-	except ValueError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
 	return {
 		"name": name,
-		"work_grove_branch": work_grove_branch,
-		"work_grove": str(folder),
+		"work_grove_branch": work_grove_py_module.work_grove_branch(name),
+		"work_grove": str(work_grove_py_module.work_grove_folder(name, root=root)),
 		"primary_grove_folder": str(py_lib_py_module.primary_grove_folder(root=root)),
 	}
-
-
-def _refused(base: dict, *, status: str, reason: str, **extra) -> dict:
-	return {**base, **extra, "ok": False, "status": status, "reason": reason}
 
 
 # ---------------------------------------------------------------------------
@@ -49,8 +36,8 @@ def _refused(base: dict, *, status: str, reason: str, **extra) -> dict:
 
 def _by_artifact(folder: Path) -> dict[str, list[str]]:
 	held: dict[str, list[str]] = {}
-	for path in work_grove_py_module.artifact_files(folder):
-		_concept, artifact = work_grove_py_module.artifact_of(path)
+	for path in artifact_history_py_module.artifact_files(folder):
+		_concept, artifact = artifact_history_py_module.artifact_of(path)
 		held.setdefault(artifact, []).append(path)
 	return held
 
@@ -144,8 +131,8 @@ def _snapshot(folder: Path) -> artifact_history_py_module.ArtifactSnapshot | Non
 
 
 def _no_snapshot(folder: Path, *, differences: list[dict]) -> dict:
-	# A `@Work Grove` planted before it kept a snapshot lists stale copies
-	# beside edits. Nothing may suggest that every copy is the newer one.
+	# Without a snapshot, stale copies are listed beside edits. Nothing may
+	# suggest that every copy is the newer one.
 	if differences and not artifact_history_py_module.snapshot_folder(root=folder).exists():
 		return {"no_snapshot": _NO_SNAPSHOT}
 	return {}
@@ -155,7 +142,7 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 	base = _names(name, root=root)
 	folder = Path(base["work_grove"])
 	if not folder.is_dir():
-		raise RetireAWorkGroveError(f"there is no `@Work Grove` at {folder}")
+		raise RuntimeError(f"there is no `@Work Grove` at {folder}")
 	grove = Path(base["primary_grove_folder"])
 	differences = _differences(grove=grove, folder=folder)
 	return {
@@ -175,11 +162,8 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
 	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	if staging is None:
-		raise RetireAWorkGroveError("The `@Staging Branch` is missing")
-	return [
-		{"sha": held, "subject": title}
-		for held, title in version_control_py_module.commits(since=staging, until=commit, root=grove)
-	]
+		raise RuntimeError("The `@Staging Branch` is missing")
+	return version_control_py_module.commits(since=staging, until=commit, root=grove)
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +177,7 @@ def _not_landed(base: dict, *, grove: Path) -> dict | None:
 	commits = _missing_from_staging_branch(grove=grove, commit=commit)
 	if not commits:
 		return None
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="not_landed",
 		reason=f"{base['work_grove_branch']} holds commits the `@Staging Branch` lacks. Run `@Land a Work Grove` first.",
@@ -209,7 +193,7 @@ def _check_private_changes(*, folder: Path, grove: Path) -> None:
 	# After a failed private save, the editable copies may already be
 	# identical. A comparison between folders alone would let removal proceed.
 	before = _snapshot(folder)
-	paths = set(work_grove_py_module.artifact_files(folder))
+	paths = set(artifact_history_py_module.artifact_files(folder))
 	if before is not None:
 		paths.update(before.paths())
 	changed = []
@@ -234,14 +218,14 @@ def _check_private_changes(*, folder: Path, grove: Path) -> None:
 
 def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) -> dict | None:
 	if version_control_py_module.merge_in_progress(root=folder):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="merge_open",
 			reason=f"A merge is open in {folder}. Conclude or abort it there first.",
 		)
 	uncommitted = version_control_py_module.uncommitted_paths(root=folder)
 	if uncommitted:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="uncommitted",
 			reason=f"{folder} holds uncommitted work, which removing it would lose. Run `@Commit a Writeset` there, then `@Land a Work Grove`.",
@@ -258,7 +242,7 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 			if settled is not None
 			else ""
 		)
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="unsettled",
 			reason=(
@@ -272,7 +256,7 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 	try:
 		_check_private_changes(folder=folder, grove=grove)
 	except (ValueError, RuntimeError, OSError) as exc:
-		return _refused(base, status="private_changes", reason=f"Check the changes to each `@Artifact` before retiring {folder}. {exc}")
+		return py_lib_py_module.refused(base, status="private_changes", reason=f"Check the changes to each `@Artifact` before retiring {folder}. {exc}")
 	return None
 
 
@@ -281,11 +265,8 @@ def _delete_work_grove_branch(*, grove: Path, work_grove_branch: str) -> str | N
 	if commit is None:
 		return None
 	if _missing_from_staging_branch(grove=grove, commit=commit):
-		raise RetireAWorkGroveError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
-	try:
-		version_control_branch_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
-	except RuntimeError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
+		raise RuntimeError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
+	version_control_branch_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
 	return commit
 
 
@@ -295,28 +276,19 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	grove = Path(base["primary_grove_folder"])
 	work_grove_branch = base["work_grove_branch"]
 	if version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
-		raise RetireAWorkGroveError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
-	if work_grove_py_module.runs_inside(folder, root=root):
-		return _refused(
-			base,
-			status="inside",
-			reason=(
-				f"This run is inside {folder}, and a removal would leave its shell in a folder that is gone. Run "
-				f"`pycli -C \"{grove}\" retire_a_work_grove_py_script {name}` from a shell whose folder is outside it."
-			),
-		)
+		raise RuntimeError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
+	inside = work_grove_py_module.inside(base, py_script="retire_a_work_grove_py_script", root=root)
+	if inside is not None:
+		return inside
 
-	try:
-		registered = version_control_worktree_py_module.registered_worktrees(root=grove)
-	except RuntimeError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
+	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != work_grove_branch:
-		raise RetireAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
+		raise RuntimeError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
 	if not is_registered and version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is None:
 		if folder.exists():
-			return _left_over(base, folder=folder, work_grove_branch_deleted=None)
-		raise RetireAWorkGroveError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
+			return work_grove_py_module.left_over(base, work_grove_branch_deleted=None)
+		raise RuntimeError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
 
 	# A folder that is gone, or no longer a worktree, is a retire a rerun
 	# finishes: only the `@Work Grove - Branch` is left to check.
@@ -331,21 +303,8 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 		try:
 			version_control_worktree_py_module.remove_worktree(folder, name=work_grove_branch, root=grove)
 		except RuntimeError as exc:
-			return _refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
+			return py_lib_py_module.refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	work_grove_branch_deleted = _delete_work_grove_branch(grove=grove, work_grove_branch=work_grove_branch)
 	if folder.exists():
-		return _left_over(base, folder=folder, work_grove_branch_deleted=work_grove_branch_deleted)
+		return work_grove_py_module.left_over(base, work_grove_branch_deleted=work_grove_branch_deleted)
 	return {**base, "ok": True, "status": "retired", "removed": is_registered, "work_grove_branch_deleted": work_grove_branch_deleted}
-
-
-def _left_over(base: dict, *, folder: Path, work_grove_branch_deleted: str | None) -> dict:
-	return _refused(
-		base,
-		status="leftover",
-		reason=(
-			f"{folder} is no `@Work Grove` of the `@Grove - Primary` now, and still holds files a process kept open. "
-			"Close each editor tab, terminal or program using a file or folder in it, then delete the folder."
-		),
-		leftover=work_grove_py_module.files_under(folder),
-		work_grove_branch_deleted=work_grove_branch_deleted,
-	)

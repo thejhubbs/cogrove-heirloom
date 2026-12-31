@@ -1,0 +1,23 @@
+# Review the Case for a Landing Skill Wrapper
+
+Consider whether the work so far is worth landing together.
+
+---
+
+## Use
+
+```
+`@Review the Case for a Landing Skill`
+```
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on whether to take the `@Staging Changeset` as it stands.
+
+---
+
+## `@Promise`
+
+The whole changeset will be considered. The grounds for a recommendation will be kept on `@0 Landing`. No `@Landing` will be made.

@@ -52,16 +52,6 @@ describe("findGroveFolderRoot", () => {
 		expect(await findGroveFolderRoot(beside)).toBe(workGrove);
 	});
 
-	it("keeps the serving copy readable before it takes the move", async () => {
-		const earlier = join(base, "earlier");
-		mkdirSync(join(earlier, ".git"), { recursive: true });
-		const file = touch(join(earlier, "Cultivar", "Instances", "Peer", "Concept.mdai"));
-		expect(await findGroveFolderRoot(file)).toBe(earlier);
-		const discovery = await discoverCultivar(earlier);
-		expect(discovery?.instancesRelative).toBe("Cultivar/Instances");
-		expect(isInCultivarTree(file, discovery!)).toBe(true);
-	});
-
 	it("stops at the nested worktree when the author moves its collection", async () => {
 		const file = touch(join(workGrove, "Heirloom Grove.mdai"));
 		const collection = join(workGrove, "Subconcepts");

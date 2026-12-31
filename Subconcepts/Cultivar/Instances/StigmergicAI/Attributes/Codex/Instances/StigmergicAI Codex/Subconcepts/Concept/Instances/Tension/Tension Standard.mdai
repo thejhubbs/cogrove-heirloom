@@ -4,7 +4,7 @@
 
 ## Filing Threshold
 
-With the proposed remedy set aside, what still calls for attention? A sound finding that remains unsettled belongs on a card, however easily someone could find it again. A request from `@The User` to keep it is enough on its own.
+With the proposed remedy set aside, what still calls for attention? Would keeping the finding on a card help the next reader judge what deserves attention or take the investigation further? A request from `@The User` to keep it is enough on its own.
 
 ---
 
@@ -32,4 +32,18 @@ The name and `@Mdai Definition` still fit if the proposed remedy changes. Whoeve
 
 A card names the affected work by `@Concept Reference` so a reader looking up what names that work can find the card. The work can belong to any `@Cultivar` in the `@Grove`.
 
-When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`. Whoever removes the last use anywhere in `@StigmergicAI` removes the declaration too.
+When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Introduces CoGrove Dependencies - Cultivars`. Whoever removes the last use anywhere in `@StigmergicAI` removes the declaration too.
+
+---
+
+## Through a `@Landing` and a `@Release`
+
+When implementation starts, the card goes under `@0 Landing`. A child can carry one part of the work while the parent stays open. If a move separates the two, the cards name one another so a reader can still follow the investigation. Each change of home goes through `@Move Files`.
+
+When the change passes its checks, leave the card under `@0 Landing` and set its `@Tension File Template - Format - Overview - Work Status` to Ready for review. Another `@Agent` reviews the concern before marking it settled.
+
+A settled card in either group stays for review. Its work status says Settled and its checks show how to tell the change worked. The concern is open again if the evidence no longer holds.
+
+Once the work lands, the cards for that work go together under `@1 Release`. Once the work is released, the settled cards can go. Any question still open goes back where a reader can pursue it.
+
+A recommendation on a group card names the work it covers and leaves the cards in place. The recommendation comes off when the work goes through or the grounds for it no longer hold.

@@ -1,0 +1,47 @@
+# Review the Case for a Landing Skill
+
+---
+
+## Use
+
+```
+`@Review the Case for a Landing Skill`
+```
+
+---
+
+## Goal
+
+Show `@The User` what someone could try, learn or use by taking this `@Landing` now.
+
+---
+
+## Preparation
+
+Read `@0 Landing` and `@Tension Standard - Through a Landing and a Release`. Find the whole `@Staging Changeset` in `@Version Control - History`, including work that has no card.
+
+---
+
+## The Steps
+
+### Try the Work Together
+
+If the changeset is empty, say so and stop. Apply `@0 Landing - Checks` to the changeset. Weigh what the next change might add against what someone could learn by trying the work now.
+
+### Leave a Recommendation
+
+Keep the judgment on `@0 Landing` with the work it covers and the evidence another reader could use to reconsider it. An earlier judgment can stand while its grounds hold. Use `@Create a Tension Skill` for a gap worth pursuing. Stop at the recommendation.
+
+---
+
+## Completeness Condition
+
+`@The User` can tell what would land and how to try it, or what warrants waiting. The decision to land remains theirs.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Give the proposed title and how to try the work, or say what would change the case for landing.

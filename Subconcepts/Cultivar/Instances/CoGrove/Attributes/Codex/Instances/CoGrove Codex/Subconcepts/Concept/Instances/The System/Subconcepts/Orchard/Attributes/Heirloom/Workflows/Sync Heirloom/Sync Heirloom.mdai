@@ -42,23 +42,15 @@ Under `@Grove Version Control Standard - Access Control - Protected - A Folder i
 
 ## Before a Change of Packages
 
-Compare the two commits before advancing. If `requirements.lock`, `package.json` or `package-lock.json` changes at the root, wait under `@Install Dependencies - While Packages Are in Use`. A request already underway can finish on the previous commit. A timeout leaves the `@Heirloom - Channel` where it was.
-
-After the move, a caller checks the installed packages against the new commit. If the versions differ, the caller must wait for installation. See `### What Is Left` if installation fails.
+If the update changes a file that records a choice of packages, wait under `@Dependency - While Packages Are in Use` before advancing. Wait as well when a `@Cultivar` that manages packages cannot name its files. A request already underway can finish on the previous commit. A timeout leaves the `@Heirloom - Channel` where it was.
 
 ---
 
-## Left Undone by a Merge
+## After the Move
 
-Whenever the `@Heirloom - Channel` advances, `@Install What Arrived` updates the `@Heirloom` to match the incoming changes, whatever they are.
+Whenever the `@Heirloom - Channel` advances, `@Install What Arrived` puts what arrived to use in the `@Heirloom`. The `@Heirloom - Channel` stays advanced even where a step is left.
 
-The `@Heirloom` installs the versions in the incoming lockfiles under `@Install Dependencies - Choosing Versions`.
-
-### What Is Left
-
-If a step fails, the sync reports the failure and the `@Command - Line` for that step. The sync puts each dependent step on hold and reports its `@Command - Line` too. The `@Heirloom - Channel` has already advanced and the sync rolls nothing back.
-
-The sync runs `@Check a Grove` before the `@Heirloom - Channel` advances, and `@Install What Arrived` checks the folder again afterward. The sync reports only new requirements for the `@Machine`, such as a newer launcher or a package from `@Operating System - Package Manager - Packages`. Each new requirement can be met as in `@Install a Grove`. Existing issues remain with `@The User` and the sync does not report them again.
+The sync compares `@Dependency - Inspection` from before and after the move and reports each warning and failure that is new or has changed. An issue that was there before stays with `@The User`. After a sync was cut off, the next one reports every warning and failure, because no report ever named them.
 
 ---
 
@@ -78,10 +70,6 @@ The sync lists the tag of each `@Release` the `@Heirloom - Channel` passed.
 
 As in `@Bring Staging In - An Artifact Stays Behind`, the sync names each `Artifacts/` folder left at a path where the update removed every tracked file. The sync moves none of these folders.
 
-### Artifacts Wanted
-
-After `@Install What Arrived` has refreshed the local choices, the sync lists each `@Artifact` still missing from the `@Heirloom` according to `@Stub Artifacts - The List Is Read`. A file written by `@Operating System Py Script` needs no further attention.
-
 ---
 
 ## Each `@Grove` Is Offered
@@ -94,7 +82,7 @@ A cloned `@Grove` takes changes from its own remote and gets no offer under `@Sy
 
 ## Nothing New
 
-If the `@Heirloom` already matches the remote, the sync reports success and says the `@Heirloom` is up to date without installing or restarting anything.
+If the `@Heirloom` already matches the remote, the sync finishes any update left under `@Install What Arrived - After an Update Was Cut Off`. With no such update, the sync reports success and says the `@Heirloom` is up to date without installing or restarting anything.
 
 ---
 

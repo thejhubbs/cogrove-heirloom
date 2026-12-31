@@ -60,7 +60,7 @@ The formula of python, which carries pip.
 
 #### python
 
-The formula named for the floor that `@Dependency - Commands` gives python, such as `python@3.14`. It puts `python3.14` and `pip3.14` on `PATH`, and keeps `python` and `pip` in the folder `libexec/bin` under `brew --prefix python@3.14`, where `@Mac OS - Quirks - An Install Joins PATH in the Profile` applies.
+The formula named for the floor that `@MachineAI - Commands` gives python, such as `python@3.14`. It puts `python3.14` and `pip3.14` on `PATH`, and keeps `python` and `pip` in the folder `libexec/bin` under `brew --prefix python@3.14`, where `@Mac OS - Quirks - An Install Joins PATH in the Profile` applies.
 
 #### python venv
 

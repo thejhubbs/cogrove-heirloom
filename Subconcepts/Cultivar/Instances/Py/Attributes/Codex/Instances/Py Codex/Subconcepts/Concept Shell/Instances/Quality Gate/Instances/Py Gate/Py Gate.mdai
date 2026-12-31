@@ -4,9 +4,9 @@ The `@Quality Gate` `@Instance` of `@Py`: every test passes, `@Py Linter` is cle
 
 ---
 
-## Depends On
+## Introduces `@Py` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Py - Provides a Heading Hook - Introduces Py Dependencies`
 
 ### Python Packages
 

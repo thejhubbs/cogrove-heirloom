@@ -63,10 +63,4 @@ dict
 
 ### Raises
 
-`discard` raises `DiscardATrialWorkGroveError` for a failed `@Version Control` operation or a `name` that is invalid for a `@Work Grove`. `discard` also raises `DiscardATrialWorkGroveError` if neither the `@Folder` nor the `@Trial Work Grove - Branch` exists or if the `@Work Grove` in the `@Folder` is not on the expected `@Trial Work Grove - Branch`.
-
----
-
-## DiscardATrialWorkGroveError
-
-`DiscardATrialWorkGroveError` is a `RuntimeError`.
+`discard` raises `ValueError` for a `name` that is invalid for a `@Work Grove` and `RuntimeError` for a failed `@Version Control` operation. `discard` also raises `RuntimeError` if neither the `@Folder` nor the `@Trial Work Grove - Branch` exists or if the `@Work Grove` in the `@Folder` is not on the expected `@Trial Work Grove - Branch`.

@@ -19,12 +19,11 @@ def timers(monkeypatch) -> dict[str, dict]:
 	return on
 
 
-def _with_venv(grove: Path) -> Path:
-	python = grove / ".venv/bin/python"
-	python.parent.mkdir(parents=True)
-	python.touch()
-	(grove / ".venv/bin/pycli_launcher.py").touch()
-	return python
+def _with_venv(grove: Path) -> None:
+	folder = grove / ".venv/bin"
+	folder.mkdir(parents=True)
+	for name in ("python", "pycli_launcher.py"):
+		(folder / name).touch()
 
 
 def _git(*args: str, root: Path) -> None:
@@ -47,11 +46,11 @@ def _grove_with_work_grove(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -
 
 def test_the_primary_grove_turns_on_a_timer_that_runs_its_tick(tmp_path, monkeypatch, timers) -> None:
 	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
-	python = _with_venv(grove)
+	_with_venv(grove)
 	name = f"CoGrove GroveCron: {grove}"
 	assert grovecron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
-	launcher = grove / ".venv/bin/pycli_launcher.py"
-	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "grovecron_tick_py_script"]}}
+	started = [".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py", "grovecron_tick_py_script"]
+	assert timers == {name: {"folder": grove, "command_line": started}}
 
 
 def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path, timers) -> None:
@@ -62,13 +61,6 @@ def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path
 	gone = tmp_path / "Groves/Sandbox"
 	assert grovecron_switch_py_module.set_switch(on=False, root=gone)["on"] is False
 	assert grovecron_switch_py_module.switch_state(root=tmp_path / "Work/Sandbox")["on"] is True
-
-
-def test_turning_on_without_a_venv_turns_no_timer_on(tmp_path, monkeypatch, timers) -> None:
-	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
-	with pytest.raises(ValueError, match="install_dependencies_py_script"):
-		grovecron_switch_py_module.set_switch(on=True, root=grove)
-	assert timers == {}
 
 
 def test_turning_on_without_the_launcher_leaves_the_timer_alone(tmp_path, monkeypatch, timers) -> None:

@@ -104,6 +104,10 @@ str
 
 #### reason
 
+##### Description
+
+Held in one line of at most 400 characters. A longer one keeps its first third and the rest of its length from the end, where the cause usually is, with a mark where the middle was cut.
+
 ##### Type
 
 str | None
@@ -132,38 +136,6 @@ dict
 
 ---
 
-## said
-
-What an exception says, in one line of at most 400 characters. A longer message keeps its first third and the rest of its length from the end, where the cause usually is, with a mark where the middle was cut.
-
-### Use
-
-```
-said(
-	<exc>
-)
-```
-
-### Arguments Table
-
-#### exc
-
-##### Positional
-
-##### Required
-
-##### Type
-
-BaseException
-
-### Returns
-
-#### Type
-
-str
-
----
-
 ## install_concepts
 
 Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed search gives one `FAILED` step naming the hook. A failed import, failed call or malformed list of steps gives one `FAILED` step naming the `@Concept` and the remaining calls still run.
@@ -184,7 +156,7 @@ list[dict]
 
 ## install_what_arrived
 
-Choose the steps of `@Install What Arrived` using the code already running. Start each step through `@Create a Grove Py Module Wrapper - run_py_script` in `root`. If `@Install Dependencies` fails, hold the steps of all participating `@Concept`s together.
+Choose the steps of `@Install What Arrived` using the code already running. Start each step through `@Py CLI Py Module Wrapper - run_py_script` in `root`. If `@Install Dependencies` fails, hold all steps that rely on it. Note in `.cache/installed-commit` the commit the `@Folder` runs on, as `@Install What Arrived - After an Update Was Cut Off` describes.
 
 After an update, use `## install_in_updated_grove` so the commit that arrived chooses the steps.
 
@@ -192,8 +164,7 @@ After an update, use `## install_in_updated_grove` so the commit that arrived ch
 
 ```
 install_what_arrived(
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	root=<root>
 )
 ```
 
@@ -208,20 +179,6 @@ A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is runn
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-What runs a `@Py Script` of a `@Grove` in its folder, called as `run_in_grove(<name>, root=<folder>, args=<words>)`. Defaults to `@Create a Grove Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
@@ -239,24 +196,42 @@ dict
 
 ## install_in_updated_grove
 
-Start `pycli install_what_arrived_py_script` without options in `root`. The updated `@Grove` chooses the steps.
+Start `pycli install_what_arrived_py_script` without options in `root`, where the updated or new `@Grove` chooses the steps, and add its report to `result`.
+
+`steps`, `findings` and `artifacts_wanted` are as `@Install What Arrived Py Script Wrapper - Returns` gives them.
+
+If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` is as `## verdict` gives it. If the call fails or its report is incomplete, the installation itself is the one step and `findings` is empty.
 
 ### Use
 
 ```
 install_in_updated_grove(
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	<result>,
+	root=<root>
 )
 ```
 
 ### Arguments Table
 
+#### result
+
+##### Description
+
+What the caller already reports of its update or planting, with `ok` and `status`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
 #### root
 
 ##### Description
 
-A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is running.
+As `install_what_arrived` takes it.
 
 ##### Type
 
@@ -266,23 +241,7 @@ Path | None
 
 None
 
-#### run_in_grove
-
-##### Description
-
-What runs a `@Py Script` of a `@Grove` in its folder, called as `run_in_grove(<name>, root=<folder>, args=<words>)`. Defaults to `@Create a Grove Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
-
-##### Default
-
-None
-
 ### Returns
-
-The report under `@Install What Arrived Py Script Wrapper - Returns`. If the call fails or the report is incomplete, `ok` is false. The one step names the installation to retry and `findings` is empty.
 
 #### Type
 
@@ -292,13 +251,14 @@ dict
 
 ## verdict
 
-`ok` and `steps` of a list of steps, with `reason` where one is `FAILED` or `HELD`.
+`ok` and `steps` of a list of steps. Where one is `FAILED` or `HELD`, `reason` names each of them in order and the line to run once the cause is cleared.
 
 ### Use
 
 ```
 verdict(
-	<steps>
+	<steps>,
+	root=<root>
 )
 ```
 
@@ -314,6 +274,20 @@ verdict(
 
 list[dict]
 
+#### root
+
+##### Description
+
+The `@Folder` the line names, as `install_what_arrived` takes it.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
 ### Returns
 
 #### Type
@@ -322,19 +296,69 @@ dict
 
 ---
 
+## unfinished_since
+
+The newest commit in the history of `until` that the `@Folder` has run on, if a merge came in after it. Where no commit is noted, `until` itself. `@Install What Arrived - After an Update Was Cut Off` says what the next update does then.
+
+### Use
+
+```
+unfinished_since(
+	until=<until>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### until
+
+##### Description
+
+The commit the `@Folder` held before the update that asks.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+As `install_what_arrived` takes it.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+None where no update is left to finish.
+
+#### Type
+
+str | None
+
+---
+
 ## install_after_merge
 
-When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result of the merge with `steps`, `findings` and `left_changed` added. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other merge result as it is.
+Install what an update brought in. If an earlier update was left unfinished under `@Install What Arrived - After an Update Was Cut Off`, every result except `merge_open` says what arrives since the noted commit, and `current` becomes `brought_in`.
 
-`left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
+When `status` is `brought_in`, pass the result through `## install_in_updated_grove`. Return any other result without installing.
 
 ### Use
 
 ```
 install_after_merge(
 	<result>,
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	root=<root>
 )
 ```
 
@@ -344,7 +368,7 @@ install_after_merge(
 
 ##### Description
 
-What `@Grove Version Control Py Module Wrapper - merge_in` or `@Grove Version Control Py Module Wrapper - conclude_merge_in` returned.
+The result of an update in the form `@Grove Version Control Py Module Wrapper - merge_in` gives it.
 
 ##### Positional
 
@@ -363,20 +387,6 @@ As `install_what_arrived` takes it.
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-As `install_what_arrived` takes it.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 

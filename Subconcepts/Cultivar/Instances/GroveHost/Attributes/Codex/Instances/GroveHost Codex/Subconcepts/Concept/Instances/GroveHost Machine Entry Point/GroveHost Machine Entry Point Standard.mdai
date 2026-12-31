@@ -16,7 +16,7 @@ The `@GroveHost Machine Entry Point` serves the whole `@Orchard`, so `@GroveHost
 
 ## Caddy
 
-The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Machine Entry Point - Depends On`. Caddy runs as an `@Operating System Service`, with the `## View of the Disk`.
+The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Machine Entry Point - Introduces MachineAI Dependencies`. Caddy runs as an `@Operating System Service`, with the `## View of the Disk`.
 
 ---
 
@@ -52,7 +52,7 @@ The `@GroveHost Machine Entry Point - Site Config - Folder` is `sites`, beside t
 
 On `@Ubuntu OS`, the Caddy package assigns the `@GroveHost Machine Entry Point - Account` named `caddy` to its service. The numeric user ID varies by `@Machine`, so `@GroveHost` always refers to the account by name. On `@Mac OS`, the package provides no account, and Caddy runs as `@The User`, limited to its `## View of the Disk`.
 
-Caddy reaches the `@Orchard` through its `## View of the Disk`, so the home folder of `@The User` keeps the permissions set by the `@Operating System`. If an earlier installation granted other accounts access to the home folder, the installer restores the original permissions. `@The System` uses `@Py Lib Py Module Wrapper - write_closed` to write each secret so only the owner can read it.
+Caddy reaches the `@Orchard` through its `## View of the Disk`, so the home folder of `@The User` keeps the permissions set by the `@Operating System`. `@The System` uses `@Py Lib Py Module Wrapper - write_closed` to write each secret so only the owner can read it.
 
 Nothing in a `@Grove` runs as Caddy does. Each `@GroveHost Program` runs as `@The User`, in a view that holds only its own `@Grove`.
 

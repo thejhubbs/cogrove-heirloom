@@ -11,6 +11,7 @@ import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
 import grovedb_get_list_py_module
 import py_lib_py_module
+import system_probe_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
 
 _ARTIFACT = "DaySteward Brief Artifact"
@@ -228,7 +229,7 @@ def _sources(
 
 def _matters() -> list[list[str]]:
 	names: list[str] = []
-	for system_probe_record in artifact_history_py_module.records():
+	for system_probe_record in system_probe_py_module.scan_system_probe_records():
 		if (
 			system_probe_record["concept_kind"] != "artifact"
 			or system_probe_record["facet"] != "promise_facet"

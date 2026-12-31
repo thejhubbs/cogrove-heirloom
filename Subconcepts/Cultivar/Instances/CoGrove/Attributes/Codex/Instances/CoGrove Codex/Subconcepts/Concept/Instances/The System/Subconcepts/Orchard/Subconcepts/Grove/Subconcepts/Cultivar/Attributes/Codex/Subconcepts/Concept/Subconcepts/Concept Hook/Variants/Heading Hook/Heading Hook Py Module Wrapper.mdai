@@ -20,9 +20,7 @@ Collects every section that uses the specified `@Heading Hook` across the `@Cult
 
 ```
 collect(
-	<heading_hook>,
-	shared_promise_facets_at=<shared_promise_facets_at>,
-	root=<root>
+	<heading_hook>
 )
 ```
 
@@ -42,34 +40,6 @@ The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consume
 
 str
 
-#### shared_promise_facets_at
-
-##### Description
-
-For a hook declared and answered on shared `@Promise Facet`s alone, supply the id of the shared commit that holds both the declaration and the sections.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### root
-
-##### Description
-
-The folder that holds the commit named by `shared_promise_facets_at`.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
 ### Returns
 
 `collect` returns one entry per section, sorted by `concept` and then by `path`.
@@ -81,6 +51,10 @@ The `@Concept - Name` of the `@Concept Hook - Consumer`.
 #### path
 
 The `@Grove - Path` of the file that holds the section.
+
+#### line
+
+The line number of the heading in that file, counting from one.
 
 #### mdai_heading
 
@@ -100,6 +74,26 @@ list[dict]
 
 ---
 
+## disconnected
+
+Finds each section that `## collect` passes over without a word. The first line of the section names a `@Heading Hook` that nobody provides, the section has the title of a `@Heading Hook` and never names it, or no `@Concept` holds the file. Fenced text and a mention inside a sentence are no section.
+
+### Use
+
+```
+disconnected()
+```
+
+### Returns
+
+One entry per section with its `@Grove - Path`, the line of its heading and what to put right.
+
+#### Type
+
+list[tuple[str, int, str]]
+
+---
+
 ## one_scan
 
 Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Responders that read an `@Artifact` use the same snapshot of `@Artifact History` as the collection. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
@@ -109,7 +103,8 @@ Use `with one_scan():` for a run that reads several hooks from the same files. E
 ```
 one_scan(
 	shared_files=<shared_files>,
-	include_artifacts=<include_artifacts>
+	include_artifacts=<include_artifacts>,
+	system_probe_records=<system_probe_records>
 )
 ```
 
@@ -119,7 +114,7 @@ one_scan(
 
 ##### Description
 
-An explicit set of shared paths and their contents for this scan. `@Install Dependencies - Choosing Versions` uses this to read saved declarations. By default each `@Artifact` still comes from `@Artifact History`.
+An explicit set of shared paths and their contents for this scan. By default each `@Artifact` still comes from `@Artifact History`.
 
 ##### Type
 
@@ -133,7 +128,7 @@ None
 
 ##### Description
 
-Use False to collect from the shared files alone, as when `@Readme` shows what a fresh clone will need. Without explicit files, use the shared commit. This choice applies to collection. A responder can still read files of its own.
+Use False to collect from the shared files alone, as a fresh clone would. Without explicit files, use the shared commit. This choice applies to collection. A responder can still read files of its own.
 
 ##### Type
 
@@ -143,11 +138,47 @@ bool
 
 True
 
+#### system_probe_records
+
+##### Description
+
+Use a completed scan with text for collection, including its selection of `@Artifact`s. Supply this alone when the caller has already read the files.
+
+##### Type
+
+list[dict] | None
+
+##### Default
+
+None
+
 ### Returns
 
 #### Type
 
 Iterator[None]
+
+### Raises
+
+`ValueError` for `system_probe_records` together with `shared_files` or without `@Artifact`s.
+
+---
+
+## records
+
+The `@System Probe` records for the current `## one_scan`, including text. Treat the records as read-only. Outside a scan, read the committed files afresh.
+
+### Use
+
+```
+records()
+```
+
+### Returns
+
+#### Type
+
+list[dict]
 
 ---
 
@@ -187,67 +218,81 @@ ModuleType
 
 ---
 
-## Hook
+## ask
 
-A declaration for one `@Heading Hook`. Supply each argument by name.
+Collect every section for the `@Heading Hook` as `## collect` does and put each one to `respond`. An error in one section leaves the others their turn. The collection and every response read the same snapshot of `@Artifact History`.
 
-### reference
-
-The `@Concept Reference` that `## collect` takes.
-
-### respond
-
-The work for one section. The runner calls `respond(section, result)` with an entry from `## collect` and the result of the operation, or `None` before the operation. Return what the section contributes.
-
-### on_error
-
-`"warn"` or `"fail"` for an error collecting the sections or acting on one of them.
-
-### problem
-
-Where a response can report a problem by returning normally, supply `problem(value)`. Return the reason as a string for an error or `None` for success. By default a normal return succeeds.
-
-### shared_promise_facets_at
-
-Supply `shared_promise_facets_at(result)` to give `## collect` the shared commit to search. The argument is the result of the operation, or `None` before the operation.
-
-### root
-
-Supply the receiving folder when `shared_promise_facets_at` names a commit there.
-
-### gather
-
-Gather lists of entries at a point the provider has reached, such as the start of a fresh process. Each `respond(section, None)` returns a list. For an operation with before or after hooks, use `## run`.
-
-#### Use
+### Use
 
 ```
-<hook>.gather(
-	report_error=<report_error>
+ask(
+	<heading_hook>,
+	respond=<respond>,
+	problem=<problem>
 )
 ```
 
-#### Arguments Table
+### Arguments Table
 
-##### report_error
+#### heading_hook
 
-###### Description
+##### Description
 
-Return one entry for an error from the `## Response` that reported it.
+The `@Concept Reference` that `## collect` takes.
 
-###### Required
+##### Positional
 
-###### Type
-
-Callable[[Response], object]
-
-#### Returns
-
-All entries in collection order, with one entry in place of each failed response. A failed search gives one error entry. A search that finds no sections gives an empty list.
+##### Required
 
 ##### Type
 
-list
+str
+
+#### respond
+
+##### Description
+
+The work for one section. `respond(section)` gets an entry from `## collect` and returns what the section contributes.
+
+##### Required
+
+##### Type
+
+Callable[[dict], object]
+
+#### problem
+
+##### Description
+
+Where a response can report a problem by returning normally, `problem(value)` returns the reason as a string for an error or `None` for success. By default a normal return succeeds.
+
+##### Type
+
+Callable[[object], str | None] | None
+
+##### Default
+
+None
+
+### Returns
+
+One `## Response` per section in the order of `## collect`. A failed search gives one `## Response` without a section, and a search that finds no sections gives an empty list.
+
+#### Type
+
+list[Response]
+
+### Invocation
+
+Print the list of overdue loans only once every room has prepared its page.
+
+```python
+from heading_hook_py_module import ask
+
+responses = ask(loans, respond=prepare_page)
+if not any(response.error for response in responses):
+	print_list([response.value for response in responses])
+```
 
 ---
 
@@ -255,106 +300,4 @@ list
 
 One attempt to act on a section. The `reference` identifies the hook and `section` is the entry from `## collect`, or `None` when collection failed.
 
-The `value` holds what `respond` returned. Where the call raised or could not be made, `value` is `None`. The `status` is `"ok"` on success and the hook's `on_error` otherwise. The `error` holds the reason as a string, or `None` on success.
-
----
-
-## run
-
-Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs. Responders and the operation share one snapshot of `@Artifact History` per `@Grove`.
-
-### Use
-
-```
-run(
-	before=<before>,
-	operation=<operation>,
-	succeeded=<succeeded>,
-	after=<after>
-)
-```
-
-### Arguments Table
-
-#### before
-
-##### Description
-
-Each `## Hook` that prepares the work. The runner finishes the group even when a required response fails.
-
-##### Type
-
-Iterable[Hook]
-
-##### Default
-
-()
-
-#### operation
-
-##### Description
-
-Called with the list of values from successful responses in declaration and collection order. The operation gets an empty list when nothing was prepared.
-
-##### Required
-
-##### Type
-
-Callable[[list], object]
-
-#### succeeded
-
-##### Description
-
-How to recognize success from the result of the operation. By default any normal return succeeds, including `None`.
-
-##### Type
-
-Callable[[object], bool] | None
-
-##### Default
-
-None
-
-#### after
-
-##### Description
-
-Each `## Hook` that receives the successful result. The runner keeps the result even when a response fails.
-
-##### Type
-
-Iterable[Hook]
-
-##### Default
-
-()
-
-### Returns
-
-#### Type
-
-Outcome
-
-### Invocation
-
-Prepare a page from each room before printing the list of overdue loans. The rooms receive the receipt only when the printer accepts the list.
-
-```python
-from heading_hook_py_module import Hook, run
-
-report = run(
-	before=[Hook(reference=loans, respond=prepare_page, on_error="fail")],
-	operation=print_list,
-	succeeded=lambda receipt: receipt.accepted,
-	after=[Hook(reference=copies, respond=file_copy, on_error="warn")],
-)
-```
-
----
-
-## Outcome
-
-The `before` and `after` lists hold each `## Response` in order. The `result` holds what the operation returned, or `None` when the operation never ran or raised. The `error` holds the message when the operation or its success check raised and `None` otherwise.
-
-The `succeeded` flag says whether the operation succeeded on the provider's terms. The `ok` flag says whether the operation succeeded and none of the responses failed.
+The `value` holds what `respond` returned. Where the call raised or could not be made, `value` is `None`. The `error` holds the reason as a string, or `None` on success.

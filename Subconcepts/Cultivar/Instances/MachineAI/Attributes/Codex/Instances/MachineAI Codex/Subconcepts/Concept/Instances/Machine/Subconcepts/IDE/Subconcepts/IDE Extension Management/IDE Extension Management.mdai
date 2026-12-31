@@ -18,7 +18,7 @@ A caller can ask which extensions are installed where they are working. An empty
 
 ## Installation and Removal
 
-A caller can ask how to install an extension by ID or ask the `@IDE` to install it. Where the caller already has the package, the editor can install that copy.
+A caller can ask the `@IDE` to install an extension by ID. Where the caller already has the package, the editor can install that copy.
 
 A caller can remove an extension by the same ID. After either change, `@IDE Extension Management` checks the editor's list and tells the caller if it cannot confirm the result.
 
@@ -26,14 +26,6 @@ A caller can remove an extension by the same ID. After either change, `@IDE Exte
 
 ## Recommendations
 
-A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it.
+Each copy of a `@Grove` keeps its own list of the extensions the `@IDE` recommends there, outside shared history, since an `@Artifact` can ask for an extension too. The list holds each ID under `@MachineAI - IDE Extensions` once. When the last file stops asking for an extension, the recommendation goes and the installed extension stays.
 
----
-
-## Checks Its Requirements
-
-`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
-
-### ide extensions (fail on error)
-
-Ask the `@IDE` where `@The User` is working for its installed extensions. Give `fail` for each missing ID under `@Dependency - IDE Extensions`, naming each file that declares it and how to install it. Where the list is unavailable, give `warn` and explain why. With no list a missing extension cannot be confirmed.
+A list that the shared commit holds is the author's and stays as it is.

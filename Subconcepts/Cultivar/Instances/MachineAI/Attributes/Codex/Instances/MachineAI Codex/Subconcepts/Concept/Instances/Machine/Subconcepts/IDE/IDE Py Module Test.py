@@ -20,9 +20,9 @@ import version_control_py_module
 # Smoke
 # ---------------------------------------------------------------------------
 
-# A reader can find the editor the team picked.
+# Both editors are filed, and the team picked Pad.
 def test_the_declaration_selects_one_of_the_filed_editors(instance: Path) -> None:
-	assert ide_py_module.instance_path() == instance
+	assert ide_py_module.cli() == "pad"
 
 
 # ---------------------------------------------------------------------------

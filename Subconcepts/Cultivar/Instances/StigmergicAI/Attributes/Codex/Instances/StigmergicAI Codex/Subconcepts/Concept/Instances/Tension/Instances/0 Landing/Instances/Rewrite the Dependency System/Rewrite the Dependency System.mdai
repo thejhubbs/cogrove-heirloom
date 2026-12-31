@@ -1,0 +1,238 @@
+# Rewrite the Dependency System
+
+`@Dependency` now checks and maintains what this `@Grove` requires. Each `@Cultivar` answers for what it provides. The former `Check a Grove` workflow was retired in `b8f46a5f`.
+
+---
+
+## Overview
+
+### Researched Status
+
+Confirmed. Each case below names the commit or the copy it was tried in.
+
+### Understanding Status
+
+Who asks, who supplies, who checks and who finishes an interrupted update is settled. When a requirement applies (CAG-03 and CAG-04), who misses a hosted service and how `@GroveDb` explains a migration it holds back (CAG-07) are still open.
+
+### Plan Status
+
+Carried out.
+
+### Work Status
+
+Ready for review.
+
+### Status Holds Until
+
+Another `@Agent` has reviewed the work.
+
+---
+
+## The Missing `@Promise`
+
+**Every `@Dependency` belongs to a `@Cultivar`.** As `@The User` put it, there is no separate class of “Grove Dependencies”. A `@Grove` needs what its `@Cultivar`s need.
+
+A file declares what it needs. The provider combines the requests and takes care of its own prerequisites. `@GroveHost Site` can ask for `uvicorn` and count on `@Py` to supply a working environment without describing how to build one.
+
+Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from history, is a `@Concept` of `@CoGrove`. Under `@Cultivar - Ecosystem`, work that serves everyone still has one owner.
+
+---
+
+## The Universal Dependency Manager
+
+Each request belongs on the file that needs it. The file has one H2 per provider, as in `@Dependency - Declaring a Requirement`, and can ask that provider for several things under it.
+
+1. `@Dependency - Provides a Heading Hook - Manages Dependencies` collects the providers. Each answers on its `@Promise Facet` and provides its own `Introduces <Name> Dependencies` hook.
+2. The provider collects its own requests, combines them and keeps the paths. `@Cultivar - Uses` is one such dependency. `@CoGrove` reads the peers, and `@CoGrove Gate` checks the uses against them.
+3. The provider gives one list of what it keeps working. An inspection checks each entry. An install goes through the same list and prepares every repair before it applies the first. A bad read stops the install before anything is written. A failed check leaves independent checks available.
+4. `pycli install_dependencies_py_script --check` gives the report without installing anything. The same call without options installs what is committed and stops where the commit does not fit its own requests. With `--resolve` the call writes the files an author commits. In the report a warning stays a warning, and a failed check makes `ok` false.
+
+In a disposable copy we added a printing provider and a calendar that asked it for Town Sans. The new check appeared beside the existing ones, reported the missing font and passed after the provider wrote a simulated font list. The second install added nothing. Only the two new `@Cultivar`s supplied code or declarations. `@Dependency Py Module Test` keeps a small version of the trial.
+
+---
+
+## Where the investigation started
+
+`@Saying No Counts as Use` led to this rewrite. An owner declined scheduled work. Naming `@GroveCron` in the answer made the `@Quality Gate` ask `@AIC` to declare that it used the scheduler. What does a file oblige us to supply when it names a peer, chooses a service or asks for an installation?
+
+`@How Far Does One Pass Go - The Collision - A Suggestion Became a Rule` follows an earlier attempt to settle that same refusal by changing `@Cultivar - Uses`. Bring back the cases any proposed rule would change so another reader can challenge its reach.
+
+---
+
+## What the trials settled
+
+- `71def122` put the peer declarations of thirteen `@Cultivar`s under `@CoGrove`. The rules for which references count as use remain in `@Cultivar - Uses`.
+- `fd58f3e5` moved commands, editor extensions and exclusions to `@MachineAI`. `c753e8a1` moved connector requests to `@AIC`. `1771b23d` put Python and npm choices, checks and repairs with `@Py` and `@Ts`.
+- `@How Far Does a Broken Dependency Reach` records the combined failures and the two files asking for npm. In an installed copy, a bad Caddy minimum now gives one finding at the declaration. Both package checks can run.
+- The command, repair and update trials below cover CAG-01, CAG-02, CAG-05, CAG-06, CAG-08 and DEP-01. The questions under `## What still needs investigation` remain open.
+
+### After every provider had moved
+
+At `133acd88` each provider answered for its own requirements and every check ran. `@The User` asked whether the code had become simpler and whether each module did its own work.
+
+`@Command`, `@IDE Extension Management` and `@Version Control` still asked `@MachineAI` what had been requested, while `@MachineAI` asked each of them for an answer. Checks and repairs stood in separate lists, so `.nvmrc` could fall behind the declared minimum without a finding. One condition for a Mac took a private file per `@Operating System`. The installer recognized retired hooks by their former names.
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies` now gives all of it one direction and one shape. The provider reads its requests and hands them down. One `@Dependency Py Module Wrapper - Need` holds the reading, the check and the repair. `@Heading Hook` reports a section nobody collects, whatever its hook was called.
+
+To try it, commit a higher minimum for `node` in `@Ts Language` and inspect. `.nvmrc` and `package.json` fail, each with the command that writes the file. Then misspell the hook under any Introduces heading and commit that. `dependency declarations` gives the file and the line.
+
+### After each job had one owner
+
+A second pass over the same question looked at the code around the providers. Programs imported the whole installer just to keep the packages still while they ran. The words that start `pycli` were written out wherever something had to start it. Part of each exchange with a remote sat in `@Git`, and the script behind `@CoGrove IDE Extension` had its own way to install an extension. Some modules imported one another in a circle.
+
+`@Dependency` now keeps the packages still, `@Py CLI` starts every call, `@Version Control Remote` carries out every exchange with a remote and `@IDE Extension Management` installs every extension. `@Py Linter` reports each circle of imports under `@Executable Module - Dependency Direction`.
+
+To try it, import `@Install Dependencies Py Module` inside a function of `@Dependency Py Module`, commit that in a `@Trial Work Grove` and run the fast `@Quality Gate`. `dependency-direction` names each file in the circle.
+
+### After every update ended the same way
+
+`@Agent`s who had not written the code then read the whole of it. The work around an update still had several ends. Planting, syncing and bringing staging in each finished an installation in its own words, and only some of them named a missing `@Artifact` or the `@Landing`s that arrived. An update that was cut off after the files arrived stayed unfinished. Stopping a call with SIGTERM skipped every undo and could leave the files of a merge half moved. An install that had to wait could put earlier versions over a newer commit. A new `@Grove` was installed twice, the first time only to see whether the folder could be renamed. `@Plant a Work Grove` wrote the snapshot of settings that `@Artifact History` reads. One report called a commit by its `sha` and `subject`, the next by its `commit` and `name`.
+
+Planting, syncing and bringing staging in now each end in `@Install What Arrived`, which says in one way what is left and what is missing, and finishes an update that was cut off. Every update merges through `@Grove Version Control`, which gives one account of what arrived. A stop now waits while `@Git` moves files, and a stopped call puts back what it had set aside. An install stops when a commit changes the versions it fetched. A new `@Grove` installs once. `@Artifact History` writes the snapshot it reads, `@Version Control` gives every report its list of commits, and `@Py Lib` holds the one way to refuse that several modules had copied.
+
+To try it, delete the `.dist-info` folder of one package from `.venv` in a `@Trial Work Grove`, run `pycli install_dependencies_py_script` and stop it with SIGTERM while pip works. The previous environment comes back, and `.cache` keeps no half-made folder.
+
+### After an install only installed
+
+An install took the versions of the commit and also wrote files that belong in shared history, such as `.gitignore` and `.nvmrc`. A `@Landing`, a planting and every update then looked for what the install had left behind. An `@Heirloom` needed an exception, and a draft needed protection during every install. The same call ended with an inspection that no code read.
+
+`@The User` chose to have an install only install. `--resolve files` writes the files an author commits, and `--check` inspects. An install stops where a committed file disagrees with the requests of its own commit and names the command that writes the file. The price is that after some merges an install waits for the command and a commit.
+
+One rule now says who judges what. Reading a need judges the commit, and checking or preparing a need judges this copy. `@CoGrove Gate` therefore asks the question an install asks, and the separate checks for hooks, ignore files and commands went. A minimum on a private file stays out of the files that everyone shares.
+
+To try it, commit a higher minimum for `node` in `@Ts Language` alone, in a `@Trial Work Grove`, and run an install. The install names `.nvmrc`, `package.json` and `package-lock.json`, gives the command for each and changes nothing.
+
+### Related work
+
+- `@What a Grove Can Carry Directly`. The same Python and npm requests reached their providers from an application, its `@Grove Charter` and a file in a `@Cultivar`.
+- `@Should Artifacts Be Allowed to Customize Packages`. Narrowing the Uvicorn range in one private file still changes the declared set. Only the Python check failed on that change. The decision about customization remains at `@Grove Maturity - Beta`.
+- `@Nuanced Commit Collisions`. An install leaves a draft of a shared file alone, and a resolution stops for a draft of a lockfile. A target copy chooses its own steps. Retrying a failed update starts with `pycli install_what_arrived_py_script` without options.
+- `@When a Web Server Is Needed` and `@What a Server Copy Holds`. Caddy is still required at Alpha. A fresh development clone and a deployed copy can still look alike to the branch check.
+
+### CAG-01 and DEP-01 · The first provider through a repair
+
+At `969e8589` the ten consumers directed their exclusions to the earlier hook on `@Version Control`. They now use `@MachineAI - Version Control`. `@Version Control` composes the text of both files. `@Dependency` compares the text with the files of the commit, and `pycli install_dependencies_py_script --resolve files` writes them. The former `Check a Grove` workflow received `ignore files` through `Checks Its Requirements` without a change to the runner. `@CoGrove Gate` uses the same comparison on the checked commit.
+
+In a disposable copy at that commit, removing `*.db` and `.env` from `.gitignore` and one searchable exception from `.ignore` changed just one result. Inspection left the files untouched. `@Install Dependencies` restored both files in one run. The same check passed and a second install wrote neither file. Restoring them is now the work of `--resolve files`.
+
+Under `@Install Dependencies - Before Writing`, an install stops if a request would never be read. See `@Nuanced Commit Collisions` (4c) for what happens to a draft.
+
+---
+
+## Where a check belongs
+
+Each `@Cultivar` says under its own Manages Dependencies what it checks and repairs. `git`, `git identity` and `forge sign-in` test the boundary between `@CoGrove` and `@MachineAI`. `@Version Control Repository` and `@Forge Authentication` establish the facts. `@Grove Version Control` and `@Remote Repository` know when they matter. A commit needs an author. Direct work needs the right branch. A remote `@Landing` needs sign-in.
+
+`@CoGrove` supplies its own requirements as a peer. The code that gathers everyone’s answers needs no knowledge of branch names.
+
+---
+
+## CAG-02 · Changing the command
+
+At `1771b23d` the old command had twelve checks. With `b8f46a5f`, the same twelve names, statuses and details came back through `@Dependency - Inspection`, setting aside the commit id. The reports also matched with only Git and Python on PATH, first with no environment and then with an empty one. Inspection created no environment.
+
+`5eb6bc92` let the launcher start both inspection and installation when an existing `.venv/bin/python` exits immediately. A disposable copy rebuilt that environment, installed both package sets and reused them on the next run. The ordinary install's `check` and a fresh inspection agreed.
+
+### Let the target copy choose its steps
+
+`@Plant a Work Grove` and `@Sync Heirloom` call `@Install What Arrived` without options in the updated folder. An earlier caller choosing steps for a newer target could ask for a retired command. A newer caller choosing steps for an earlier target could ask for an unknown option.
+
+We paired the two commits in both directions, using real inspections and stand-ins for changing packages and services. The target chose its own command. All twelve results came back even after the package step failed and the later steps were held. Planting reports the same `findings` as every other caller.
+
+### Read both verdicts
+
+`@Install What Arrived Py Script Wrapper - Returns` distinguishes finishing the steps from meeting the requirements. A missing extension leaves a usable finding. A lost or contradictory inspection fails the step. `@Sync Heirloom` compares warnings and failures by name, status and detail.
+
+---
+
+## DEP-01 · Who asks and who supplies
+
+`@GroveHost Site` and `@Web Builder Route Server` each declare `httpx2`, `starlette` and `uvicorn` with the same ranges. In memory, removing either declaration left all three direct requirements intact. Removing both ended all three. Each caller has a reason to keep its own declaration. `@Py` can meet both with one installation.
+
+```text
+GroveHost Site ───────────┐
+                          ├─ Python packages → Py
+Web Builder Route Server ─┘                    └─ python and pip → MachineAI
+
+GroveDb Data ── *.db ─────┐
+                          ├─ Keep new local files out of shared history
+Env File ────── .env ─────┘  └─ Version Control → ignore rules
+```
+
+Git can run without a `.gitignore`. `@GroveDb Data` and `@Env File` need the exclusions to keep their files local. Each knows its paths. `@Version Control` knows how to express the combined exclusions.
+
+Commit `2a490357` moved requirements from lists per `@Cultivar` to the files that need them. Keep that gain. At `9931e584`, across 16 shared `Depends On` sections and 10 shared ignore sections, every caller either belonged to the proposed provider or already declared it under `@Cultivar - Uses`.
+
+---
+
+## CAG-05 · What the installer took on
+
+At `9931e584`, `@Dependency Py Module` recognized five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owned `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also wrote editor recommendations and seeded the TypeScript path map. Each provider now keeps its own files, and the installer carries out what the providers list.
+
+`@Install What Arrived` calls `@GroveDb Arrival` and `@GroveHost Arrival` through the same hook, then checks the result. The extra steps on arrival already show how ownership can work. `@CoGrove` can ask `@GroveDb` to bring a database up to date without learning how to migrate a table.
+
+`@Py CLI - Before Installation` needs Git and Python to read and run the committed code. `@Cultivar - Cycles` allows two peers to use each other. Order follows the work. `@Install What Arrived` installs the dependencies first, since the steps each `@Concept` contributes can need them. `@Dependency - While Packages Are in Use` still controls replacement of both package sets.
+
+---
+
+## CAG-06 and CAG-08 · One check for each requirement
+
+```text
+First install      Choices changed      Work arrived      Inspection
+       └──────────────────┴───────────────────┴────────────────┘
+                                  ↓
+                 What must this copy be able to do?
+                   What may this run change?
+                                  ↓
+          Follow each need to the work it depends on.
+          Combine requests and keep track of who asked.
+                                  ↓
+              Each owner checks what is in place.
+                 ├─ Met → leave it alone.
+                 ├─ Missing, safe and allowed → act and check again.
+                 └─ Otherwise → say what is missing or still unknown.
+                                  ↓
+       What changed? What can proceed? Who can clear the rest?
+```
+
+`@Install a Grove Skill` already directs the installer to check again after each change. `@Set Up a Grove` supplies choices that can change what applies. `@Install What Arrived` lets the new commit answer for what it brought.
+
+A `@Landing` needs packages for its `@Quality Gate`. Preparing that test gives no reason to migrate live data or restart a hosted program. Choosing new versions under `@Install Dependencies - What the Author Commits` is an author's decision. An ordinary install takes the choices in the commit.
+
+`@IDE Extension Management` can keep recommendations current even when the editor is closed. Only the editor can confirm installation. Its empty list gives a failure for a requested extension. An unavailable list gives a warning. `@Install What Arrived Py Module Test` keeps the case where the steps finish and the final check still reports a missing extension.
+
+### Prep thread 8 · The machine's requirements
+
+Only a Mac needs `terminal-notifier`. `@Operating System Notification` is what uses it, so the request sits there and names `@Mac OS`. `@MachineAI` asks for the program on a Mac and leaves every other `@Machine` alone. At `b90db636` the same result took a private file per `@Operating System`, written before the packages on every arrival.
+
+---
+
+## What still needs investigation
+
+### Two names kept for a running listener
+
+A web listener started before this `@Landing` still starts its servers by the first line of `pycli_launcher.py` and its option `--from-clone`. Once a `@Release` has passed and no such listener can be running, both can say what they do.
+
+### CAG-03 and CAG-04 · When does a requirement apply?
+
+Following the refusal through `@User Profile - Declined Warnings` led us to separate preparing an agent from checking requirements. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `Check a Grove` in `9931e584`. A connector required by the work still earns a check.
+
+`@Set Up a Remote Machine Skill` tells an `@Agent` to record two declines for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Find which caller knows the intended work and what a standalone inspection can establish.
+
+An owner who leaves `@GroveCron` off has answered the warning about schedules waiting. The same answer cannot settle a warning that a job ran and failed.
+
+### Who misses a hosted service?
+
+Once a peer has gone, the `@Mdai Linter` names each source under `@DaySteward Cultivar Source - Uses` that still links to it. The `@GroveHost Program - Declaration` gives a service by its name on `pycli`, and no `@Quality Gate - Check` notices when that service goes, even without the directive in `@GroveHost Program File Template`. What tells someone who takes the `@Cultivar` of that service away? A schedule that names a `@Skill` after `--concept` has the same gap.
+
+### CAG-07 · What if nothing new arrives tomorrow?
+
+`@Install What Arrived` returns a complete retry command when a step fails, and `@Start a Session Py Module Test` keeps a failed report readable across another opening. An installation interrupted after the files arrive leaves no report at all. Under `@Install What Arrived - After an Update Was Cut Off`, the next update finishes the installation and reports what the interrupted update brought. `@Sync Heirloom Py Module Test` keeps the case.
+
+`@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` raises the pending change at the next `@Start a Session`. Can both give the same reason for holding it back? Try an existing database and a copy whose first connection will create it.
+
+---
+
+## What to try at a `@Landing`
+
+For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dependency Reach`. Have two files ask for npm and break one minimum. The reader should see the faulty file and the missing Caddy. After the repair, verify the higher minimum and both declaring paths.

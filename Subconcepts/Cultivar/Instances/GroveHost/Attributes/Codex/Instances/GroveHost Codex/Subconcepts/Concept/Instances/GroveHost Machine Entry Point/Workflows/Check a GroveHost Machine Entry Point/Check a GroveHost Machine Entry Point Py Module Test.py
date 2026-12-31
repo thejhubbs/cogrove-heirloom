@@ -177,14 +177,6 @@ def test_a_grovehost_machine_entry_point_site_config_folder_that_belongs_to_anot
 	assert "belongs to another user" in _check(report, name="site config folder")["detail"]
 
 
-#     ...And Robin's home folder is closed to every other user, as the
-#        `@Operating System` made it. Caddy sees the `@Orchard` through its
-#        drop-in, so nothing is lacking.
-def test_a_closed_home_folder_lacks_nothing(machine: _Machine) -> None:
-	machine.home.chmod(0o700)
-	assert _lacking(machine.report()) == []
-
-
 # ...But a file the install writes beside Caddy's config is not as the install
 # writes it.
 #
@@ -346,14 +338,15 @@ class _Machine:
 		)
 
 
-# The `@Machine` as the Scenario tells it, with the entry point installed.
+# The `@Machine` as the Scenario tells it, with the entry point installed. Robin's home
+# folder is closed to every other user, and Caddy sees the `@Orchard` through its drop-in.
 @pytest.fixture
 def machine(tmp_path: Path) -> _Machine:
 	home = tmp_path / "home/robin"
 	orchard = home / "Orchard"
 	config_folder = tmp_path / "etc/caddy"
 	orchard.mkdir(parents=True)
-	home.chmod(0o751)
+	home.chmod(0o700)
 	(config_folder / "sites").mkdir(parents=True)
 	(config_folder / "sites/heirloom.root.caddy").write_text("http://localhost {\n}\n", encoding="utf-8")
 	(config_folder / "Caddyfile").write_text(grovehost_machine_entry_point_py_module.main_config("localhost"), encoding="utf-8")

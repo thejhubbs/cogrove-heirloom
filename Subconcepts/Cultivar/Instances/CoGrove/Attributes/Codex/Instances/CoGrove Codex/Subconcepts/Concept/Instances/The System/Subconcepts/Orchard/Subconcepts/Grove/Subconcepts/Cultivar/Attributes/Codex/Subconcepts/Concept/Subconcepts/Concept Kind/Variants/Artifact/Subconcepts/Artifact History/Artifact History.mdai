@@ -18,19 +18,11 @@ Cloning the `@Grove` alone leaves `@Artifact History` behind. So does `@Create a
 
 ---
 
-## Commits Files to a Separate History
-
-`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`
-
-`@Artifact History` takes the `@Artifact` paths from the original submission and reports which ones it kept. On a failure the author can retry those paths alone. In a `@Work Grove` the report explains how the changes reach the primary folder.
-
----
-
 ## How an `@Artifact` Reaches It
 
 ### Through `@Commit a Writeset`
 
-Each `@Artifact` path in a writeset is committed to `@Artifact History` under the message of the writeset, once the `@Grove` has its own commit. The commit to the `@Grove` stands whatever happens to the one in `@Artifact History`.
+Each `@Artifact` path in a writeset is committed to `@Artifact History` under the message of the writeset, once the `@Grove` has its own commit. The commit to the `@Grove` stands whatever happens to the one in `@Artifact History`. On a failure the report names the `@Artifact` paths, and the author can retry those alone. In a `@Work Grove` the report explains how the changes reach the `@Grove - Primary`.
 
 ### Through Its Writer
 

@@ -14,6 +14,7 @@ from version_control_forge_py_module import Refused, Remote, SignInRequired, Uns
 from version_control_remote_py_module import Access
 import make_a_landing_py_module
 import make_a_landing_py_script
+import py_cli_py_module
 import remote_repository_py_module
 
 
@@ -72,31 +73,23 @@ def gate(monkeypatch: pytest.MonkeyPatch) -> _Gate:
 
 
 class _Install:
-	# The real install rebuilds `.venv` and runs npm. A test sets what it writes,
-	# each as a path in the `@Grove` and its text, and what it fails with.
+	# The real install rebuilds `.venv` and runs npm. A test sets what it fails with.
 	def __init__(self, *, gate: _Gate) -> None:
 		self.gate = gate
-		self.writes: dict[str, str] = {}
 		self.fails: str | None = None
 		self.runs: list[dict] = []
 
-	def run_py_script(self, name: str, *, root: Path, args=(), python=None) -> dict:
-		self.runs.append({"name": name, "root": root, "gate_runs": self.gate.runs})
-		for rel, text in self.writes.items():
-			path = root / rel
-			path.parent.mkdir(parents=True, exist_ok=True)
-			path.write_text(text, encoding="utf-8")
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
+		self.runs.append({"name": name, "root": root, "args": args, "gate_runs": self.gate.runs})
 		if self.fails is not None:
-			raise make_a_landing_py_module.create_a_grove_py_module.CreateAGroveError(
-				f"{name} failed in {root}: {self.fails}"
-			)
-		return {"mode": "lock"}
+			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
+		return {"changed": []}
 
 
 @pytest.fixture(autouse=True)
 def install(monkeypatch: pytest.MonkeyPatch, gate: _Gate) -> _Install:
 	stand_in = _Install(gate=gate)
-	monkeypatch.setattr(make_a_landing_py_module.create_a_grove_py_module, "run_py_script", stand_in.run_py_script)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stand_in.run_py_script)
 	return stand_in
 
 
@@ -136,7 +129,7 @@ def test_a_landing_from_the_dev_branch_is_a_merge_commit_on_the_staging_branch(g
 	assert result["status"] == "landed"
 	assert result["ok"] is True
 	assert result["name"] == _NAME
-	assert [c["subject"] for c in result["waiting"]] == ["write b.txt", "write a.txt"]
+	assert [commit["title"] for commit in result["waiting"]] == ["write b.txt", "write a.txt"]
 	landing = _head(grove, ref="staging")
 	assert result["staging_branch"] == landing
 	# Its parents are the `@Staging Branch` as it stood and the `@Staging Changeset`, in that order.
@@ -243,37 +236,8 @@ def test_invalid_promise_facet_stops_before_the_gate(grove: Path, gate: _Gate, m
 def test_the_install_runs_in_the_grove_before_the_gate(grove: Path, gate: _Gate, install: _Install) -> None:
 	_commit(grove, rel="a.txt", text="a")
 	assert _land()["status"] == "landed"
-	assert install.runs == [{"name": "install_dependencies_py_script", "root": grove, "gate_runs": 0}]
+	assert install.runs == [{"name": "install_dependencies_py_script", "root": grove, "args": (), "gate_runs": 0}]
 	assert gate.runs == 1
-
-
-def test_a_settled_grove_lands_with_the_install_changing_nothing(
-	grove: Path, gate: _Gate, install: _Install
-) -> None:
-	_commit(grove, rel=".gitignore", text=".venv/\n")
-	install.writes = {".gitignore": ".venv/\n"}
-	result = _land()
-	assert result["status"] == "landed"
-	assert _git("status", "--porcelain", root=grove) == ""
-
-
-def test_a_skipped_install_withholds_the_landing_and_leaves_each_file_it_wrote(
-	grove: Path, gate: _Gate, install: _Install
-) -> None:
-	# A declaration was changed and committed, and no install followed it.
-	_commit(grove, rel="App Dependency.mdai", text="## Npm Packages\n\n### vitest\n")
-	_commit(grove, rel="package.json", text="{}\n")
-	install.writes = {"package.json": '{"devDependencies": {"vitest": "*"}}\n', "package-lock.json": "{}\n"}
-	staging_branch = _head(grove, ref="staging")
-	result = _land()
-	assert result["status"] == "install_changed"
-	assert result["ok"] is False
-	assert result["uncommitted"] == ["package-lock.json", "package.json"]
-	assert "package-lock.json, package.json" in result["reason"]
-	assert "`@Commit a Writeset`" in result["reason"]
-	assert (grove / "package-lock.json").read_text(encoding="utf-8") == "{}\n"
-	assert _head(grove, ref="staging") == staging_branch
-	assert gate.runs == 0
 
 
 def test_an_install_that_fails_withholds_the_landing_in_its_own_words(

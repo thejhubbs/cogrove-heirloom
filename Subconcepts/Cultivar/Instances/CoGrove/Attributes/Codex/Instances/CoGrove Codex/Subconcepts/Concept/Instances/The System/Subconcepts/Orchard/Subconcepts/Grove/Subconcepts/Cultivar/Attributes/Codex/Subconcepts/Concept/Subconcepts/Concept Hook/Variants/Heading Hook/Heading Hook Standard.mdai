@@ -6,7 +6,7 @@
 
 The `@Concept Hook - Consumer` gives the section the name of the `@Heading Hook`. The first line holds only the `@Concept Reference` of the `@Heading Hook`. The rest of the section holds what the `@Concept Hook - Provider` asks for.
 
-The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@Heading Hook`.
+`@CoGrove Gate` and `@Dependency - Inspection` each report a section that would never be collected, including one in an `@Artifact`.
 
 ---
 
@@ -56,6 +56,4 @@ Code collects sections through `@Heading Hook Py Module Wrapper - collect`. An `
 
 ## Running
 
-In Python, the `@Concept Hook - Provider` gives `@Heading Hook Py Module Wrapper - run` one declaration of the operation and its before and after hooks. Each `@Heading Hook Py Module Wrapper - Hook` names a `@Heading Hook` and gives the work for one section. The runner applies the order and error rules.
-
-Where the work at a particular point is to gather lists from the sections, use `@Heading Hook Py Module Wrapper - Hook - gather`.
+In Python, the `@Concept Hook - Provider` calls `@Heading Hook Py Module Wrapper - ask` at the point its declaration names. The call gives every section its turn and returns one response for each, so an error in one keeps no other from running. The `@Concept Hook - Provider` then does what its declaration says about an error.

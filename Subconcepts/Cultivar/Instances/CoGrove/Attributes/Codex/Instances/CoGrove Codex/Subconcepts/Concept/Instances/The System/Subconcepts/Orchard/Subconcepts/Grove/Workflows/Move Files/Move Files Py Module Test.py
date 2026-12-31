@@ -323,8 +323,8 @@ def test_the_commit_holds_the_rename_and_each_file_it_rewrote(renamed_shop: Path
 	commit = the_rename["committed"]
 	root = _grove(renamed_shop)
 	history = version_control_py_module.commits(since=None, until=commit, root=root)
-	assert history[0] == (commit, "@Move Files: @Assemble a Fancy Gadget")
-	held = version_control_py_module.changed_paths(old=history[1][0], new=commit, root=root)
+	assert history[0] == {"commit": commit, "title": "@Move Files: @Assemble a Fancy Gadget"}
+	held = version_control_py_module.changed_paths(old=history[1]["commit"], new=commit, root=root)
 	assert _in_the_shop(held) == sorted([_BUILD, _ASSEMBLE, *_NAME_THE_WORKFLOW])
 
 
@@ -399,7 +399,7 @@ def test_a_rename_that_changes_only_case_is_a_rename(fresh_shop: Path) -> None:
 	# The rename took two commits, by way of a name that differs by more than case.
 	root = _grove(fresh_shop)
 	head = version_control_py_module.current_commit(root=root)
-	assert [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)[:2]] == [
+	assert [commit["title"] for commit in version_control_py_module.commits(since=None, until=head, root=root)[:2]] == [
 		"@Move Files: @FAQ",
 		"@Move Files, first half: @Faq",
 	]
@@ -868,17 +868,17 @@ def test_a_move_cannot_put_an_artifact_in_shared_history(fresh_shop: Path) -> No
 	assert _text(fresh_shop / _LAUNCH_NOTES) == _LAUNCH_NOTES_TEXT
 
 
-# ...and the `@Cultivar - Ecosystem` it read before the move is forgotten. The Deluxe Gadget
-# stops being a kind of Fancy Gadget and becomes a part of it, and its
-# chain is gone from the next read.
+# ...and the `@Cultivar - Ecosystem` it read before the move is forgotten, so the
+# next reader builds it from where the files are now.
 def test_the_ecosystem_read_before_a_move_is_forgotten(fresh_shop: Path) -> None:
-	assert concept_py_module.concept_chains()["Deluxe Gadget"] == ["fancy_gadget", "deluxe_gadget"]
+	before = concept_py_module.facet_chains()
+	assert concept_py_module.facet_chains() is before
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
 	move_files_py_module.perform_move(
 		old_path=_at("Subconcepts/Fancy Gadget/Variants/Deluxe Gadget"),
 		new_path=_at("Subconcepts/Fancy Gadget/Subconcepts/Deluxe Gadget"),
 	)
-	assert "Deluxe Gadget" not in concept_py_module.concept_chains()
+	assert concept_py_module.facet_chains() is not before
 
 
 # ---------------------------------------------------------------------------
@@ -1126,8 +1126,8 @@ def _in_the_shop(paths: Iterable[str]) -> list[str]:
 def _last_commit(shop: Path) -> str:
 	root = _grove(shop)
 	head = version_control_py_module.current_commit(root=root)
-	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
-	return f"{head} {title}\n"
+	last = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{last['commit']} {last['title']}\n"
 
 
 # Nothing remains uncommitted once a move has committed all it did.

@@ -51,7 +51,7 @@ str
 
 ### Returns
 
-The result includes the statistics for the move and the commit report from `@Grove Version Control Py Module Wrapper - commit_writeset_result`.
+The result includes the statistics for the move and the commit report from `@Grove Version Control Py Module Wrapper - commit_writeset`.
 
 #### Type
 

@@ -52,7 +52,7 @@ Path | None
 
 ## not_detected_warning
 
-The warning for `@Prepare an Agent` and `@Check a Grove` when detection has no single answer.
+The warning for `@Prepare an Agent` when detection has no single answer.
 
 ### Use
 
@@ -101,44 +101,3 @@ Mapping[str, str]
 #### Type
 
 dict[str, str]
-
----
-
-## check_grove
-
-Return the status and detail of `harness` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
-
-The name from `@Coding Agent Harness Detection Py Module Wrapper - detected_instance`, or `warn` where there is no single match.
-
-### Use
-
-```
-check_grove(
-	root=<root>,
-	environ=<environ>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Required
-
-##### Type
-
-Path
-
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
-
-### Returns
-
-#### Type
-
-tuple[str, str]

@@ -21,6 +21,30 @@ import version_control_remote_py_module
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
+def test_each_concept_has_its_group_under_its_plain_name() -> None:
+	files = version_control_py_module.ignore_files([
+		version_control_py_module.IgnoreGroup(
+			concept="Alpha", lines=("/Tended Codebases/", "*.alpha", "shared"), searchable=("/Tended Codebases/",),
+		),
+		version_control_py_module.IgnoreGroup(concept="Beta", lines=("beta-out/", "shared")),
+	])
+
+	assert files[".gitignore"] == _with_header(
+		".gitignore",
+		groups="\n# Alpha\n/Tended Codebases/\n*.alpha\nshared\n\n# Beta\nbeta-out/\nshared\n",
+	)
+	assert files[".ignore"] == _with_header(".ignore", groups="\n# Alpha\n!/Tended Codebases/\n")
+
+
+def test_two_shared_files_of_one_concept_keep_a_single_group() -> None:
+	files = version_control_py_module.ignore_files([
+		version_control_py_module.IgnoreGroup(concept="Book", lines=(line,), searchable=(line,))
+		for line in ("shelf/", "*.draft")
+	])
+	assert files[".gitignore"] == _with_header(".gitignore", groups="\n# Book\nshelf/\n*.draft\n")
+	assert files[".ignore"] == _with_header(".ignore", groups="\n# Book\n!shelf/\n!*.draft\n")
+
+
 def test_files_at_reads_one_committed_tree(grove: Path) -> None:
 	name = "line\nbreak"
 	(grove / name).write_bytes(b"\0one\xff")
@@ -87,6 +111,19 @@ def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
 	assert version_control_py_module.merge_in_progress()
 
 
+# Two commits of another writer arrive, first by fast-forward and then beside a commit of this side.
+@pytest.mark.parametrize("here", [False, True])
+def test_the_commit_before_a_merge_can_still_be_told_after_it(grove: Path, here: bool) -> None:
+	assert version_control_py_module.commit_before_merge() is None
+	_git("switch", "-qc", "theirs", root=grove)
+	for message in ("one", "two"):
+		_commit(grove, message=message)
+	_git("switch", "-q", "-", root=grove)
+	before = _commit(grove, message="ours") if here else version_control_py_module.current_commit()
+	_git("merge", "-q", "-m", "theirs", "theirs", root=grove)
+	assert version_control_py_module.commit_before_merge() == before != version_control_py_module.current_commit()
+
+
 def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
 	tracked = _write(grove, rel="tracked.txt")
 	_git("add", "tracked.txt", root=grove)
@@ -101,15 +138,12 @@ def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
 	assert version_control_py_module.uncommitted_paths() == ["added.txt", "new.txt", "tracked.txt"]
 
 
-def test_a_search_can_include_the_same_ignored_folder_at_the_root(grove: Path) -> None:
+def test_a_search_finds_an_ignored_folder_at_the_root_and_under_the_named_folder(grove: Path) -> None:
 	book = "books/Recipes/ignored/Order.mdai"
 	shop = "ignored/Order.mdai"
 	for path in (book, shop, "ignored/draft.txt", "books/ignored/draft.txt", "cache/ignored/Order.mdai"):
 		_write(grove, rel=path)
-	assert version_control_py_module.ignored_paths(under="books", folder="ignored", name="*.mdai") == [book]
-	assert version_control_py_module.ignored_paths(
-		under="books", folder="ignored", include_root=True, name="*.mdai"
-	) == [book, shop]
+	assert version_control_py_module.ignored_paths(under="books", folder="ignored", name="*.mdai") == [book, shop]
 
 
 def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:
@@ -188,11 +222,12 @@ def test_a_branch_and_tag_can_name_different_commits_with_the_same_name(grove: P
 	version_control_py_module.make_tag("ready", commit=second)
 	assert version_control_branch_py_module.branch_commit("ready") == first
 	assert version_control_py_module.tags(prefix="rea") == {"ready": second}
-	assert version_control_py_module.commits(since=first, until=second) == [(second, "next")]
+	assert version_control_py_module.commits(since=first, until=second) == [{"commit": second, "title": "next"}]
 	assert version_control_py_module.commits(since=second, until=second) == []
 	assert version_control_py_module.common_commit(left=second, right=first) == first
-	assert version_control_py_module.same_files(left=first, right=second)
-	assert version_control_py_module.first_commits(second) == [(first, "root")]
+	assert version_control_py_module.commits(since=None, until=second) == [
+		{"commit": second, "title": "next"}, {"commit": first, "title": "root"},
+	]
 	assert version_control_py_module.text_at("missing", commit=first) is None
 	with pytest.raises(RuntimeError):
 		version_control_py_module.make_tag("ready", commit=first)
@@ -212,21 +247,6 @@ def test_history_distinguishes_a_missing_path_from_an_unreadable_commit(grove: P
 		version_control_py_module.holds_path("[old]", commit="nowhere")
 	with pytest.raises(RuntimeError):
 		version_control_py_module.common_commit(left=first, right="nowhere")
-
-
-def test_a_search_reads_the_requested_commit_alone(grove: Path) -> None:
-	note = "notes/one/line\nbreak.txt"
-	_write(grove, rel=note).write_text("Find [me].")
-	_write(grove, rel="notes/two.txt").write_text("Find me.")
-	_write(grove, rel="other/one.txt").write_text("Find [me].")
-	first = version_control_py_module.commit_paths(["."], message="notes")
-	(grove / note).unlink()
-	last = version_control_py_module.commit_paths([note], message="remove a note")
-	search = version_control_py_module.paths_containing
-	assert search("[me]", commit=first, pattern="notes/*.txt") == [note]
-	assert search("[me]", commit=last, pattern="notes/*.txt") == []
-	with pytest.raises(RuntimeError):
-		search("[me]", commit="0" * 40, pattern="notes/*.txt")
 
 
 def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
@@ -260,23 +280,6 @@ def test_commit_covers_only_the_named_paths_and_preserves_a_neighbors_prepared_e
 	last = version_control_py_module.commit_paths([wanted], message="remove")
 	assert version_control_py_module.changed_paths(old=after, new=last) == [wanted]
 	assert _git("show", f":{neighbor}", root=grove) == "x"
-
-
-# A writer prepares a new file and an edit, and the commit is refused. The
-# writer takes both back. A neighbor's prepared edit stays prepared, and
-# every file on disk stays as it was written.
-def test_unstaging_takes_back_the_named_paths_and_leaves_files_and_neighbors_alone(grove: Path) -> None:
-	added = _write(grove, rel="line\nbreak*")
-	edited = grove / ".gitignore"
-	edited.write_bytes(b"later/")
-	_write(grove, rel="neighbor.txt")
-	_git("add", "-A", root=grove)
-	version_control_py_module.unstage_paths([added.name, ".gitignore", "never here"])
-	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
-	assert added.read_text(encoding="utf-8") == "x"
-	assert edited.read_bytes() == b"later/"
-	version_control_py_module.unstage_paths([])
-	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
 
 
 def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None:
@@ -373,3 +376,18 @@ def _merge_theirs(root: Path) -> None:
 		["git", "-C", str(root), "merge", "theirs"], capture_output=True, text=True
 	)
 	assert result.returncode == 1, result.stderr
+
+
+# The text of an ignore file: the lines it opens on, then `groups`.
+def _with_header(name: str, *, groups: str) -> str:
+	headers = {
+		".gitignore": (
+			"# pycli install_dependencies_py_script --resolve files writes this file whole from Version Control / Ignores on shared files.",
+			"# An ignore line of your own goes in .git/info/exclude.",
+		),
+		".ignore": (
+			"# pycli install_dependencies_py_script --resolve files writes this file whole from Keep Searchable on shared files.",
+			"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
+		),
+	}
+	return "\n".join(headers[name]) + "\n" + groups

@@ -33,8 +33,9 @@ vi.mock("vscode", () => ({
 	},
 }));
 vi.mock("cultivar_ts_module", () => ({
+	CULTIVAR_INSTANCES_REL: "trees",
 	findGroveFolderRoot: async () => "garden",
-	discoverCultivar: async () => ({ groveFolderRoot: "garden", cultivarRoots: new Map(), instancesRelative: "trees" }),
+	discoverCultivar: async () => ({ groveFolderRoot: "garden", cultivarRoots: new Map() }),
 	isInCultivarTree: (file: string) => file.startsWith("garden/trees/"),
 }));
 vi.mock("system_probe_ts_module", () => ({ runProbe: vi.fn() }));

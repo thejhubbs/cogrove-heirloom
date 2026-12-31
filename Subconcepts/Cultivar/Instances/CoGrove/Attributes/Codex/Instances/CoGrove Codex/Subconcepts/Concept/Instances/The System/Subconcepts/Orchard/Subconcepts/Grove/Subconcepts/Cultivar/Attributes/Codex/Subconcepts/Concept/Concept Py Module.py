@@ -12,10 +12,6 @@ import mdai_file_py_module
 import cultivar_py_module
 import py_lib_py_module
 
-_PROMISE_FACET_PATH_RE = re.compile(
-	r"^(.+)/([^/]+)/\2\.mdai$"
-)
-
 # A moved file contributes a `@Concept` stem rename when the `@Cultivar` walk
 # treats that suffix as in-scope content.
 _CONCEPT_RENAME_SUFFIXES = cultivar_py_module.WALK_SCOPE_SUFFIXES
@@ -221,13 +217,6 @@ def _concept_graph(paths: frozenset[str] | None = None) -> tuple[dict[str, list[
 	return chains, tuple(problems)
 
 
-def concept_chains() -> dict[str, list[str]]:
-	chains, problems = _concept_graph()
-	if problems:
-		raise RuntimeError(problems[0]["sentence"])
-	return dict(chains)
-
-
 def concept_graph_problems(*, paths: frozenset[str] | None = None) -> tuple[dict, ...]:
 	return _concept_graph(paths)[1]
 
@@ -298,23 +287,6 @@ def _folder_name(folder: Path) -> str:
 	if folder == py_bootstrap.GROVE_FOLDER_ROOT:
 		return grove_promise_facet().stem
 	return folder.name
-
-
-def path_to_concept(stem: str) -> Path:
-	filename = f"{stem}{mdai_file_py_module.MDAI_SUFFIX}"
-	matches = [
-		line for line in py_lib_py_module.listed_paths(filename)
-		if (line == filename and grove_promise_facet().name == filename)
-		or (_PROMISE_FACET_PATH_RE.match(line) and line.endswith(f"/{stem}/{filename}"))
-	]
-	if len(matches) == 0:
-		raise RuntimeError(f"no `@Concept` found for stem {stem!r}")
-	if len(matches) > 1:
-		raise RuntimeError(
-			f"multiple paths for stem {stem!r} (stem collision?): {matches}"
-		)
-	concept_folder = (py_bootstrap.GROVE_FOLDER_ROOT / matches[0]).parent
-	return concept_folder
 
 
 def path_to_file(stem: str) -> Path:

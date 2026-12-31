@@ -1,0 +1,41 @@
+# AIC Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import aic_py_module
+```
+
+---
+
+## needs
+
+Give the needs under `@AIC - Manages Dependencies`.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

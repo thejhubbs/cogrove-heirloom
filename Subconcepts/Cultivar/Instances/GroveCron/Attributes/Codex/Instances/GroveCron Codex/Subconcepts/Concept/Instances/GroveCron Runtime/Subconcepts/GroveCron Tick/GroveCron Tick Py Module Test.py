@@ -1,3 +1,4 @@
+import os
 import subprocess
 import venv
 from datetime import datetime
@@ -9,7 +10,7 @@ import pytest
 
 import py_bootstrap
 
-import install_dependencies_py_module
+import dependency_py_module
 import py_cli_py_module
 import py_lib_py_module
 import grovedb_connection_py_module
@@ -78,10 +79,23 @@ def _outcomes(result: dict) -> list[str]:
 def test_a_tick_cannot_dispatch_while_the_packages_change(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	dispatch = Dispatch()
-	with install_dependencies_py_module.changing_packages(tmp_path):
-		with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="changing"):
+	with dependency_py_module.changing_packages(tmp_path):
+		with pytest.raises(dependency_py_module.DependencyError, match="changing"):
 			_tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()], dispatch=dispatch)
 	assert dispatch.calls == []
+
+
+# `@GroveCron Tick Standard - Job Environment`
+def test_an_install_waits_for_the_job_that_is_running(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+
+	def install(py_cli_command: str, *, args: list[str], timeout: float) -> tuple[int, str]:
+		with dependency_py_module.changing_packages(tmp_path):
+			return 0, ""
+
+	result, _ = _tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()], dispatch=install)
+	assert "still in use" in result["results"][0]["error"]
 
 
 def test_a_schedule_that_never_fired_fires_on_its_first_tick() -> None:
@@ -187,7 +201,7 @@ def test_a_failed_discovery_is_written_on_the_tick_row(monkeypatch) -> None:
 	assert (row["last_status"], row["last_error"]) == ("error", "probe failed")
 
 
-def test_a_job_runs_with_the_login_shell_path(monkeypatch) -> None:
+def test_a_job_gets_its_words_and_its_deadline(monkeypatch) -> None:
 	seen: dict[str, object] = {}
 
 	def run(name, **kwargs):
@@ -195,30 +209,27 @@ def test_a_job_runs_with_the_login_shell_path(monkeypatch) -> None:
 		return subprocess.CompletedProcess([name], 7, stdout="out", stderr="err")
 
 	monkeypatch.setattr(py_cli_py_module, "run_command", run)
-	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: "/home/me/.local/bin:/usr/bin")
-	assert grovecron_tick_py_module.default_dispatch("some_py_script", args=["two words"], timeout=5) == (7, "outerr")
-	assert seen["path"] == "/home/me/.local/bin:/usr/bin"
-	assert (seen["root"], seen["args"], seen["timeout"]) == (py_bootstrap.GROVE_FOLDER_ROOT, ["two words"], 5)
 	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: None)
-	grovecron_tick_py_module.default_dispatch("some_py_script", args=[], timeout=5)
-	assert seen["path"] is None
+	assert grovecron_tick_py_module.default_dispatch("some_py_script", args=["two words"], timeout=5) == (7, "outerr")
+	assert seen == {"root": py_bootstrap.GROVE_FOLDER_ROOT, "args": ["two words"], "timeout": 5, "path": None}
 
 
-def test_a_job_uses_the_commit_made_after_the_tick_began(test_grove: Path, monkeypatch) -> None:
+def test_a_job_uses_the_login_path_and_the_commit_made_after_the_tick_began(test_grove: Path, monkeypatch) -> None:
 	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
 	source = py_lib_py_module.CommittedFiles()
 	script = source.named("Assemble Files Py Script.py")
 	script.write_text(
-		"import py_bootstrap\nprint(py_bootstrap.CALL_COMMIT)\n",
+		"import os, py_bootstrap\nprint(py_bootstrap.CALL_COMMIT, os.environ['PATH'])\n",
 		encoding="utf-8",
 	)
 	next_commit = version_control_py_module.commit_paths([py_lib_py_module.grove_path(script)], message="Change the job")
 	script.unlink()
 	(test_grove / "py_entry.py").unlink()
-	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: None)
+	login_path = f"/opt/tool/bin:{os.environ['PATH']}"
+	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: login_path)
 	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
 	result = grovecron_tick_py_module.default_dispatch("assemble_files_py_script", args=[], timeout=30)
-	assert result == (0, next_commit + "\n")
+	assert result == (0, f"{next_commit} {login_path}\n")
 	assert py_lib_py_module.CommittedFiles().commit == source.commit
 	assert not any((test_grove / ".cache/pycli").iterdir())
 

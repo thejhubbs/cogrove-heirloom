@@ -61,6 +61,10 @@ The result follows the format of `@Bring Staging In Py Module Wrapper - bring_st
 
 For `unfinished`, `busy`, `blocked`, `in_the_way`, `conflict`, `merge_open` or `unresolved`, `@Bring Staging In Py Script` adds `error` to the result and sets it to the value of `reason`. When the call fails without a status, as when the `@Version Control Repository` has no `@Staging Branch`, the output is `{"error": <message>}` alone.
 
+### What Is Arriving
+
+`opened`, `blocked`, `in_the_way`, `conflict` and `unresolved` also say what is arriving. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`.
+
 ### The Remote
 
 In a `@Grove` with a `@Remote Repository`, a run without flags always includes `fetched` in the result, regardless of status. A `fetched` value of true means the `@Staging Branch` on this `@Machine` followed the one in the `@Remote Repository`. If `fetched` is false, the run continued with the local `@Staging Branch` and `fetch_error` gives the reason on one line without any sign-in details from the `@Remote Repository` address. Without a `@Remote Repository`, the result omits both `fetched` and `fetch_error`.
@@ -75,13 +79,13 @@ In a `@Grove` with a `@Remote Repository`, a run without flags always includes `
 
 #### Means
 
-Nothing changed because the current `@Version Control Branch` already contains every commit on the `@Staging Branch`.
+Nothing changed because the current `@Version Control Branch` already contains every commit on the `@Staging Branch` and no update is left to finish under `@Install What Arrived - After an Update Was Cut Off`.
 
 ### busy
 
 #### Means
 
-This run changed nothing because another run of `@Bring Staging In` with or without a flag, or of `@Sync a Grove`, already holds the merge lock for this folder.
+This run changed nothing because another update holds the merge lock for this folder.
 
 #### Keys
 
@@ -97,9 +101,9 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 #### Keys
 
-The `fast_forward` flag says whether the folder advanced to the incoming commit without a merge commit. The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
+`@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`.
 
-`@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`.
 
 ### unfinished
 
@@ -127,7 +131,7 @@ As requested with `--open`, the merge remains open for you to resolve the confli
 
 #### Means
 
-Work that the merge would include by mistake blocks it, as does any uncommitted file the `@Staging Branch` also changed. No merge opened.
+Work that the merge would include by mistake blocks it, as does an uncommitted change to a tracked file the `@Staging Branch` also changed. No merge opened.
 
 #### Keys
 

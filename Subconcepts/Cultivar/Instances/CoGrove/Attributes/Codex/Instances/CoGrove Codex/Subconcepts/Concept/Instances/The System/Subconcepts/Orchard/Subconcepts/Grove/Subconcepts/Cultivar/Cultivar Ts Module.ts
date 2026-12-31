@@ -2,22 +2,11 @@ import * as fs from "fs";
 import * as path from "path";
 import type { SystemProbeRecord } from "system_probe_ts_module";
 
-const CULTIVAR_INSTANCES_REL = "Subconcepts/Cultivar/Instances";
+export const CULTIVAR_INSTANCES_REL = "Subconcepts/Cultivar/Instances";
 
 export interface CultivarDiscovery {
 	groveFolderRoot: string;
-	instancesRelative: string;
 	cultivarRoots: Map<string, string>;
-}
-
-// Each layout is meaningful only at the root of its own worktree.
-async function instancesIn(root: string): Promise<string | undefined> {
-	for (const relative of [CULTIVAR_INSTANCES_REL, "Cultivar/Instances"]) {
-		if (await dirExists(path.join(root, relative))) {
-			return relative;
-		}
-	}
-	return undefined;
 }
 
 // A linked worktree has a .git file and the primary has a .git directory.
@@ -30,7 +19,7 @@ export async function findGroveFolderRoot(filePath: string): Promise<string | un
 	for (;;) {
 		try {
 			await fs.promises.lstat(path.join(dir, ".git"));
-			return (await instancesIn(dir)) === undefined ? undefined : dir;
+			return (await dirExists(path.join(dir, CULTIVAR_INSTANCES_REL))) ? dir : undefined;
 		} catch (error) {
 			if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
 				return undefined;
@@ -53,15 +42,11 @@ export async function discoverCultivar(root: string): Promise<CultivarDiscovery 
 	if (!fs.existsSync(path.join(groveFolderRoot, ".git"))) {
 		return undefined;
 	}
-	const instancesRelative = await instancesIn(groveFolderRoot);
-	if (instancesRelative === undefined) {
-		return undefined;
-	}
-	const cultivarRoots = await collectPeerCultivars(path.join(groveFolderRoot, instancesRelative));
+	const cultivarRoots = await collectPeerCultivars(path.join(groveFolderRoot, CULTIVAR_INSTANCES_REL));
 	if (cultivarRoots.size === 0) {
 		return undefined;
 	}
-	return { groveFolderRoot, instancesRelative, cultivarRoots };
+	return { groveFolderRoot, cultivarRoots };
 }
 
 async function collectPeerCultivars(cultivarsRoot: string): Promise<Map<string, string>> {
@@ -87,12 +72,9 @@ async function collectPeerCultivars(cultivarsRoot: string): Promise<Map<string, 
 
 // A `@Work Grove` nested inside a `@Grove - Primary` `@Folder` sits outside its
 // `Subconcepts/Cultivar/Instances/` tree, so exactly one root claims any path.
-export function isInCultivarTree(
-	filePath: string,
-	{ groveFolderRoot, instancesRelative = CULTIVAR_INSTANCES_REL }: { groveFolderRoot: string; instancesRelative?: string },
-): boolean {
+export function isInCultivarTree(filePath: string, { groveFolderRoot }: { groveFolderRoot: string }): boolean {
 	const rel = path.relative(groveFolderRoot, filePath);
-	return rel.startsWith(path.normalize(instancesRelative) + path.sep);
+	return rel.startsWith(path.normalize(CULTIVAR_INSTANCES_REL) + path.sep);
 }
 
 export function resolveSystemProbeRecordPath(

@@ -1,4 +1,7 @@
+import json
 import os
+import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -215,6 +218,67 @@ def test_a_label_past_any_edge_is_no_hostname_label(label: str) -> None:
 	assert not py_lib_py_module.is_hostname_label(label)
 
 
+# The menu hangs by the door. A guest who is reading it when a new one goes up
+# finishes the old one, and the same menu is not hung twice. A pointer to the
+# menu in the kitchen is no menu for the door.
+def test_a_reader_finds_the_earlier_file_or_the_new_one(tmp_path: Path) -> None:
+	menu = tmp_path / "door" / "menu.txt"
+	assert py_lib_py_module.write_whole(menu, text="Bread\n")
+	with menu.open(encoding="utf-8") as guest:
+		assert py_lib_py_module.write_whole(menu, text="Cake\n")
+		assert guest.read() == "Bread\n"
+	assert menu.read_bytes() == b"Cake\n"
+	hung = menu.stat()
+	assert not py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert (menu.stat().st_ino, menu.stat().st_mtime_ns) == (hung.st_ino, hung.st_mtime_ns)
+	kitchen = menu.rename(tmp_path / "kitchen.txt")
+	menu.symlink_to(kitchen)
+	assert py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert not menu.is_symlink() and menu.read_bytes() == kitchen.read_bytes() == b"Cake\n"
+
+
+# ...But the new menu does not fit the frame, and the old one stays up.
+def test_a_file_that_cannot_be_replaced_stays_as_it_was(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	menu = tmp_path / "menu.txt"
+	py_lib_py_module.write_whole(menu, text="Bread\n")
+
+	def refuse(source: Path, target: Path) -> None:
+		assert source.read_bytes() == b"Cake\n" and target == menu
+		raise PermissionError("busy")
+
+	monkeypatch.setattr(Path, "replace", refuse)
+	with pytest.raises(PermissionError, match="busy"):
+		py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert menu.read_bytes() == b"Bread\n"
+	assert list(tmp_path.iterdir()) == [menu]
+
+
+# A copy of the menu goes up at the door. At the window somebody hangs their own while
+# the copy is still being made. Not every disk can give one file two names.
+@pytest.mark.parametrize("links", [True, False])
+def test_a_copy_lands_only_where_nothing_stands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, links: bool) -> None:
+	menu, door, window = (tmp_path / place / "menu.txt" for place in ("desk", "door", "window"))
+	py_lib_py_module.write_whole(menu, text="Bread\n")
+	if not links:
+		monkeypatch.setattr(py_lib_py_module.os, "link", _refused_link)
+	assert py_lib_py_module.copy_missing(menu, target=door)
+	copy = shutil.copy2
+
+	def hang_another(source: Path, target: Path) -> None:
+		copy(source, target)
+		window.write_text("Cake\n", encoding="utf-8")
+
+	monkeypatch.setattr(py_lib_py_module.shutil, "copy2", hang_another)
+	for _ in range(2):
+		assert not py_lib_py_module.copy_missing(menu, target=window)
+	assert (door.read_text(encoding="utf-8"), window.read_text(encoding="utf-8")) == ("Bread\n", "Cake\n")
+	assert [list(place.parent.iterdir()) for place in (door, window)] == [[door], [window]]
+
+
+def _refused_link(source: Path, target: Path) -> None:
+	raise PermissionError("no links on this disk")
+
+
 def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	stood = tmp_path / "stood.txt"
 	stood.write_bytes(b"what it held, and longer")
@@ -232,8 +296,71 @@ def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch:
 	for target in (stood, fresh):
 		py_lib_py_module.write_closed(target, content=b"a value")
 		assert target.read_bytes() == b"a value"
-		assert stat.S_IMODE(target.stat().st_mode) == py_lib_py_module.CLOSED_MODE == 0o600
+		assert stat.S_IMODE(target.stat().st_mode) == py_lib_py_module._CLOSED_MODE == 0o600
 	assert held == [b"what it held, and longer", b""]
+
+
+# A table orders the fish, and it is gone. The waiter says why and brings the soup.
+def test_a_result_is_printed_with_its_exit_code(capsys: pytest.CaptureFixture[str]) -> None:
+	table = {"table": 4}
+	gone = py_lib_py_module.refused(table, status="sold_out", reason="The fish is gone.", left=["soup"])
+	assert gone == {"table": 4, "ok": False, "status": "sold_out", "reason": "The fish is gone.", "left": ["soup"]}
+	assert py_lib_py_module.emit_result(gone) == 1
+	assert json.loads(capsys.readouterr().out) == {"error": "The fish is gone.", **gone}
+	served = {**table, "ok": True, "status": "served"}
+	assert py_lib_py_module.emit_result(served) == 0
+	assert json.loads(capsys.readouterr().out) == served
+
+
+# Some exceptions carry no words, and the name of the type stands in for them.
+@pytest.mark.parametrize(
+	("exc", "said"),
+	[(RuntimeError("the oven is cold\n"), "the oven is cold"), (TimeoutError(), "TimeoutError"), (ValueError(" "), "ValueError")],
+)
+def test_what_an_exception_said(exc: Exception, said: str) -> None:
+	assert py_lib_py_module.said(exc) == said
+
+
+_BAKING = """
+import sys, time
+from pathlib import Path
+import py_bootstrap
+from py_lib_py_module import run_main
+
+def main():
+	dough = Path("dough")
+	dough.touch()
+	try:
+		print("baking", flush=True)
+		time.sleep(60)
+	except KeyboardInterrupt:
+		print("clearing", flush=True)
+		time.sleep(0.2)
+		dough.unlink()
+		raise
+
+sys.exit(run_main(main))
+"""
+
+
+# The dough is out when the baker is called away. A shutdown reaches a call
+# directly and through its launcher, and somebody who pressed Ctrl-C can press it
+# again or close the terminal. Every later signal finds the baker clearing.
+@pytest.mark.skipif(os.name != "posix", reason="These signals exist on Unix")
+@pytest.mark.parametrize("name", ["SIGINT", "SIGTERM", "SIGHUP"])
+def test_a_stopped_call_undoes_what_is_underway(tmp_path: Path, name: str) -> None:
+	(tmp_path / "bake.py").write_text(_BAKING, encoding="utf-8")
+	with subprocess.Popen(
+		[sys.executable, "bake.py"], cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(py_bootstrap.CODE_FOLDER)},
+		stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+	) as call:
+		assert call.stdout.readline().strip() == "baking"
+		call.send_signal(signal.Signals[name])
+		assert call.stdout.readline().strip() == "clearing"
+		for later in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+			call.send_signal(later)
+		assert call.wait(timeout=20)
+	assert not (tmp_path / "dough").exists()
 
 
 # A `@Command` is run for real here: this Python, which every `@Machine` that runs

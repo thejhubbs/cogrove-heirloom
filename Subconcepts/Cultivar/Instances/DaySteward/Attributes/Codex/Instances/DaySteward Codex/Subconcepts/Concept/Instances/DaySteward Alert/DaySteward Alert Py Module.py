@@ -5,7 +5,6 @@ import py_bootstrap
 import coding_agent_harness_py_module
 import coding_agent_harness_ide_extension_py_module as harness_extension
 import operating_system_notification_py_module
-import user_profile_py_module
 
 _ALERT_KEYS = ("title", "body", "opens")
 _LINK_KINDS = ("chat",)
@@ -60,11 +59,9 @@ def _link_url(link: dict | None, *, preference: str | None) -> str | None:
 	if link is None:
 		return None
 	try:
-		if user_profile_py_module.works_in_ide():
-			return harness_extension.ide_chat_link(link["chat"], preference=preference)
-		return coding_agent_harness_py_module.terminal_chat_link(link["chat"], preference=preference)
+		return harness_extension.ide_chat_link(link["chat"], preference=preference)
 	except coding_agent_harness_py_module.CodingAgentHarnessError:
-		# A missing preference must not silence the alert, even about setup itself.
+		# Even an alert about a broken setup must reach the desktop.
 		return None
 
 

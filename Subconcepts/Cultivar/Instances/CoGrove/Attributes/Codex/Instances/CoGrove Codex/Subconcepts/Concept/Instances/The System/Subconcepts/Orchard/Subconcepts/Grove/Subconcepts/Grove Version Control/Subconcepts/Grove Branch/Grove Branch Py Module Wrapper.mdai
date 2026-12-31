@@ -1,0 +1,41 @@
+# Grove Branch Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import grove_branch_py_module
+```
+
+---
+
+## check_repository
+
+Check the folder at `root` under `@Grove Version Control - Repository Checks`. Return `fail` where it holds no repository or no commit and `warn` where a `@Version Control Branch` is missing or another one is checked out. The detail gives what to do about each.
+
+### Use
+
+```
+check_repository(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+tuple[str, str]

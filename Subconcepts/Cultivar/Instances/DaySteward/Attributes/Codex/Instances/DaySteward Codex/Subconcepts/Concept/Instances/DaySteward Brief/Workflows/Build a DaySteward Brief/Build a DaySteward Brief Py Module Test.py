@@ -18,6 +18,7 @@ import insert_a_daysteward_event_py_module
 import grovedb_connection_py_module
 import grovedb_insert_py_module
 import grovedb_migrate_py_module
+import system_probe_py_module
 import update_a_daysteward_event_py_module
 from mdai_file_py_module import MdaiFile
 
@@ -59,7 +60,7 @@ def grove(tmp_path, monkeypatch) -> dict:
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_now", lambda: held["now"])
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_root", lambda: tmp_path)
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_brief_path", lambda: tmp_path / BRIEF)
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: held["matters"])
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda: held["matters"])
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "records", lambda: held["sources"])
 	return held
 

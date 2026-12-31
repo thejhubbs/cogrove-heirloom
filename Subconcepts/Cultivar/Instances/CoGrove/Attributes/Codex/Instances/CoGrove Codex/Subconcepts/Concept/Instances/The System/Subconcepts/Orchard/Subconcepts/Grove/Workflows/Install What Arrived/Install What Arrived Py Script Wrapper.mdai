@@ -1,6 +1,6 @@
 # Install What Arrived Py Script Wrapper
 
-Take each step of `@Install What Arrived` in this `@Grove`. The call without options can start before this `@Grove` has a `.venv`. The first step creates it.
+Take each step of `@Install What Arrived` in this `@Grove`. The call without options can start before this `@Grove` has a `.venv`.
 
 ---
 
@@ -19,7 +19,7 @@ pycli install_what_arrived_py_script
 
 #### Description
 
-Run only the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. This requires the packages already installed.
+Run only the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`, in a copy whose packages are installed.
 
 #### Type
 
@@ -29,8 +29,8 @@ bool
 
 ## Returns
 
-JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order.
+JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order, and the line to run once the cause is cleared.
 
-Without `--concepts` it also carries `install_dependencies` and `check`, what each of those gave, or null where it did not run, and `findings`, each check of `@Check a Grove` that is not `ok`.
+Without options it also carries `install_dependencies` and `check`, or null where the step could give no usable report. Read `check.ok` to see whether the requirements are met. `findings` gives each warning and failure from `@Dependency - Inspection`. When the steps finish and a required extension is missing, the top-level `ok` is true and `check.ok` is false. An incomplete inspection fails the step.
 
-In the `@Heirloom`, the full installation also returns `artifacts_wanted` under `@Sync Heirloom - What Arrived - Artifacts Wanted`. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.
+The full installation also returns `artifacts_wanted`, the `@Grove - Path` of each `@Artifact` that `@Stub Artifacts - The List Is Read` names and this `@Grove` lacks. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.

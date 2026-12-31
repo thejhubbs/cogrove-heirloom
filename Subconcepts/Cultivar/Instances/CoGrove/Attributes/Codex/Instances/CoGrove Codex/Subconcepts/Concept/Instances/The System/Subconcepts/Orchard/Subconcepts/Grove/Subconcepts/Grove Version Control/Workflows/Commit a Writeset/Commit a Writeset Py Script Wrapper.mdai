@@ -48,7 +48,7 @@ The result `{"committed": <id>}` gives the new commit id, or the current id if e
 
 For a writeset that includes an `@Artifact`, `artifact_history` lists the `paths` and one outcome. The `committed` key identifies the `@Artifact History` commit. Removing an absent file from an empty history leaves `committed` null. In a `@Work Grove` the outcome is `not_kept`.
 
-On a failed or missing response, `artifact_history` gives an `error` and the `paths` to retry. The error also goes to stderr. The top-level `committed` value still identifies the shared commit. Retry just those `@Artifact` paths with the original message before continuing work that depends on that commit.
+When `@Artifact History` cannot commit the `@Artifact` paths, `artifact_history` gives an `error` and the `paths` to retry. The error also goes to stderr. The top-level `committed` value still identifies the shared commit. Retry just those `@Artifact` paths with the original message before continuing work that depends on that commit.
 
 ---
 

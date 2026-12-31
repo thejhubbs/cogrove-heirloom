@@ -1,6 +1,6 @@
 # Narrative
 
-The story of how we want to be able to use a `@Concept`, with no regard to how it is built.
+The story of what it should be like to use a `@Concept` from beginning to end, however it is built.
 
 ---
 
@@ -10,6 +10,32 @@ The story of how we want to be able to use a `@Concept`, with no regard to how i
 
 ---
 
+## `@Promise`s
+
+A `@Narrative` can serve its purpose well and still have room to grow in any of these qualities. What readers need from the story now determines which quality deserves the most attention.
+
+### Tells the Feeling
+
+A reader can put themselves in the place of someone using the `@Concept`, share their expectations along the way and feel the difference the outcome makes to them.
+
+### Covers the Range of Intended Uses
+
+A reader can see how different uses of the `@Concept` arise and where the same use can take different turns. Someone writing an `@Executable Test` or carrying out a `@Review` can start from those uses to judge which cases deserve attention and how far to follow them.
+
+A reader can point to the moment a choice in the design makes a difference to someone. Telling the story can bring a question to light that nobody knew to ask.
+
+---
+
+## Earns Its Place
+
+A `@Narrative` earns its place when following someone through the work helps a reader decide what to ask of the whole `@Concept` or how to tell whether it delivers.
+
+---
+
 ## Story First
 
-A `@Narrative` is written from the use. Whatever builds the `@Concept` is held to it: its code, its `@Skill`, its tests.
+Someone can often tell the story of how they want to use a `@Concept` before they can put a single `@Promise` into words.
+
+Even when the work is already there, the writer starts from what someone wants to do. The reader can tell what has already happened by the time a choice comes up and what is still possible.
+
+The `@Code`, the `@Skill` and each `@Executable Test` are held to what the `@Concept` owes someone in the circumstances of the story. A reader can try the same story against a new design.

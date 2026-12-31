@@ -22,13 +22,13 @@ Before opening the `@Work Grove`, check the entry in its starting commit under `
 
 `@Plant a Work Grove` copies `.env` from the `@Grove - Primary` and takes a snapshot of `@Artifact History` at one commit. Only an `@Artifact` whose `@Concept` has a `@Folder` in the starting commit gets a place in the snapshot.
 
-The application itself holds the `Artifacts/` collector at the `@Folder - Root`. Before committing the first setting there, check that the `@Staging Branch` can read it. A version that recognizes `@Artifact`s only inside a `@Cultivar` stops during installation when it encounters the new path in its snapshot.
+The `@Work Grove` runs the code of its starting commit on the settings of today. Where newer code reads both forms of a setting, land that code before committing the setting in its new form. Where newer code refuses the earlier form, commit the setting in the `@Grove - Primary` just before the `@Landing` and refresh the snapshot of the `@Work Grove` that the code lands from.
 
 The `@Work Grove` keeps the snapshot apart from the copies an author edits. Each file is a separate copy, so removing the `@Work Grove` leaves the originals untouched.
 
 ### Installs
 
-`@Install What Arrived` runs in the `@Work Grove` and reports the findings of `@Check a Grove` as they stand. Each `@Cultivar` starts fresh with any data `@Version Control` ignores because that data stays behind.
+`@Install What Arrived` runs in the `@Work Grove` and reports the findings of `@Dependency - Inspection` as they stand. A step that fails or is held back leaves the `@Work Grove` in place, and the report gives the reason. Each `@Cultivar` starts fresh with any data `@Version Control` ignores because that data stays behind.
 
 ---
 
@@ -50,4 +50,4 @@ If planting fails halfway, rerun `@Plant a Work Grove` with the same name to fin
 
 A rerun keeps the commit of the existing `@Work Grove`. If that commit cannot read the snapshot and installation stopped before the tools could run, first check that the `@Staging Branch` has the reader. From the `@Grove - Primary` use `@Retire a Work Grove Skill` to settle any changes and retire the incomplete copy. Plant again from the updated `@Staging Branch`.
 
-A `@Work Grove` planted before it kept a snapshot can read no committed setting. A rerun takes a snapshot from the current commit and leaves the editable copies as they are.
+A `@Work Grove` without a snapshot can read no committed setting. A rerun takes one from the current commit and leaves the editable copies as they are.

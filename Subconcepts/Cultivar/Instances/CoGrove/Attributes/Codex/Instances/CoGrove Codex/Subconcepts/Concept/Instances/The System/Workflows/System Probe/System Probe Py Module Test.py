@@ -277,7 +277,7 @@ def test_the_application_has_ordinary_facets_and_its_own_name(test_grove: Path) 
 	narrative = f"{name} Narrative.mdai"
 	prices = f"{name} Price List.json"
 	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
-	facet = concept_py_module.path_to_concept("Facet").relative_to(test_grove)
+	facet = concept_py_module.path_to_file("Facet").parent.relative_to(test_grove)
 	files[f"{facet.as_posix()}/Variants/Price List/Price List.mdai"] = b"# Price List\n"
 	files.pop(charter, None)
 	files[promise.name] = f"# {name}\n\n---\n\n## Assets Table\n\n### Prices\n\n#### Path\n\n`prices.txt`\n".encode()
@@ -470,7 +470,7 @@ def test_a_misnamed_file_at_a_cultivar_root_is_an_error(shop: dict[str, dict], n
 #
 # A new `@Facet` changes how every file reads, so this case takes a copy of its own.
 def test_two_fitting_readings_are_an_error_naming_each(test_grove: Path) -> None:
-	_write(concept_py_module.path_to_concept("Scratch") / "Variants/Review Scratch/Review Scratch.mdai")
+	_write(concept_py_module.path_to_file("Scratch").parent / "Variants/Review Scratch/Review Scratch.mdai")
 	_write(test_grove / _SHOP_ROOT / "Subconcepts/Returns/Returns.mdai")
 	_write(test_grove / _SHOP_ROOT / "Subconcepts/Returns/Returns Review Scratch.mdai")
 
@@ -661,7 +661,7 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 
 # A new `@Facet` takes effect only when its declaration is committed.
 def test_the_facet_vocabulary_follows_the_selected_files(test_grove: Path) -> None:
-	_write(concept_py_module.path_to_concept("Scratch") / "Variants/Order Note/Order Note.mdai")
+	_write(concept_py_module.path_to_file("Scratch").parent / "Variants/Order Note/Order Note.mdai")
 	_write(test_grove / _SHOP_ROOT / "Gadget Shop Order Note.mdai")
 	with pytest.raises(ValueError, match="order_note"):
 		system_probe_py_module.probe_system(facet=["order_note"])

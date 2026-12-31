@@ -14,7 +14,7 @@ Software put together to do a job, on its own or as part of something larger.
 
 `Take the site offline.` Stopping the `@GroveHost Program` can leave every page of the `@GroveHost Site` visible. A `@Grove` can publish a folder without running a service of its own. To take the whole application offline, say “Stop serving the pages and every route under `/api/` at this address.”
 
-In `@Grove Charter - Contract` a “package” has a purpose wherever it is used. That is a `@Cultivar`. In `@Dependency - Python Packages` a “package” is something to install with pip.
+In `@Grove Charter - Contract` a “package” has a purpose wherever it is used. That is a `@Cultivar`. In `@Py - Python Packages` a “package” is something to install with pip.
 
 A process can be a running program or a way of doing the work. A call site is a place in code. In Caddy a `site block` configures an address, while Python’s `site-packages` and user site name places to install software. Keep the spelling someone needs to find a file such as `site.js` or `site.css`.
 
@@ -42,7 +42,7 @@ A process can be a running program or a way of doing the work. A call site is a 
 
 `@Version Control Repository` holds a codebase and its history.
 `@Tended Codebase` is a project a `@Grove` looks after but someone else owns.
-`@Dependency` is something a file needs installed, such as a Python or npm package.
+`@Dependency` is something a file needs a `@Cultivar` to supply, such as a package, a command or a connected service.
 `@Command - Package` is what installs a particular `@Command` on one `@Operating System`.
 
 `@Executable` is what a host runs.

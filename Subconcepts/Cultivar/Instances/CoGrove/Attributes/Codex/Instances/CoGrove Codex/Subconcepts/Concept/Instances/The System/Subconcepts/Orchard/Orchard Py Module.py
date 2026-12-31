@@ -4,7 +4,7 @@ import py_lib_py_module
 import grove_version_control_py_module
 
 
-# No third-party imports. `@Check a Grove` reads this on a `@Grove` with nothing
+# No third-party imports. `@Dependency - Inspection` reads this on a `@Grove` with nothing
 # installed.
 
 HEIRLOOM_GROVE = "heirloom_grove"
@@ -67,6 +67,10 @@ def _place(folder: Path) -> tuple[str, Path | None]:
 def orchard_place(*, root: Path | None = None) -> tuple[str, Path | None]:
 	# A `@Work Grove` answers as the `@Grove` it sits in does.
 	return _place(py_lib_py_module.primary_grove_folder(root=root))
+
+
+def is_heirloom(*, root: Path | None = None) -> bool:
+	return orchard_place(root=root)[0] == HEIRLOOM_GROVE
 
 
 def orchard_of(folder: Path) -> Path | None:

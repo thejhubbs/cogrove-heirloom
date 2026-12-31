@@ -24,16 +24,10 @@ The `@Agent` explains both readings to `@The User`, describes the consequences o
 
 Keep the `@Promise Facet` of the application and its choice of `@Grove Charter`, including the choice to have none. Take compatible changes to `@Grove` itself. A file the source names for itself stays with the source (`@Grove Standard - Named Files`).
 
-Write `README.md` from the application's own `@Promise`s and the shared Plant One under `@Readme - Grove - Write It`. Where an older application kept its `@Promise`s only in `README.md`, carry them into its named `@Promise Facet` first.
+Write `README.md` from the application's own `@Promise`s and the shared Plant One under `@Readme - Grove - Write It`.
 
 ---
 
 ## A Small Sync
 
 A sync is small if the preview lists one or two `@Landing`s, no files in `conflicts` and no `@Cultivar` in `deleted_cultivars`. When in doubt, the `@Agent` uses a `@Work Grove` as described in `@Sync a Grove - Better in a Work Grove`.
-
----
-
-## No Guessed Commit
-
-For a `@Grove` planted before history was kept, `@Sync a Grove Py Script` must verify the commit used to join the histories, whether `@Sync a Grove Py Script` suggested it or `@The User` supplied it. With the wrong commit, the sync treats every earlier change in the `@Heirloom` as one the `@Grove` already received, so the sync silently skips those changes.

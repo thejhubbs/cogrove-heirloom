@@ -29,7 +29,7 @@ A `@Concept Reference`.
 
 ## Goal
 
-Make where each `@Concept` sits tell the truth about what it is, from one `@Concept` down through everything filed under it, and up to where it sits itself.
+Judge whether each `@Concept` belongs where it sits in the tree.
 
 ---
 
@@ -49,28 +49,20 @@ Read the `@Concept` and each one filed under it, code included, then what the re
 
 ### Hold the Tree to What Is There
 
-Compare the tree you would draw with the tree on disk. Each place they differ is a finding. Read upward the same way: the `@Concept` itself, against the one it sits under and the ones beside it.
+Compare the tree you would draw with the tree on disk. Where the two differ, show what the present arrangement leads a reader to believe. Judge the `@Concept` itself in the same way against the one it sits under and the ones beside it.
 
-#### Check In
-
-`@AI Chat - Report` - `@Triage Buckets`
-
-Say what you found, what you would change and why. Nothing is moved before `@The User` agrees.
-
-### Carry It Out
-
-Do what the check-in agreed. `@Move Files` moves a `@Concept`, `@Rename a Concept Skill` renames one, `@Create a Concept Skill` gives one a `@Concept - Folder` of its own, and `@Consolidate a Concept Skill` brings one that is too slight home into the one above it.
-
-A move changes the path of each untracked file, in every `@Grove` that holds the `@Concept` (`@Bring Staging In - An Artifact Stays Behind`).
+Weigh what would follow from a different arrangement. A move changes the path of each untracked file in every `@Grove` that holds the `@Concept` (`@Bring Staging In - An Artifact Stays Behind`).
 
 ---
 
 ## Completeness Condition
 
-Each `@Concept` has clear boundaries of its own, and the tree they are filed in shows truly how they connect.
+A reader can check each finding against what the `@Concept`s do for one another. They can tell what a proposed arrangement would make clear and what else would have to change with it.
 
 ---
 
 ## Returns
 
 `@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

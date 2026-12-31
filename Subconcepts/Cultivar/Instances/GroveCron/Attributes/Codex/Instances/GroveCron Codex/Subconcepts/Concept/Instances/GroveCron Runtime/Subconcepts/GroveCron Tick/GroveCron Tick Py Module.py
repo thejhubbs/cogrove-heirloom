@@ -1,20 +1,18 @@
 import os
 import pwd
 import subprocess
-import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Callable, Protocol
 
 import py_bootstrap
 
-import install_dependencies_py_module
-
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
 import py_cli_py_module
+import py_lib_py_module
+import py_py_module
 import system_probe_py_module
 
 import grovedb_get_list_py_module
@@ -36,7 +34,7 @@ STATUS_RUNNING = "running"
 
 JOB_TIMEOUT_SECONDS = 3600
 _LOGIN_PATH_TIMEOUT_SECONDS = 10
-# The owning tick kills its job at the timeout and writes the outcome, so a
+# The owning tick stops its job at the timeout and writes the outcome, so a
 # `running` row older than timeout + grace has no owner left.
 _STALE_GRACE_SECONDS = 300
 _ERROR_TAIL_CHARS = 2000
@@ -172,8 +170,7 @@ def _login_path() -> str | None:
 
 def default_dispatch(py_cli_command: str, *, args: list[str], timeout: float) -> tuple[int, str]:
 	result = py_cli_py_module.run_command(
-		py_cli_command, root=py_bootstrap.GROVE_FOLDER_ROOT, python=Path(sys.executable),
-		args=args, path=_login_path(), timeout=timeout,
+		py_cli_command, root=py_bootstrap.GROVE_FOLDER_ROOT, args=args, path=_login_path(), timeout=timeout,
 	)
 	return result.returncode, (result.stdout or "") + (result.stderr or "")
 
@@ -300,7 +297,7 @@ def _evaluate_one(
 		error = f"Timed out after {timeout_seconds:g} seconds."
 	except Exception as exc:
 		status = STATUS_ERROR
-		error = str(exc) or type(exc).__name__
+		error = py_lib_py_module.said(exc)
 	duration_ms = int((time.monotonic() - start) * 1000)
 
 	_update_row(
@@ -354,7 +351,7 @@ def _run_tick(
 					"concept": sched.concept,
 					"py_cli_command": sched.py_cli_command,
 					"outcome": STATUS_ERROR,
-					"error": str(exc) or type(exc).__name__,
+					"error": py_lib_py_module.said(exc),
 				}
 			)
 	return {
@@ -366,7 +363,7 @@ def _run_tick(
 	}
 
 
-@install_dependencies_py_module.using_packages(packages="python")
+@py_py_module.PACKAGES.using()
 def tick(
 	*,
 	now_function: NowFunction = default_now,
@@ -385,7 +382,7 @@ def tick(
 		)
 	except Exception as exc:
 		duration_ms = int((time.monotonic() - start) * 1000)
-		_write_tick(now, duration_ms=duration_ms, error=str(exc) or type(exc).__name__)
+		_write_tick(now, duration_ms=duration_ms, error=py_lib_py_module.said(exc))
 		raise
 	_write_tick(now, duration_ms=int((time.monotonic() - start) * 1000), error=None)
 	return result

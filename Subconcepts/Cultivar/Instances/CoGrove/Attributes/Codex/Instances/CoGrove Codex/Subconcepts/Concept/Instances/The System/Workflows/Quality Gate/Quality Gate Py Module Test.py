@@ -1,21 +1,26 @@
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+import py_bootstrap
+
 import artifact_history_py_module
-import install_dependencies_py_module
+import dependency_py_module
 import mdai_linter_py_module
 import py_lib_py_module
+import py_py_module
 import quality_gate_py_module
+import ts_py_module
 import version_control_py_module
-from quality_gate_py_module import Check, Finding, GateInstance
+from quality_gate_py_module import Check, Finding, _GateInstance
 
 
-_SHELF = GateInstance(cultivar="Shelf", concept="Shelf Gate", py_module="shelf_gate_py_module", path="Shelf/Shelf Gate Py Module.py")
-_DESK = GateInstance(cultivar="Desk", concept="Desk Gate", py_module="desk_gate_py_module", path="Desk/Desk Gate Py Module.py")
+_SHELF = _GateInstance(cultivar="Shelf", concept="Shelf Gate", py_module="shelf_gate_py_module", path="Shelf/Shelf Gate Py Module.py")
+_DESK = _GateInstance(cultivar="Desk", concept="Desk Gate", py_module="desk_gate_py_module", path="Desk/Desk Gate Py Module.py")
 
 
 @pytest.fixture(autouse=True)
@@ -25,8 +30,8 @@ def results_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	return folder
 
 
-def _gates(monkeypatch: pytest.MonkeyPatch, *, gates: dict[GateInstance, object]) -> None:
-	monkeypatch.setattr(quality_gate_py_module, "discover_instances", lambda files: list(gates))
+def _gates(monkeypatch: pytest.MonkeyPatch, *, gates: dict[_GateInstance, object]) -> None:
+	monkeypatch.setattr(quality_gate_py_module, "_discover_instances", lambda files: list(gates))
 	monkeypatch.setattr(quality_gate_py_module, "_load", lambda instance: gates[instance])
 
 
@@ -38,6 +43,7 @@ def _gives(*findings: Finding):
 	return lambda files: list(findings)
 
 
+_PYTHON, _NPM = (replace(packages, problem=lambda _: None) for packages in (py_py_module.PACKAGES, ts_py_module.PACKAGES))
 _ERROR = Finding(path="Shelf/Book.mdai", message="names nothing", code="broken", start_line=4, end_line=4)
 _WARNING = Finding(path="Shelf/Book.mdai", message="could be better", code="soft", severity="warning")
 
@@ -72,28 +78,28 @@ def test_a_warning_is_given_and_fails_nothing(monkeypatch: pytest.MonkeyPatch) -
 
 # A check that needs a different version cannot give a verdict on this commit.
 def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	deps = install_dependencies_py_module
-	verified: list[str] = []
+	asked: list[tuple[str, Path]] = []
 	ran: list[str] = []
 
-	def verify(root, *, packages, declarations) -> None:
-		assert root == test_grove
-		verified.append(packages)
-		if packages == "npm":
-			raise deps.InstallDependenciesError("esbuild installed at 0.28.2, locked at 0.28.1")
+	def current(root: Path) -> None:
+		asked.append(("python", root))
 
-	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
+	def outdated(root: Path) -> str:
+		asked.append(("npm", root))
+		return "esbuild installed at 0.28.2, locked at 0.28.1"
+
+	python, npm = replace(_PYTHON, problem=current), replace(_NPM, problem=outdated)
+
+	def check(name: str, *, packages: tuple[dependency_py_module.PackageSet, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
 
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
-	monkeypatch.setattr(deps, "verify_packages", verify)
 	_gates(monkeypatch, gates={_SHELF: _offering(
-		check("build", packages=("npm",)), check("tests", packages=("python", "npm")),
-		check("lint", packages=("python",)), check("specs"),
+		check("build", packages=(npm,)), check("tests", packages=(python, npm)),
+		check("lint", packages=(python,)), check("specs"),
 	)})
 	payload = quality_gate_py_module.run(tier="fast")
 	assert not payload["ok"] and ran == ["lint", "specs"]
-	assert sorted(verified) == ["npm", "python"]
+	assert sorted(asked) == [("npm", test_grove), ("python", test_grove)]
 	assert [f["check"] for f in payload["findings"]] == ["build", "tests"]
 	for finding in payload["findings"]:
 		assert finding["path"] == "package-lock.json" and finding["code"] == "packages-unavailable"
@@ -102,23 +108,20 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 
 # A test may import another package after it starts.
 def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
-	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 
 	def use(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
-		with pytest.raises(deps.InstallDependenciesError, match="still in use"):
-			with deps.changing_packages(test_grove):
+		with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
+			with dependency_py_module.changing_packages(test_grove):
 				pytest.fail("The install took the packages away")
 		return []
 
 	_gates(monkeypatch, gates={_SHELF: _offering(
-		Check(name="tests", tier="full", run=use, packages=("python",)),
+		Check(name="tests", tier="full", run=use, packages=(_PYTHON,)),
 		Check(name="specs", tier="fast", run=_gives()),
 	)})
 	assert quality_gate_py_module.run()["ok"]
-	with deps.changing_packages(test_grove):
+	with dependency_py_module.changing_packages(test_grove):
 		assert quality_gate_py_module.run(tier="fast")["ok"]
 		result = quality_gate_py_module.run()
 	assert not result["ok"]
@@ -164,6 +167,20 @@ def test_a_gate_whose_checks_cannot_be_read_fails_in_any_tier(monkeypatch: pytes
 	assert [(finding["path"], finding["code"]) for finding in payload["findings"]] == [(_SHELF.path, "gate-unreadable")]
 
 
+# But the shelf gives its packages by a word. The desk is checked all the same.
+def test_a_check_that_names_no_package_set_fails_its_own_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+	def worded() -> list[Check]:
+		return [Check(name="spines", tier="fast", run=_gives(), packages=("python",))]
+
+	drawers = _offering(Check(name="drawers", tier="fast", run=_gives(), packages=(_PYTHON,)))
+	_gates(monkeypatch, gates={_SHELF: SimpleNamespace(checks=worded), _DESK: drawers})
+	payload = quality_gate_py_module.run(tier="fast")
+	(finding,) = payload["findings"]
+	assert (finding["path"], finding["code"]) == (_SHELF.path, "gate-unreadable")
+	assert "`packages` of 'spines' holds 'python'" in finding["message"]
+	assert [result["ok"] for result in payload["checks"]] == [False, True]
+
+
 def test_one_gate_runs_alone(monkeypatch: pytest.MonkeyPatch) -> None:
 	_gates(
 		monkeypatch,
@@ -205,7 +222,7 @@ def test_a_tool_that_fails_unread_is_an_error() -> None:
 
 
 def test_each_filed_gate_is_found_with_the_path_of_its_py_module() -> None:
-	instances = {instance.concept: instance for instance in quality_gate_py_module.discover_instances()}
+	instances = {instance.concept: instance for instance in quality_gate_py_module._discover_instances()}
 	assert instances["CoGrove Gate"].py_module == "cogrove_gate_py_module"
 	assert instances["CoGrove Gate"].path.endswith("/Instances/CoGrove Gate/CoGrove Gate Py Module.py")
 
@@ -285,6 +302,22 @@ def test_each_check_keeps_the_same_versions_after_another_commit(
 	for payload in (older, newer):
 		cached = results_folder / payload["commit"] / payload["artifact_commit"] / "fast.json"
 		assert json.loads(cached.read_bytes()) == payload
+
+
+# `pycli` runs the gate from a copy of the commit that holds no links. To `@Git` a link is
+# a file that holds the path of its target.
+def test_a_committed_link_reaches_the_checks(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	(test_grove / "latest.md").symlink_to("README.md")
+	commit = version_control_py_module.commit_paths(["latest.md"], message="Point to the newest page")
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", commit)
+	read: list[str] = []
+
+	def check(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
+		read.append((files.root / "latest.md").read_text())
+		return []
+
+	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="read", tier="fast", run=check))})
+	assert quality_gate_py_module.run(tier="fast")["ok"] and read == ["README.md"]
 
 
 def test_a_missing_work_snapshot_cannot_give_a_clean_verdict(

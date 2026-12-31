@@ -4,9 +4,9 @@ The Python each `@Py File` is written in.
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### `@Command`s
 
@@ -16,11 +16,9 @@ The Python each `@Py File` is written in.
 
 >=3.14
 
----
+### `@Version Control`
 
-## Keeps Files Out of Version Control
-
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+#### Ignores
 
 ```
 __pycache__/

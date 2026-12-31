@@ -56,6 +56,10 @@ When a caller supplies the local and incoming commits from the preview, the sync
 
 A `@Grove` outside an `@Orchard` has no local `@Heirloom`, so the sync needs either `upstream` or a source supplied for the run.
 
+### Without a Shared Commit
+
+`@Version Control` finds where two histories parted by the newest commit both hold. A `@Grove` planted under `@Create a Grove - Steps - Source Commit` shares its history with the source. Where the two share no commit, the sync has nothing to compare against.
+
 ### In a `@Grove` That Was Cloned
 
 `@Sync a Grove` compares the `origin` addresses of the `@Grove` and the `@Heirloom`. If both were cloned from the same remote, the `@Grove` was not planted from the `@Heirloom`. A cloned `@Grove` receives work from its remote through `@Bring Staging In`. Changes that land in the cloned `@Grove` reach the `@Heirloom` through the same remote.
@@ -64,13 +68,13 @@ A `@Grove` outside an `@Orchard` has no local `@Heirloom`, so the sync needs eit
 
 ## Nothing New
 
-If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a Grove` says so and returns success.
+If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a Grove` finishes any update left under `@Install What Arrived - After an Update Was Cut Off`. With no such update, `@Sync a Grove` says that nothing is new and returns success.
 
 ---
 
 ## What Is Arriving
 
-Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers changes in the `@Heirloom` since the newest commit the two histories share. `@Version Control` keeps track of that starting point, so nobody has to write it down separately.
+Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers each `@Landing` of the `@Heirloom` that the `@Grove` still lacks. `@Version Control` compares the two histories, so nobody has to write down where the last sync ended. After a sync was cut off, the list also covers what that sync brought, because no report ever named it.
 
 ---
 
@@ -99,30 +103,6 @@ A merge leaves every `@Artifact` untouched, so a move can leave an `Artifacts/` 
 ## Each Through Its Own `@Workflow`
 
 After `@Sync a Grove` completes the `@Version Control Merge`, `@Install What Arrived` runs in the same folder. The `@Quality Gate` runs next and the sync lands like any other `@Staging Changeset`. Each step uses its existing `@Workflow` exclusively.
-
----
-
-## A `@Grove` Planted Before History Was Kept
-
-A `@Grove` planted under `@Create a Grove - Steps - Source Commit` shares its history with the `@Heirloom`. An older `@Grove` began with its own first commit and shares no commit with the `@Heirloom`, so `@Version Control` cannot tell where their histories diverged.
-
-### Refused Until Told
-
-`@Sync a Grove` explains why it cannot proceed until it receives the commit the `@Grove` was planted from. `@Create a Grove` included that commit in the first commit message of the `@Grove`. `@Sync a Grove` reads the message and offers the source commit only if it appears in the history of the `@Heirloom` and its files match the first commit of the `@Grove` exactly.
-
-### The Join
-
-A single merge commit joins the history of the `@Grove` to that of the `@Heirloom`. The join keeps every file in the `@Grove` unchanged and names the original source commit as a parent. `@Version Control` can then tell where the two histories diverged, just as it can for a newly planted `@Grove`. The sync itself follows as a second merge.
-
-### Run From the `@Heirloom`'s Copy
-
-An older `@Grove` may have a copy of `@The System` that predates this `@Workflow`. The `@Agent` runs the copy of `@Sync a Grove Py Script` in the `@Heirloom` and passes the folder of the `@Grove` to sync. Each step changes the specified `@Folder` alone. The merge goes through `@Version Control` and `@Install What Arrived` runs through the entry file in that `@Folder`. Before the merge commit, the sync makes no assumptions about what the `@Grove` contains.
-
-### Made in the `@Grove`
-
-The join and first sync run on the `@Dev Branch` in the `@Grove - Primary`. An older `@Grove` has no `@Staging Branch` for a `@Work Grove` to start from or land on. The older copy of `@The System` cannot yet plant a `@Work Grove` the way the current copy does.
-
-Once the sync brings in the newer copy of `@The System`, the `@Grove` gets a `@Staging Branch` and a `v0.0` tag like every other `@Grove - Primary` where work is done. The `@Staging Branch` starts at the current commit on the `@Main Branch` because that is where work landed before the `@Grove` had a `@Staging Branch`. The `v0.0` tag marks the first commit of the `@Grove`. The sync then lands from the `@Grove - Primary`.
 
 ---
 

@@ -1,0 +1,119 @@
+# Py Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import py_py_module
+```
+
+---
+
+## distribution_name
+
+The one spelling that every way of writing a Python package's name compares by, as PEP 503 gives it: `Ruamel.YAML` becomes `ruamel-yaml`.
+
+### Use
+
+```
+distribution_name(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## locked_versions
+
+The version of each Python package that one commit of this `@Grove` locks, by `distribution_name`. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
+
+### Use
+
+```
+locked_versions(
+	<commit>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DependencyError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
+
+---
+
+## PACKAGES
+
+The Python packages in `.venv`.
+
+### Type
+
+dependency_py_module.PackageSet
+
+---
+
+## needs
+
+Give the needs under `@Py - Manages Dependencies`.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

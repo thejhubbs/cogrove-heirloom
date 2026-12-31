@@ -1,16 +1,9 @@
-import json
 import re
 import shlex
-from collections.abc import Mapping
 from pathlib import Path
 
-from concept_py_module import Concept
 import dependency_py_module
 import ide_py_module
-
-
-_EXTENSION_CONCEPT = "CoGrove IDE Extension"
-_EXTENSION_INSTALL = "install_a_cogrove_ide_extension_py_script"
 
 
 def extension_key(extension_id: str) -> str:
@@ -34,11 +27,6 @@ def installed() -> set[str]:
 	return keys
 
 
-def install_command(extension_id: str) -> str:
-	extension_key(extension_id)
-	return shlex.join(ide_py_module.install_extension_line(extension_id))
-
-
 def install(extension_id: str, *, package: Path | None = None) -> None:
 	key = extension_key(extension_id)
 	source = extension_id if package is None else package.absolute()
@@ -54,59 +42,21 @@ def uninstall(extension_id: str) -> None:
 		raise ide_py_module.IdeError(f"The editor still lists {extension_id} after removal")
 
 
-def recommend(root: Path, *, extension_ids: list[str], check_only: bool = False) -> str | None:
-	names = {}
-	for name in extension_ids:
-		names.setdefault(extension_key(name), name)
-	text = ide_py_module.recommended_extensions_text([names[key] for key in sorted(names)])
-	relative = ide_py_module.recommended_extensions_path()
-	path = root / relative
-	try:
-		if path.is_file() and path.read_text(encoding="utf-8") == text:
-			return None
-		if not check_only:
-			path.parent.mkdir(parents=True, exist_ok=True)
-			path.write_text(text, encoding="utf-8", newline="\n")
-	except (OSError, UnicodeError) as exc:
-		raise ide_py_module.IdeError(f"Could not manage extension recommendations in {path}: {exc}") from exc
-	return relative
+def _catalog_line(extension_id: str) -> str:
+	return f"`{shlex.join(ide_py_module.install_extension_line(extension_id))}`"
 
 
-def _extension_id() -> str | None:
-	try:
-		folder = Concept.parse(value=_EXTENSION_CONCEPT).to_folder_path()
-	except RuntimeError:
-		return None
-	package = folder / "package.json"
-	if not package.is_file():
-		return None
-	data = json.loads(package.read_text(encoding="utf-8"))
-	return f"{data['publisher']}.{data['name']}"
-
-
-def _extension_clears(extension: str, *, own: str | None) -> str:
-	# `@CoGrove IDE Extension` is packaged here, and no Marketplace holds it.
-	if own is not None and extension_key(extension) == extension_key(own):
-		return f"run {_EXTENSION_INSTALL}"
-	return f"`{install_command(extension)}`"
-
-
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
-	declared = dependency_py_module.declared_names(root, section="IDE Extensions")
-	if not declared:
-		return "ok", "nothing declared under `@Dependency - IDE Extensions`"
-	for extension, paths in declared.items():
-		try:
-			extension_key(extension)
-		except ValueError as exc:
-			return "fail", f"{', '.join(paths)}: {exc}"
+def check_extensions(requests: list[dependency_py_module.Requirement]) -> tuple[str, str]:
+	if not requests:
+		return "ok", "nothing declared under `@MachineAI - IDE Extensions`"
 	try:
 		present = installed()
 	except ide_py_module.IdeError as exc:
 		return "warn", f"Could not check installed extensions. {exc}"
-	own = _extension_id()
+	lines = {extension_key(request.name): request.value for request in requests if request.value}
+	declared = dependency_py_module.named_paths(requests)
 	missing = [
-		f"{extension} ({', '.join(paths)}): {_extension_clears(extension, own=own)}"
+		f"{extension} ({', '.join(paths)}): {lines.get(extension_key(extension)) or _catalog_line(extension)}"
 		for extension, paths in declared.items()
 		if extension_key(extension) not in present
 	]

@@ -1,5 +1,4 @@
 from pathlib import Path
-from urllib.parse import quote
 
 import py_bootstrap
 import artifact_history_py_module
@@ -71,11 +70,3 @@ def instance_document(*, preference: str | None = None) -> MdaiFile:
 			return MdaiFile.from_text(source.read_text(path))
 		except (OSError, MdaiError, UnicodeError) as error:
 			raise CodingAgentHarnessError(f"Cannot read `@{path.stem}`") from error
-
-
-def terminal_chat_link(prompt: str, *, preference: str | None = None) -> str | None:
-	path = instance_path(preference=preference)
-	if path.stem != "Claude Code Harness" or len(prompt) > 5000:
-		return None
-	folder = quote(str(py_bootstrap.GROVE_FOLDER_ROOT), safe="")
-	return f"claude-cli://open?cwd={folder}&q={quote(prompt, safe='')}"

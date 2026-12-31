@@ -10,7 +10,7 @@ Whole-file snapshots of `@GroveDb Data` (`grovedb.db`) — the one recovery path
 pycli grovedb_data_backup_py_script
 ```
 
-Each snapshot is a copy of `@GroveDb Data`, and lands in `.snapshots/` beside `grovedb.db`, where the `*.db` line that `@GroveDb Data - Keeps Files Out of Version Control` adds to `.gitignore` keeps it out of `@Version Control`.
+Each snapshot is a copy of `@GroveDb Data`, and lands in `.snapshots/` beside `grovedb.db`, where the `*.db` line that `@GroveDb Data - Introduces MachineAI Dependencies - Version Control` adds to `.gitignore` keeps it out of `@Version Control`.
 
 ### Daily Snapshots
 

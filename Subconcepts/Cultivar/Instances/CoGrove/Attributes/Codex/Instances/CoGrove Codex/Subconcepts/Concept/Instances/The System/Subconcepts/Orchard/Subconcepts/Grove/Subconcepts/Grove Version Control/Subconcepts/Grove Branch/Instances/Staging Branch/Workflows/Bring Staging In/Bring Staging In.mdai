@@ -20,9 +20,9 @@ In a `@Grove` with a `@Remote Repository`, `@Bring Staging In` starts with `@Sta
 
 The `@Grove - Primary` and each `@Work Grove` allow only one run of `@Bring Staging In` per folder at a time, regardless of who started it. A second run in the same folder reports that another run is active and changes nothing.
 
-A run concludes or aborts only a merge it opened itself. A failed run aborts its own merge, and a run that dies leaves later runs free to proceed.
+A run concludes or aborts only a merge it opened itself. A failed or stopped run aborts its own merge, and a run that dies leaves later runs free to proceed.
 
-`@Sync a Grove` performs the same merge as `@Bring Staging In` with a different commit. A shared merge lock prevents `@Sync a Grove` and `@Bring Staging In` from merging into the same `@Grove` at once.
+`@Sync a Grove` and `@Sync Heirloom` perform the same merge as `@Bring Staging In` with a different commit. A shared merge lock lets one run at a time move the files of a `@Grove`.
 
 ---
 
@@ -48,13 +48,19 @@ While the merge is open, `@Bring Staging In` leaves all other edits in the `@Gro
 
 ## What Arrived
 
-`@Bring Staging In` lists the files the merge changed.
+`@Bring Staging In` names each `@Landing` the merge brought by its title from `@Staging Changeset - Its Title and Summary` and counts the files that changed.
 
 ---
 
 ## Whatever Arrives Is Installed
 
-Whether the merge finishes immediately or after conflict resolution, `@Bring Staging In` runs `@Install What Arrived` before releasing the merge lock. The result names each file an installation step leaves `@Version Control - Uncommitted`.
+Whether the merge finishes immediately or after conflict resolution, `@Bring Staging In` runs `@Install What Arrived` before releasing the merge lock.
+
+---
+
+## Nothing New
+
+If the current `@Version Control Branch` already contains the `@Staging Branch`, `@Bring Staging In` finishes any update left under `@Install What Arrived - After an Update Was Cut Off`. With no such update, `@Bring Staging In` says that nothing is new and returns success.
 
 ---
 

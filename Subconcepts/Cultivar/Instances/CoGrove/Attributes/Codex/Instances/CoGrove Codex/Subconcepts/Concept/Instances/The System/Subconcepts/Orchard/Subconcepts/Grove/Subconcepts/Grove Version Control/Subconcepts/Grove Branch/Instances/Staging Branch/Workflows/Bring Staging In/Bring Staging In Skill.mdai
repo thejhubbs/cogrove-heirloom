@@ -42,19 +42,17 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 #### What Arrived
 
-Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true.
+Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `artifacts_wanted` even when `ok` is true.
 
-On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
+Finish as `@Install What Arrived - What Is Left Is Said` describes. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
 
-Resolve each entry in `findings` as described in `@Install a Grove Skill`.
-
-Review the files in `left_changed`. Use `@Commit a Writeset` for changes the installation made from committed declarations. A lockfile that disagrees with the declarations needs an author under `@Install Dependencies - Choosing Versions`.
+A folder in `stranded_artifacts` can hold an `@Artifact` that `artifacts_wanted` names. After moving what such a folder holds, fill in each `@Artifact` still missing with `@The User` as described in `@Set Up a Grove Skill`.
 
 ### Resolve an Open Merge
 
 Tell `@The User` about each file in conflict. Use `--open` to open the merge only after `@The User` agrees to resolve the conflict now.
 
-An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, follow `@Version Control - From a Terminal` to read the local version and the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Use `--conclude` to finish the merge or `--abort` to abandon it.
+An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, follow `@Version Control - From a Terminal` to read the local version and the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Settle a file that follows from the declarations under `@Grove Version Control Standard - What a Merge Can Rebuild`. Use `--conclude` to finish the merge or `--abort` to abandon it.
 
 ---
 

@@ -20,39 +20,33 @@ If many changes have landed, the download and the installation that follows can 
 
 ### Exit 0
 
-The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `synced` or `current`.
+The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `brought_in` or `current`.
 
 ### Exit 1
 
-For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a failure of `@Version Control`, returns only `{"error": <message>}`. If the `@Heirloom - Channel` has already advanced, the message says so.
+For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a failure of `@Version Control`, returns only `{"error": <message>}`. Another run then finishes whatever the first one had moved.
 
 ### The Report
 
-Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
+Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `commit` identifies its commit for the `@Heirloom - Channel`.
 
-In the `synced` and `unfinished` results, `was` identifies the local commit before the update. The `commits` and `files` fields count the incoming commits and the files they changed.
+The `brought_in` and `unfinished` results say what arrived. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
-`landings` lists the `commit` and `title` of each incoming `@Landing`, newest first. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`. Each `command_line` runs in the `@Heirloom`.
 
-`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files. `artifacts_wanted` lists each `@Artifact` that `@The System` names but the updated `@Heirloom` lacks. Each path in `artifacts_wanted` is relative to the root of the `@Heirloom`. If the installer could not report the list or read a template, `artifacts_wanted` is empty and `artifacts_error` explains why.
-
-The `steps` field follows `@Install What Arrived Py Script Wrapper - Returns`. Each `command_line` runs in the `@Heirloom`.
-
-`findings` lists the `name`, `status` and `detail` of each check from `@Check a Grove` that is new or changed after the `@Heirloom - Channel` advances and whose status is not `ok`. If the checks did not run before the update, `findings` includes every check whose status is not `ok`.
-
-`left_changed` lists each tracked file still changed after installation. Changes to tracked files would block the next sync.
+`findings` keeps the warnings and failures that are new or changed since the check before the `@Heirloom - Channel` advanced. If that check did not run, or the sync also finishes an earlier update, `findings` keeps every warning and failure.
 
 ---
 
 ## Status Table
 
-### synced
+### brought_in
 
 #### Ok
 
 #### Means
 
-The `@Heirloom - Channel` advanced to the remote commit and all required steps finished.
+The `@Heirloom - Channel` is at the remote commit and all required steps finished.
 
 #### Keys
 
@@ -64,17 +58,17 @@ All fields in `### The Report` that describe the update.
 
 #### Means
 
-The local and remote commits for the `@Heirloom - Channel` already match, so nothing changed and no step ran.
+The local and remote commits for the `@Heirloom - Channel` already match and no update is left to finish, so nothing changed and no step ran.
 
 ### unfinished
 
 #### Means
 
-The `@Heirloom - Channel` advanced and nothing was rolled back, but at least one step is `failed` or `held`. Use the `command_line` for each unfinished step because running `@Sync Heirloom Py Script` again will not retry it.
+The `@Heirloom - Channel` is at the remote commit, but at least one step is `failed` or `held`. Finish as `@Install What Arrived - What Is Left Is Said` describes.
 
 #### Keys
 
-The same fields as `synced`, plus `reason`, which lists each remaining `@Command - Line` in order.
+The same fields as `brought_in`, plus `reason`, which lists each remaining `@Command - Line` in order.
 
 ### not_as_cloned
 
@@ -84,7 +78,17 @@ The `@Heirloom` has local commits missing from the remote, changes to tracked fi
 
 #### Keys
 
-`commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
+`commits` lists the `commit` and `title` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
+
+### busy
+
+#### Means
+
+This run changed nothing because another update holds the merge lock for this folder.
+
+#### Keys
+
+`reason`.
 
 ### packages_busy
 
@@ -96,7 +100,7 @@ The installation is still in use under `@Sync Heirloom - Before a Change of Pack
 
 `reason`.
 
-### blocked
+### in_the_way
 
 #### Means
 
@@ -104,7 +108,7 @@ An untracked local file occupies a path that the newer `@Heirloom` tracks. The `
 
 #### Keys
 
-`in_the_way` lists each blocked path. The result also includes `reason`.
+`in_the_way` lists each blocked path. The result also includes `reason` and what is arriving.
 
 ### unreachable
 

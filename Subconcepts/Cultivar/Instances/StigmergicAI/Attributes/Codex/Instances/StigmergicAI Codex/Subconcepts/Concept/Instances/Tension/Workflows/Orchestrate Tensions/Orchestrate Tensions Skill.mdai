@@ -1,0 +1,69 @@
+# Orchestrate Tensions Skill
+
+---
+
+## Use
+
+```
+`@Orchestrate Tensions Skill`
+```
+
+---
+
+## Goal
+
+Use what the `@Grove` remembers to decide whether a pass is worthwhile now. If so, choose one and take it.
+
+---
+
+## Preparation
+
+Read the application files under `@Grove Standard - Named Files`. What should the people this `@Grove` serves be able to count on at its present `@Grove Maturity`? Consider any direction `@The User` has given, including what they want from the next `@Landing` or `@Release`.
+
+Read `@Tension` and `@Tension Standard`. Look through the cards at every depth. In the `@System Probe - Record`s for `@StigmergicAI`, follow `parent_concept` from `@Tension` to its children and theirs. A group without a `@Mdai Definition` can still have children.
+
+Compare `@0 Landing` and `@1 Release` with `@Version Control - History`. An open card in either group can still need a pass.
+
+---
+
+## The Steps
+
+### Weigh the Candidates
+
+Check the strongest candidates against the work itself. Where a card gives a reason to wait, find out whether it still holds. An earlier recommendation can stand while its grounds hold.
+
+What would someone gain from another pass? Use `@Review Digest - Judging the Work` to weigh that gain against what would have to wait. If nothing warrants a pass, leave the work as it stands, say why and stop.
+
+### Take One Pass
+
+Choose one of the following and stop with its result. Leave the next pass to another `@Agent`.
+
+#### One Concern
+
+Use `@Review a Tension Skill` once on the card where you can best take up the concern. A child can be ready while its parent waits. What the children have learned together can also give you reason to return to the parent.
+
+#### What the Work Adds Up To
+
+Use `@Review the Case for a Landing Skill` for work that could land together or `@Review the Case for a Release Skill` for what has already landed. Leave both decisions to `@The User`.
+
+#### Carry Out a Decision
+
+When `@The User` has asked to land or release the work, use `@Make a Landing Skill` or `@Make a Release Skill` respectively. Keep the approvals the chosen `@Skill` calls for.
+
+#### Where the Cards Stand
+
+If a `@Landing` or `@Release` has left the cards behind, bring them into line with `@Version Control - History` under `@Tension Standard - Through a Landing and a Release`. Use `@Close a Tension Skill` for a settled card once its change has been released.
+
+---
+
+## Completeness Condition
+
+A reader can tell why this pass mattered now and what it settled, or why the work could wait. The next reader can find what remains open and tell which choices still belong to `@The User`.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Point to the work that informed the choice and say what came of it.

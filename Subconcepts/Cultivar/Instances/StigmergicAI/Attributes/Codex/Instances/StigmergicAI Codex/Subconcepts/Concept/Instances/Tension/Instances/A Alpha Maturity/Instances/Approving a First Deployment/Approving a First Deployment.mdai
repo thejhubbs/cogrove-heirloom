@@ -1,0 +1,51 @@
+# Approving a First Deployment
+
+Where does the owner see and approve what will go live when the server has no copy of the application yet?
+
+---
+
+## Overview
+
+### Researched Status
+
+Traced the instructions with and without a saved connection
+
+### Understanding Status
+
+The comparison assumes a copy already exists
+
+### Plan Status
+
+Open
+
+### Work Status
+
+Captured
+
+### Status Holds Until
+
+Follow a first deployment on a spare `@Machine`. What does the owner see before the first file reaches the server?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### Access Can Come First
+
+`@Set Up a Remote Machine Skill` can give the owner access to a server and leave deployment for later. In that case `@Remote Machine File Template` leaves out the path to the application.
+
+### The Owner Chooses What Goes Live
+
+Under `@Sync a Remote Machine Skill Wrapper`, `@The User` sees the proposed changes before deployment and decides whether to proceed.
+
+---
+
+## The Collision
+
+Suppose the owner asked for access last week and wants to go live today. `@Sync a Remote Machine Skill - Preparation - Identify the Server` finds the saved connection. `@Sync a Remote Machine Skill - The Steps - Show What Would Change` needs the current commit of a server copy that has never existed.
+
+Without a saved connection, the same request starts with `@Set Up a Remote Machine Skill`. Setup can deploy the application before the comparison. In either case, when can the owner review the proposed `@Release` and still say no?

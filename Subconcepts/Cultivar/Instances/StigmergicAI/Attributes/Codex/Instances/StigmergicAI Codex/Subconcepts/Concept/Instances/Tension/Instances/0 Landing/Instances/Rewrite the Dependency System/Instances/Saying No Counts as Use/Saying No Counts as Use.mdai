@@ -1,0 +1,81 @@
+# Saying No Counts as Use
+
+Turning something down asks nothing of the file that records the answer.
+
+---
+
+## Overview
+
+### Researched Status
+
+Confirmed with copies of `@User Profile Artifact`.
+
+### Understanding Status
+
+Settled. The finding answers the link in the refusal, whichever way the owner decided.
+
+### Plan Status
+
+Carried out in `@User Profile - Declined Warnings`.
+
+### Work Status
+
+Settled.
+
+### Status Holds Until
+
+The change has been released. The concern is open again if a refusal in plain words draws a finding or can only be understood with a link to what it declines.
+
+---
+
+## Missing `@Promise`
+
+Turning something down asks nothing of the file that records the answer.
+
+### Decision
+
+A refusal says in plain words which warning it answers. `@The User` agreed that a refusal should no longer link to a `@Cultivar` the file does not use.
+
+`@Cultivar - Uses` still counts every link, whatever the sentence around it says. `@The User` wrote that rule. `@How Far Does One Pass Go - The Collision - A Suggestion Became a Rule` follows the attempt to change it instead.
+
+---
+
+## Truths
+
+### `@User Profile Artifact` says which warnings `@The User` has declined
+
+Under `@User Profile - Declined Warnings`, the next `@Agent` can tell which question `@The User` has already answered. A decision to leave the switch off settles the warning about waiting schedules. A warning that a job failed still needs attention.
+
+### Each mention of a `@Concept` in prose leads to its file
+
+“Leave scheduled work off” can identify the warning without naming the scheduler. When the answer names `@GroveCron`, `@Prose Standard - Naming a Concept` makes the name a `@Concept Reference`.
+
+### The `@Quality Gate` checks `@User Profile Artifact` as a file of `@AIC`
+
+Each `@Grove` keeps its own answers in `@Artifact History`. Under `@Quality Gate - Whole Coverage`, the same checks reach those answers and the shared work that relies on them.
+
+### A `@Cultivar` declares each peer its checked files link to
+
+Under `@Cultivar - Uses`, the link itself counts as use. Someone taking a `@Cultivar` to another `@Grove` can tell which peers must be there for the links to work.
+
+---
+
+## The Collision
+
+During `@Grove` set up, the owner chose to leave scheduled work off. The `@Agent` wrote the answer in `@User Profile Artifact`, naming `@GroveCron`.
+
+However, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for a declaration.
+
+The owner had declined something. Why would declining something require `@AIC` to declare that it uses `@GroveCron`? It doesn't make sense to have to include a `@Cultivar`, just to say "no" to it.
+
+This question led to `@Rewrite the Dependency System`.
+
+---
+
+## Checks
+
+In a disposable clone of the `@Grove`, commit one line under Declined Warnings of `@User Profile Artifact` and run the fast `@Quality Gate`.
+
+“Leave `@GroveCron` off.” and “Turn `@GroveCron` on.” each make Declared Use ask `@AIC` to declare `@GroveCron`. Quoting the warning from `@GroveCron Status` does so twice, for its link and for `grovecron_switch_py_script`.
+
+“Leave scheduled work off even though enabled schedules are waiting.” draws no finding and still tells the next `@Agent` which warning the owner answered.

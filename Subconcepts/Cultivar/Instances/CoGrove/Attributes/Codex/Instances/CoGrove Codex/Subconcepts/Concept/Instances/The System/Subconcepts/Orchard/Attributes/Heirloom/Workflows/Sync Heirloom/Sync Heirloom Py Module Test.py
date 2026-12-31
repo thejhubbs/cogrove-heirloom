@@ -1,5 +1,6 @@
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from time import sleep
 from collections.abc import Callable
 from pathlib import Path
@@ -7,9 +8,13 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
-import install_dependencies_py_module
+import dependency_py_module
+import grove_version_control_py_module
+import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_cli_py_module
+import py_py_module
 import sync_heirloom_py_module
 
 
@@ -40,7 +45,7 @@ import sync_heirloom_py_module
 def test_a_heirloom_takes_what_landed_and_says_so(orchard: _Orchard) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
-	assert (result["ok"], result["status"]) == (True, "synced")
+	assert (result["ok"], result["status"]) == (True, "brought_in")
 	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
 	assert (orchard.heirloom / "page.txt").read_text(encoding="utf-8") == "new\n"
 	assert [landing["title"] for landing in result["landings"]] == ["a-new-page"]
@@ -69,7 +74,7 @@ def test_a_heirloom_fast_forwards_its_heirloom_channel(
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	orchard.release("v0.1")
 	result = orchard.sync()
-	assert (result["status"], result["version_control_branch"]) == ("synced", heirloom_channel)
+	assert (result["status"], result["version_control_branch"]) == ("brought_in", heirloom_channel)
 	assert (result["was"], result["head"]) == (was, orchard.remote_commit(heirloom_channel))
 	assert _head(orchard.heirloom) == orchard.remote_commit(heirloom_channel)
 	assert _git("symbolic-ref", "--short", "HEAD", root=orchard.heirloom).strip() == heirloom_channel
@@ -91,9 +96,36 @@ def test_nothing_new_is_a_clean_result_and_runs_nothing(orchard: _Orchard) -> No
 	was = _head(orchard.heirloom)
 	result = orchard.sync()
 	assert (result["ok"], result["status"]) == (True, "current")
-	assert (result["head"], result["remote"]) == (was, was)
+	assert (result["head"], result["commit"]) == (was, was)
 	assert _head(orchard.heirloom) == was
 	assert orchard.machine.ran == []
+
+
+# The last sync was cut off after the files of a `@Release` arrived. What arrived needs an oven,
+# and nobody has heard of either yet, whether or not another page has landed since.
+@pytest.mark.parametrize("since", [[], ["a-second-page"]])
+def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard, since: list[str]) -> None:
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	was = orchard.sync()["head"]
+	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
+	orchard.release("v0.1")
+	oven = _finding("commands", detail="oven is not on PATH")
+	orchard.machine.before = orchard.machine.after = [oven]
+	orchard.machine.cut_off_at = _ARRIVED
+	with pytest.raises(KeyboardInterrupt):
+		orchard.sync()
+	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
+	for name in since:
+		orchard.land(name, files={f"{name}.txt": "new\n"})
+	orchard.machine.cut_off_at = None
+	orchard.machine.ran.clear()
+	result = orchard.sync()
+	assert (result["ok"], result["status"], result["was"]) == (True, "brought_in", was)
+	assert [landing["title"] for landing in result["landings"]] == [*since, "a-newer-package"]
+	assert _states(result) == {"dependencies": "done", "oven": "done", "check": "done"}
+	assert (result["versions"], result["findings"]) == (["v0.1"], [oven])
+	assert orchard.machine.ran == [*(_CHECK for _ in since), _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.sync()["status"] == "current"
 
 
 # `@The User` edited a file the `@Heirloom` tracks, and a `@Staging Changeset` has landed.
@@ -129,7 +161,7 @@ def test_a_commit_the_remote_lacks_is_refused_by_commit_and_nothing_moves(
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
 	assert (result["ok"], result["status"]) == (False, "not_as_cloned")
-	assert result["commits"] == [{"commit": made, "name": "Work made in the Heirloom"}]
+	assert result["commits"] == [{"commit": made, "title": "Work made in the Heirloom"}]
 	assert made[:8] in result["reason"] and "Work made in the Heirloom" in result["reason"]
 	# Never merged, rebased or forced: the `@Heirloom - Channel` is where `@The User` left it.
 	assert _head(orchard.heirloom) == made
@@ -186,6 +218,18 @@ def test_a_remote_out_of_reach_is_said_and_changes_nothing(orchard: _Orchard) ->
 	assert orchard.machine.ran == []
 
 
+# Another run holds the folder's turn.
+def test_a_second_run_in_the_folder_touches_nothing(orchard: _Orchard) -> None:
+	was = _head(orchard.heirloom)
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	with grove_version_control_py_module.merge_turn(root=orchard.heirloom) as mine:
+		assert mine is True
+		result = orchard.sync()
+	assert (result["ok"], result["status"]) == (False, "busy")
+	assert _head(orchard.heirloom) == was
+	assert orchard.machine.ran == []
+
+
 # The newer `@Heirloom` tracks a file at a path where `@The User` keeps one of
 # their own, one git ignores and one it does not.
 def test_a_file_git_does_not_track_at_an_arriving_path_stops_the_sync(orchard: _Orchard) -> None:
@@ -195,7 +239,7 @@ def test_a_file_git_does_not_track_at_an_arriving_path_stops_the_sync(orchard: _
 		"takes-two-paths", files={"local.cfg": "theirs\n", "my-note.txt": "theirs\n"}, force=True
 	)
 	result = orchard.sync()
-	assert (result["ok"], result["status"]) == (False, "blocked")
+	assert (result["ok"], result["status"]) == (False, "in_the_way")
 	assert result["in_the_way"] == ["local.cfg", "my-note.txt"]
 	assert _head(orchard.heirloom) == was
 	assert (orchard.heirloom / "local.cfg").read_text(encoding="utf-8") == "mine\n"
@@ -233,15 +277,13 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 
 
 # The last request holds its installation while the remote changes just one lock.
-@pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json", "package.json"])
-def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch, lock: str) -> None:
+@pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json"])
+def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -> None:
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
-	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
 	with ThreadPoolExecutor(max_workers=1) as pool:
-		with deps.using_packages(orchard.heirloom, packages="python") as changing:
+		with packages.using(orchard.heirloom) as changing:
 			job = pool.submit(orchard.sync)
 			for _ in range(300):
 				if changing() or job.done():
@@ -250,47 +292,58 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch,
 			assert changing()
 			assert _head(orchard.heirloom) == old
 			assert orchard.machine.ran == [_CHECK]
-		assert job.result()["status"] == "synced"
+		assert job.result()["status"] == "brought_in"
 	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
 
 
 # Waiting too long leaves both the serving copy and the request as they were.
 def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
-	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
-	with deps.using_packages(orchard.heirloom, packages="python") as changing:
-		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
-		assert orchard.sync()["status"] == "synced"
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
+	with packages.using(orchard.heirloom) as changing:
+		orchard.land("a-page", files={"page.txt": "hello\n", "package.json": "{}\n", ".nvmrc": "24\n"})
+		assert orchard.sync()["status"] == "brought_in"
 		before = _head(orchard.heirloom)
 		orchard.land("newer-packages", files={"requirements.lock": "seedlib==2.0\n"})
 		refused = orchard.sync()
 		assert refused["status"] == "packages_busy" and not refused["ok"]
 		assert "still in use" in refused["reason"]
 		assert _head(orchard.heirloom) == before and not changing()
-	assert orchard.sync()["status"] == "synced"
+	assert orchard.sync()["status"] == "brought_in"
 
 
-# The folder lacked its `@User Profile Artifact` before the sync, and the newer `@Heirloom`
-# ships a launcher the installed one differs from.
+# Py no longer loads in the serving copy, so nobody can say which files choose its
+# packages. What arrives may be the repair, and the sync takes it once the request ends.
+def test_the_sync_waits_when_a_provider_cannot_name_its_files(orchard: _Orchard, monkeypatch) -> None:
+	def broken(source: object) -> list:
+		raise ImportError("Py does not load")
+
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(py_py_module, "needs", broken)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
+	orchard.land("newer-packages", files={"requirements.lock": "seedlib==2.0\n"})
+	with packages.using(orchard.heirloom):
+		assert orchard.sync()["status"] == "packages_busy"
+	assert orchard.sync()["status"] == "brought_in"
+
+
+# The machine already lacked venv. Only the launcher changed in the newer `@Heirloom`.
 def test_only_what_the_folder_newly_lacks_is_reported(orchard: _Orchard) -> None:
-	standing = _finding("user profile", detail="`@User Profile Artifact` is unfilled")
+	standing = _finding("python venv", detail="Python lacks venv")
 	launcher = _finding("launcher", detail="installed launcher differs; pip install --user .")
 	orchard.machine.before = [standing]
 	orchard.machine.after = [standing, launcher]
 	orchard.land("a-new-launcher", files={"page.txt": "new\n"})
 	result = orchard.sync()
 	assert result["findings"] == [launcher]
-	assert result["status"] == "synced"
+	assert result["status"] == "brought_in"
 
 
-# The folder's check ran only once the `@Heirloom - Channel` had moved, and finds
-# it lacking its `@User Profile Artifact`, as it may have been all along.
+# Without the earlier check we cannot tell how long the machine has lacked venv.
 def test_each_finding_is_listed_where_the_check_did_not_run_before_the_move(
 	orchard: _Orchard,
 ) -> None:
-	lacking = _finding("user profile", detail="`@User Profile Artifact` is unfilled")
+	lacking = _finding("python venv", detail="Python lacks venv")
 	orchard.machine.before = None
 	orchard.machine.after = [lacking]
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
@@ -324,7 +377,6 @@ def test_an_installer_that_cannot_start_leaves_the_new_head_and_a_retry(orchard:
 	result = orchard.sync()
 	assert not result["ok"] and result["status"] == "unfinished"
 	assert result["head"] == _head(orchard.heirloom) == orchard.remote_commit("staging")
-	assert result["artifacts_error"] and result["artifacts_wanted"] == []
 	assert _states(result) == {"installation": "failed"}
 	assert f"`pycli {_ARRIVED}`" in result["reason"]
 
@@ -337,15 +389,6 @@ def test_a_check_that_does_not_run_is_left_for_its_reader(orchard: _Orchard) -> 
 	assert result["status"] == "unfinished"
 	assert _states(result)["check"] == "failed"
 	assert result["findings"] == []
-
-
-# A step left a file the `@Heirloom` tracks changed, which no step is meant to do.
-def test_a_tracked_file_a_step_left_changed_is_named(orchard: _Orchard) -> None:
-	orchard.machine.writes[_INSTALL] = {"requirements.lock": "seedlib==2.0\nwheel==1.0\n"}
-	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
-	result = orchard.sync()
-	assert result["status"] == "synced"
-	assert result["left_changed"] == ["requirements.lock"]
 
 
 # What arrived
@@ -400,7 +443,7 @@ def test_an_artifacts_folder_left_at_an_emptied_path_is_named_and_not_moved(
 ) -> None:
 	orchard.land("seed-is-renamed", moves={_SEED: _SOWN})
 	result = orchard.sync()
-	assert result["status"] == "synced"
+	assert result["status"] == "brought_in"
 	assert result["stranded_artifacts"] == [f"{_SEED}/Artifacts"]
 	assert (orchard.heirloom / _FILLED).read_text(encoding="utf-8") == _FILLED_TEXT
 	assert not (orchard.heirloom / _SOWN / "Artifacts").exists()
@@ -433,7 +476,6 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 	}
 	result = orchard.sync()
 	assert result["artifacts_wanted"] == []
-	assert result["left_changed"] == []
 
 
 # ---------------------------------------------------------------------------
@@ -454,8 +496,8 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 # Staging
 # ---------------------------------------------------------------------------
 
-_CHECK = "check_a_grove_py_script"
 _INSTALL = "install_dependencies_py_script"
+_CHECK = f"{_INSTALL} --check"
 _ARRIVED = "install_what_arrived_py_script"
 _ARRIVED_STEPS = f"{_ARRIVED} --concepts"
 
@@ -533,6 +575,7 @@ class _Machine:
 		self.ran: list[str] = []
 		self.ran_in: list[Path] = []
 		self.fails: dict[str, str] = {}
+		self.cut_off_at: str | None = None
 		# What a `@Py Script` writes into the folder it runs in.
 		self.writes: dict[str, dict[str, str]] = {}
 		# What the folder's check finds before the `@Heirloom - Channel` moves, and after.
@@ -540,15 +583,19 @@ class _Machine:
 		self.before: list[dict] | None = []
 		self.after: list[dict] = []
 
-	def run_in_grove(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		self.ran_in.append(root)
+		if self.ran[-1] == self.cut_off_at:
+			raise KeyboardInterrupt
+		if self.ran[-1] == _CHECK:
+			name = _CHECK
 		if name in self.fails:
 			raise RuntimeError(f"{name} failed in {root}: {self.fails[name]}")
 		if name == _ARRIVED and not args:
 			with pytest.MonkeyPatch.context() as patch:
 				patch.setattr(py_bootstrap, "CALL_COMMIT", _head(root))
-				return install_what_arrived_py_module.install_what_arrived(root=root, run_in_grove=self.run_in_grove)
+				return install_what_arrived_py_module.install_what_arrived(root=root)
 		for rel, text in self.writes.get(name, {}).items():
 			_write(root / rel, text=text)
 		if name == _CHECK:
@@ -557,7 +604,7 @@ class _Machine:
 				raise RuntimeError(f"{name} failed in {root}: no .venv in this `@Grove`")
 			return {"ok": True, "root": str(root), "checks": [*found, _ok("git")]}
 		if name == _INSTALL:
-			return {"mode": "lock"}
+			return {"changed": []}
 		if name == _ARRIVED:
 			assert args == ("--concepts",)
 			return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}]}
@@ -578,7 +625,7 @@ class _Orchard:
 		self.machine = machine
 
 	def sync(self) -> dict:
-		return sync_heirloom_py_module.sync_heirloom(run_in_grove=self.machine.run_in_grove)
+		return sync_heirloom_py_module.sync_heirloom()
 
 	def remote_commit(self, version_control_branch: str) -> str:
 		return _head(self.official, ref=f"refs/heads/{version_control_branch}")
@@ -639,9 +686,16 @@ def orchard_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str
 		_git("clone", "-q", "-b", heirloom_channel, str(official), str(heirloom), root=tmp_path)
 		_write(heirloom / _FILLED, text=_FILLED_TEXT)
 		_write(heirloom / "my-note.txt", text="mine\n")
+		# As the installer leaves it once no step has failed.
+		_write(heirloom / ".cache/installed-commit", text=_head(heirloom))
 
 		machine = _Machine()
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", heirloom)
+		monkeypatch.setattr(py_cli_py_module, "run_py_script", machine.run_py_script)
+		# This small `@Heirloom` holds no `@Cultivar` that manages packages, so Py and Ts answer for it.
+		monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
+			{"concept": concept, "path": f"{concept}.mdai", "line": 5} for concept in ("Py", "Ts")
+		])
 		return _Orchard(official=official, home=home, root=root, machine=machine)
 
 	return build

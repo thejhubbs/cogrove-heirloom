@@ -127,25 +127,18 @@ class PrivateHistory:
 		changes = self._git("diff", "--cached", "--no-renames", "--name-only", "-z")
 		return [path for path in changes.split("\0") if path]
 
-	def unstage(self, paths: list[str]) -> None:
-		# The working files stay as they are. Only the index returns to the
-		# last commit, so a failed commit leaves nothing staged behind it.
-		if not paths:
-			return
-		if self._commit("HEAD") is None:
-			self._git("rm", "--cached", "-q", "--ignore-unmatch", "--", *paths)
-		else:
-			self._git("reset", "-q", "HEAD", "--", *paths)
-
 	def commit_paths(self, paths: list[str], *, message: str) -> str | None:
 		return git_py_module.commit_paths(paths, message=message, root=self.folder, history=self.location)
 
-	def log(self, paths: list[str]) -> list[tuple[str, str, str]]:
+	def log(self, paths: list[str]) -> list[dict]:
 		if not paths or self._commit("HEAD") is None:
 			return []
 		listed = self._git("log", "-z", "--format=%H%x00%cI%x00%s", "--", *paths)
 		parts = listed.removesuffix("\0").split("\0") if listed else []
-		return list(zip(parts[::3], parts[1::3], parts[2::3], strict=True))
+		return [
+			{"commit": commit, "date": date, "title": title}
+			for commit, date, title in zip(parts[::3], parts[1::3], parts[2::3], strict=True)
+		]
 
 	def restore(self, path: str, *, commit: str, added_parent: str | None = None) -> str:
 		source = self._commit(commit)

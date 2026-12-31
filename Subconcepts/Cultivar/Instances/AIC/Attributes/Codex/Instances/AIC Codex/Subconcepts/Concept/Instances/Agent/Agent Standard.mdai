@@ -65,15 +65,19 @@ An `@Agent - Orchestrator` that started in an `@AI Chat` with `@The User` dispat
 
 When dispatching through a `@Coding Agent Harness`, the `@Agent - Orchestrator` chooses a kind of `@Agent - Subagent` that receives the `@Coding Agent Harness Instruction File` so the child runs `@Prepare an Agent` in its own folder.
 
+When using `@Dispatch an Agent` in a `@Work Grove`, the `@Agent - Orchestrator` puts `-C "<work grove path>"` immediately after `pycli` in `@Dispatch an Agent Py Script Wrapper - Use`.
+
 ---
 
 ## Dispatch Brief
 
 The `@Agent - Orchestrator - Dispatch Brief` sets out the scope of the work and what `@The User` has decided about it.
 
+When assigning a `@Work Grove` through a `@Coding Agent Harness`, the `@Agent - Orchestrator` gives the child the full path and says whether it is a `@Trial Work Grove`. The brief tells the child to use that path under `@Work Grove Standard - Working Inside` starting with `@Prepare an Agent`.
+
 ### What a `@Concept Reference` Can Say
 
-An `@Agent - Subagent` can follow a `@Concept Reference` because `@Prepare an Agent` gives it the current instructions and it has the same tools as its parent. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
+An `@Agent - Subagent` can follow a `@Concept Reference` because `@Prepare an Agent` gives it the current instructions and it has the same `@Grove` tools as its parent. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
 
 ### Findings and Evidence
 

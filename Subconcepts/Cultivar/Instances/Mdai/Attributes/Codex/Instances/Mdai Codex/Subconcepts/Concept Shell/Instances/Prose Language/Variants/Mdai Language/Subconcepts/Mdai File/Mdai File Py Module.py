@@ -22,9 +22,6 @@ from concept_reference_py_module import (
 
 
 # The canonical `.mdai` suffix, owned here per `@Mdai File Py Module Wrapper - MDAI_SUFFIX` — file-ness is file domain.
-# Python has no partial import, so `from mdai_file_py_module import
-# MDAI_SUFFIX` executes this whole module; that is why `@Grove Version Control`
-# is imported lazily, inside `write`.
 MDAI_SUFFIX = ".mdai"
 
 NO_LINT_DIRECTIVE = "<!-- mdai-no-lint -->"
@@ -118,9 +115,9 @@ def _read_key_block(lines: Sequence[str]) -> tuple[MdaiKeyLine, ...]:
 	return tuple(key_lines)
 
 
-def _normalize_address(value: str) -> str:
+def normalize_mdai_heading(mdai_heading: str) -> str:
 	# `@Concept Reference Standard - Resolution`: a `@Concept Reference` in an `@Mdai Heading` matches by its name.
-	return CONCEPT_REFERENCE_RE.sub(r"\1", value).strip().casefold()
+	return CONCEPT_REFERENCE_RE.sub(r"\1", mdai_heading).strip().casefold()
 
 
 def _is_blank(line: str) -> bool:
@@ -790,12 +787,12 @@ def _match_child(
 ) -> MdaiHeadingNode | None:
 	if not isinstance(mdai_heading, str) or not mdai_heading.strip():
 		raise ValueError("each `@Mdai Heading` of an address must be a nonblank string")
-	normalized = _normalize_address(mdai_heading)
+	normalized = normalize_mdai_heading(mdai_heading)
 	children = _concept_reference_children(owner) if fenced else owner._owner_children()
 	matches = [
 		child
 		for child in children
-		if _normalize_address(child._mdai_heading) == normalized
+		if normalize_mdai_heading(child._mdai_heading) == normalized
 	]
 	if len(matches) > 1:
 		raise MdaiAmbiguousAddressError(
@@ -857,11 +854,11 @@ def _validate_written_mdai_heading(
 			f"{_ADDRESS_DELIMITER!r} is the address delimiter and cannot "
 			"appear in an `@Mdai Heading`"
 		)
-	normalized = _normalize_address(clean)
+	normalized = normalize_mdai_heading(clean)
 	for sibling in siblings:
 		if sibling is existing:
 			continue
-		if _normalize_address(sibling._mdai_heading) == normalized:
+		if normalize_mdai_heading(sibling._mdai_heading) == normalized:
 			raise ValueError(
 				f"a sibling `@Mdai Heading` already matches {clean!r} "
 				"case-insensitively"
@@ -1070,12 +1067,6 @@ def _flatten_chunks(chunks: Sequence[list[str]]) -> list[str]:
 	return lines
 
 
-def _mdai_heading_node_lines(node: MdaiHeadingNode) -> list[str]:
-	chunks: list[list[str]] = []
-	_extend_mdai_heading_chunks(node, chunks=chunks, revision=None)
-	return _flatten_chunks(chunks)
-
-
 def _build_region(
 	lines: Sequence[str], *, line_offset: int | None, strict: bool
 ) -> list[object]:
@@ -1126,29 +1117,6 @@ def _same_destination(*, loaded: Path | None, target: Path) -> bool:
 		return loaded.resolve() == target.resolve()
 	except OSError:
 		return loaded == target
-
-
-def _validate_commit_message_shape(message: str) -> None:
-	if not isinstance(message, str) or not message.strip():
-		raise ValueError(
-			"a commit message must be a nonblank string naming the "
-			"operation and the affected handle"
-		)
-
-
-def _validate_repository_membership(target: Path) -> None:
-	# `commit_writeset` adds every path relative to
-	# `py_bootstrap.GROVE_FOLDER_ROOT`; a path outside it would fail deep inside
-	# that call with a bare `Path.relative_to` `ValueError`. Checking here,
-	# before any byte touches the destination, keeps the write/commit
-	# door's own typed failure and never leaves a partial write behind it.
-	root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
-	resolved = target.resolve()
-	if not resolved.is_relative_to(root):
-		raise ValueError(
-			f"{target} is outside the repository at {root}; a committed "
-			"write must target a path the `@Grove` tracks"
-		)
 
 
 def _atomic_replace_file(target: Path, *, data: bytes) -> None:
@@ -1386,21 +1354,14 @@ class MdaiFile(_MdaiNodeOwner):
 		self,
 		*,
 		path: Path | str | None = None,
-		commit: str | None = None,
 		force: bool = False,
-	) -> str | None:
+	) -> None:
 		target = Path(path) if path is not None else self._path
 		if target is None:
 			raise ValueError(
 				"write needs an explicit path or a document loaded/created "
 				"with one"
 			)
-
-		# The message and the `@Version Control Repository` are validated before the write: a bad commit door never
-		# touches the destination.
-		if commit is not None:
-			_validate_commit_message_shape(commit)
-			_validate_repository_membership(target)
 
 		if not force:
 			self._check_write_conflict(target)
@@ -1414,22 +1375,6 @@ class MdaiFile(_MdaiNodeOwner):
 		# succeeded.
 		self._path = target
 		self._source_digest = _sha256_hex(encoded)
-
-		if commit is None:
-			return None
-
-		# Lazy so a bare `import mdai_file_py_module` -- and, through it,
-		# `MDAI_SUFFIX` -- does not load the dependencies of
-		# `@Grove Version Control`.
-		import grove_version_control_py_module
-
-		try:
-			sha = grove_version_control_py_module.commit_writeset([target], message=commit)
-		except Exception:
-			self._synchronize_from_disk(target)
-			raise
-		self._synchronize_from_disk(target)
-		return sha
 
 	def _check_write_conflict(self, target: Path) -> None:
 		# A path-loaded document writing back to its own loaded path
@@ -1454,25 +1399,6 @@ class MdaiFile(_MdaiNodeOwner):
 				f"{target} already exists; pass force=True to overwrite "
 				"generated output"
 			)
-
-	def _synchronize_from_disk(self, target: Path) -> None:
-		raw = target.read_bytes()
-		fresh = MdaiFile._parse(
-			raw.decode("utf-8"), path=target, digest=_sha256_hex(raw)
-		)
-		self._mdai_file_title = fresh._mdai_file_title
-		self._definition = fresh._definition
-		self._mdai_preamble_extra = fresh._mdai_preamble_extra
-		self._mdai_file_title_span = fresh._mdai_file_title_span
-		self._mdai_preamble_extra_spans = fresh._mdai_preamble_extra_spans
-		self._source_text = fresh._source_text
-		self._source_lines = fresh._source_lines
-		self._directive = fresh._directive
-		self._blocks = fresh._blocks
-		self._path = fresh._path
-		self._source_digest = fresh._source_digest
-		self._adopt_blocks()
-		self._bump_revision()
 
 	def _owner_document(self) -> MdaiFile:
 		return self
@@ -1725,11 +1651,11 @@ def _match_child_at_level(
 ) -> MdaiHeadingNode | None:
 	if not isinstance(mdai_heading, str) or not mdai_heading.strip():
 		raise ValueError("the address of an `@Mdai Table` must be a nonblank string")
-	normalized = _normalize_address(mdai_heading)
+	normalized = normalize_mdai_heading(mdai_heading)
 	matches = [
 		child
 		for child in node._children
-		if child._level == level and _normalize_address(child._mdai_heading) == normalized
+		if child._level == level and normalize_mdai_heading(child._mdai_heading) == normalized
 	]
 	if len(matches) > 1:
 		raise MdaiAmbiguousAddressError(
@@ -1748,7 +1674,7 @@ def _canonical_column_order(mdai_table_node: MdaiHeadingNode) -> list[str]:
 	row_level = mdai_table_node._level + 1
 	for row in _mdai_table_level_children(mdai_table_node, level=row_level):
 		for col in _mdai_table_level_children(row, level=row_level + 1):
-			norm = _normalize_address(col._mdai_heading)
+			norm = normalize_mdai_heading(col._mdai_heading)
 			if norm not in seen:
 				seen.add(norm)
 				order.append(col._mdai_heading)
@@ -1764,14 +1690,14 @@ def _placement_anchor(
 	# reordered -- an unrelated `set` does not repair unrelated malformed
 	# order.
 	canonical = _canonical_column_order(mdai_table_node)
-	index_map = {_normalize_address(entry): i for i, entry in enumerate(canonical)}
-	normalized_name = _normalize_address(name)
+	index_map = {normalize_mdai_heading(entry): i for i, entry in enumerate(canonical)}
+	normalized_name = normalize_mdai_heading(name)
 	if normalized_name not in index_map:
 		return None
 	target_index = index_map[normalized_name]
 	row_level = row_node._level + 1
 	for column in _mdai_table_level_children(row_node, level=row_level):
-		column_index = index_map.get(_normalize_address(column._mdai_heading))
+		column_index = index_map.get(normalize_mdai_heading(column._mdai_heading))
 		if column_index is not None and column_index > target_index:
 			return column._mdai_heading
 	return None
@@ -2081,7 +2007,7 @@ def _scan_one_mdai_table(mdai_table_node: MdaiHeadingNode) -> list[MdaiFinding]:
 				span=_current_span(child),
 			))
 			continue
-		norm = _normalize_address(child._mdai_heading)
+		norm = normalize_mdai_heading(child._mdai_heading)
 		if norm in seen_rows:
 			findings.append(MdaiFinding(
 				code="table-duplicate-row",
@@ -2136,7 +2062,7 @@ def _scan_one_row(row_node: MdaiHeadingNode) -> list[MdaiFinding]:
 				span=_current_span(child),
 			))
 		else:
-			norm = _normalize_address(child._mdai_heading)
+			norm = normalize_mdai_heading(child._mdai_heading)
 			if norm in seen_columns:
 				findings.append(MdaiFinding(
 					code="table-duplicate-column",
@@ -2174,7 +2100,7 @@ def _scan_column_order(
 		level = row._level + 1
 		names = [c._mdai_heading for c in _mdai_table_level_children(row, level=level)]
 		row_col_orders.append(names)
-		row_col_norms.append([_normalize_address(n) for n in names])
+		row_col_norms.append([normalize_mdai_heading(n) for n in names])
 
 	pair_row_index: dict[tuple[str, str], int] = {}
 	for row_idx, col_order in enumerate(row_col_norms):
@@ -2737,7 +2663,7 @@ def _collect_own_mdai_headings(
 ) -> None:
 	for token in _scan_mdai_elements(lines):
 		if isinstance(token, _ScannedMdaiHeading):
-			found.add((token.level, _normalize_address(token.mdai_heading)))
+			found.add((token.level, normalize_mdai_heading(token.mdai_heading)))
 	for _opened_at, content in _mdai_fences(lines):
 		_collect_own_mdai_headings(content, found=found)
 
@@ -2762,7 +2688,7 @@ def _scan_own_mdai_heading_mentions(document: MdaiFile) -> list[MdaiFinding]:
 			mdai_heading = match.group(2).strip()
 			if _PLACEHOLDER_MDAI_HEADING_RE.search(mdai_heading):
 				continue
-			if (level, _normalize_address(mdai_heading)) in mdai_headings:
+			if (level, normalize_mdai_heading(mdai_heading)) in mdai_headings:
 				continue
 			findings.append(MdaiFinding(
 				code="concept-reference-own-heading-missing",
@@ -2795,7 +2721,7 @@ def _scan_sibling_group(
 				span=_current_span(node),
 			))
 		else:
-			normalized = _normalize_address(node._mdai_heading)
+			normalized = normalize_mdai_heading(node._mdai_heading)
 			if normalized in seen:
 				findings.append(MdaiFinding(
 					code="heading-duplicate",

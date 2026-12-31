@@ -12,7 +12,7 @@ import make_a_landing_py_module
 
 ## make_a_landing
 
-`make_a_landing` creates a `@Landing` from the current commit in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the full `@Quality Gate`, requires a verdict for the commit it reviewed and checks again that nothing changed during the run.
+`make_a_landing` creates a `@Landing` from the current commit in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the full `@Quality Gate`, requires a verdict for the commit it reviewed and checks again that nothing changed during the run.
 
 If the list of remotes cannot be read, `make_a_landing` refuses before installation or any push.
 
@@ -82,7 +82,7 @@ None
 
 The result includes `ok`, `status`, `version_control_branch`, `staging_branch`, `head`, `waiting` and any additional fields listed for that status in `@Make a Landing Py Script Wrapper - Status Table`. For a `@Landing - Remote Landing`, the result also includes the fields in `@Make a Landing Py Script Wrapper - Returns - The Remote`.
 
-`version_control_branch` is null when the folder has no `@Version Control Branch` open. Both `staging_branch` and `head` are commit IDs. The `waiting` list gives the commit id in `sha` and title in `subject` for each commit missing from the `@Staging Branch`, newest first.
+`version_control_branch` is null when the folder has no `@Version Control Branch` open. Both `staging_branch` and `head` are commit IDs. The `waiting` list gives the `commit` and `title` of each commit missing from the `@Staging Branch`, newest first.
 
 On `landed`, `staging_branch` identifies the `@Landing` commit and `name` identifies the `@Staging Changeset`. On refusal, `ok` is false and the result includes a `reason` suitable to read aloud.
 

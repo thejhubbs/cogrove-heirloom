@@ -28,7 +28,7 @@ list[quality_gate_py_module.Check]
 
 ### pytest
 
-`full`. Run `python -m pytest` in the temporary copy with its own `@Version Control Repository` at the chosen commit. Give npm a copy of the installed packages so `@Check a Grove` can inspect them in place.
+`full`. Run `python -m pytest` in the temporary copy with its own `@Version Control Repository` at the chosen commit. Give npm a copy of the installed packages so `@Dependency - Inspection` can inspect them in place.
 
 `pytest-xdist` assigns whole files to at most four workers. Each file stages its shared scenario once. Set `PYTEST_XDIST_AUTO_NUM_WORKERS=0` to run in one process.
 

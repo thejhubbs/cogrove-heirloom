@@ -28,7 +28,6 @@ At `@Grove Maturity - Pre-Alpha` the `@Heirloom` was the only `@Grove` in use he
 
 - In `#### 1a. Feedback Before a Commit`, does waiting for a commit hold up an author?
 - In `#### 1b. Committing a Repair`, how would an author commit a fix if the command itself broke?
-- Check `### 4d. A Python Minimum That Names a Patch` when a declaration needs one.
 - Try `### 7a. A Job Started by the Operating System` on `@Mac OS`.
 
 Reconsider the cost of waiting if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
@@ -71,9 +70,9 @@ If a commit breaks `@Commit a Writeset` itself, saving the repair still leaves t
 
 ### 2. What the Memory Names
 
-`@The User` sees `@StigmergicAI` as the memory of the `@Grove`. Following `@Cultivar - Uses` when removing a tool is the maintenance they expect. `@StigmergicAI - Uses` leads us to the work on `@DaySteward`. The names on the cards lead to the calendar lesson in `@Record as a System Term - Earns Its Place` and the sign-in precaution in `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Connect It`.
+`@The User` sees `@StigmergicAI` as the memory of the `@Grove`. Following `@Cultivar - Uses` when removing a tool is the maintenance they expect. `@StigmergicAI - Introduces CoGrove Dependencies - Cultivars` leads us to the work on `@DaySteward`. The names on the cards lead to the calendar lesson in `@Record as a System Term - Earns Its Place` and the sign-in precaution in `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Connect It`.
 
-At `89adf11a` we removed `@DaySteward` in a test copy. We kept the calendar lesson with a made-up provider and referred to an earlier trial by commit. Removing the calendar requirements also called for a new Python lock. Removing `@Web Builder` in another copy meant revisiting the vocabulary and the route example under `### What a Request Sees`. `@GroveHost Site - Depends On - Python Packages` still needed the same libraries. Both copies installed and passed the fast `@Quality Gate`.
+At `89adf11a` we removed `@DaySteward` in a test copy. We kept the calendar lesson with a made-up provider and referred to an earlier trial by commit. Removing the calendar requirements also called for a new Python lock. Removing `@Web Builder` in another copy meant revisiting the vocabulary and the route example under `### What a Request Sees`. `@GroveHost Site - Introduces Py Dependencies - Python Packages` still needed the same libraries. Both copies installed and passed the fast `@Quality Gate`.
 
 ---
 
@@ -97,13 +96,15 @@ At `89adf11a` we copied `GroveDb Data.mdai` into `Drafts/GroveDb Data/` beside i
 
 ### 3d. Advice From a Draft
 
-At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. `@Check a Grove` now recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. The former `Check a Grove` workflow recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+
+`@CoGrove IDE Extension - Introduces MachineAI Dependencies` now gives the line that installs the extension, so its `package.json` has no say in the advice.
 
 ### 4a. A Requirement the Author Withdrew
 
-At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Language`. The other saved Vitest `^5.1.0` in `@Ts Gate`. `@Install Dependencies - Choosing Versions` read both. The first author ran `pycli install_dependencies_py_script --resolve npm` and committed only `Ts Language.mdai`, `package.json` and `package-lock.json`.
+At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Language`. The other saved Vitest `^5.1.0` in `@Ts Gate`. `@Install Dependencies - What the Author Commits` read both. The first author ran `pycli install_dependencies_py_script --resolve npm` and committed only `Ts Language.mdai`, `package.json` and `package-lock.json`.
 
-The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version.
+The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version. The files that `--resolve files` writes can take in another author's saved request in the same way.
 
 The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@Should Artifacts Be Allowed to Customize Packages` covers declarations in an `@Artifact`. Both here were shared.
 
@@ -111,15 +112,19 @@ The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf1
 
 We staged an edit to `README.md`, saved a second edit there and staged an edit elsewhere. `@Commit a Writeset` took both edits to the named file and left the other path staged. Under `@Commit a Writeset - Promises - Names What Stands in the Way`, how can a path tell us who wrote each change?
 
+In `@Unrelated Edits During a Merge` the authors worked on separate paths. Aborting the merge erased the other author's staged edit from disk.
+
 ### 4c. A Draft Replaced During Installation
 
 At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge result with `.python-version` already edited. Installation replaced `3.14.4` with `3.14` and returned `left_changed: []`. That list omits paths already changed when installation started. In separate trials installation also replaced drafts of `.nvmrc`, `.gitignore` and `.ignore`.
 
-At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
+At `bbf59f65` we saved `3.14.4` in all the places under `@Py - Python Minimum`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
+
+`@Rewrite the Dependency System` settled the cause. An install now leaves every `@Version Control - Tracked` file as it is, so it cannot replace a draft of one. Only `--resolve` writes such files. A saved or staged draft of a lockfile stops the resolution that writes the lockfile, even when the saved file matches the commit. A draft of any other file is written over where it differs from the declarations, and saving the minimum in `@Py Language` keeps it. `@Install Dependencies Py Module Test` tries those cases.
 
 ### 4d. A Python Minimum That Names a Patch
 
-We simulated a minimum of `3.14.3`. Under `@Check a Grove - Checks - commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. When a declaration first needs a particular patch, can both checks agree on which Python may run the commit?
+We simulated a minimum of `3.14.3`. Under `@MachineAI - Commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. In `@Py CLI Py Module Test` and `@Command Py Module Test` both checks now refuse `3.14.1` for this requirement. The launcher accepts `3.14.3` and `3.15.0`.
 
 ### 5a. A Retry That Fails Again
 
@@ -127,19 +132,19 @@ When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller
 
 At `05996fbe` we ran `pycli install_what_arrived_py_script`. During installation we committed a rename of `--concepts` to `--participants` in both the caller and the step it starts. The earlier caller sent the old option to the new step. `@Install What Arrived` exited with zero, reported `ok` as false and suggested the rejected option again. The full call without options worked before and after the change.
 
+`@Plant a Work Grove` now also asks the target commit to choose its steps. Before and after `b8f46a5f`, the check uses different commands. In both directions the earlier and later installers returned all twelve checks, including after a simulated package failure. If a commit changes again during installation, `@Install What Arrived` now gives the full call without options as the retry. The steps still say which calls failed.
+
 ### 5b. A Daily Job That Has Had Its Turn
 
 At `26a44ce7` we gave `@GroveCron Tick` a test clock and a daily job that read `README.md`. After the tick chose the job we committed a rename of `--key` to `--label` in the `@Cron Schedule` and `@Assemble Files`. The new reader rejected the old arguments. A minute later the corrected job was `not-due`. It succeeded the next day. Would a later run still do the work we needed that day?
-
-### 5c. A Commit That Introduces Its Own Hook
-
-At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. The `@Artifact` files stayed intact. Which writeset should first use a new hook?
 
 ### 6a. A Symbolic Link to a Page
 
 `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows `latest.html` to point to `index.html` beside it. At `05996fbe` and `63bf6684` the page reader served both names. The launcher copied only regular files. `@Quality Gate Py Module` tried to read the omitted link and both tiers stopped before the first check.
 
 At `89adf11a` the checks passed until we committed the link. Deleting it on disk left them unable to start until we committed the deletion. We found no tracked symbolic link in the release. At `00f54bcf`, `@The User` left the rule open until we need one.
+
+`@Quality Gate Py Module` now reads each file as the commit holds it. A committed link reaches the checks as a file that holds the path of its target. Which links are allowed is still open.
 
 ### 6b. Two Writers for the Editor Map
 
@@ -181,15 +186,19 @@ In a `@Trial Work Grove`, we saved a second copy of `CoGrove IDE Index Ts Module
 
 ### The First Call After an Update
 
-Under `@Py CLI - Starting a New Call`, each new job or restarted service chooses again. At `05996fbe`, `@Install What Arrived Py Module Test` gave the new installer an option the earlier caller had never seen. The full call succeeded. In a separate trial `@Sync a Grove` installed from the lock in a copy missing both `.venv` and `node_modules`. The step with `--concepts` needs those packages first. `@Plant a Work Grove` reaches that step through `@Install What Arrived Py Module`. `@Create a Grove` calls it after `@Create a Grove - Steps - Move Test`.
+Under `@Py CLI - Starting a New Call`, each new job or restarted service chooses again. At `05996fbe`, `@Install What Arrived Py Module Test` gave the new installer an option the earlier caller had never seen. The full call succeeded. In a separate trial `@Sync a Grove` installed from the lock in a copy missing both `.venv` and `node_modules`. The step with `--concepts` needs those packages first. `@Plant a Work Grove` and `@Create a Grove` reach that step through `@Install What Arrived Py Module`.
 
 In `@Start a Session Py Module Test`, a warning changed along with `@Start a Session Skill`. Under `@Start a Session Py Module Wrapper - read_after_update`, we got both changes even when the update replaced `.venv`. When the new process could not start, the opening still read the new instructions through `@Version Control`. In `@Sync Heirloom Py Module Test`, the updated copy identified a new missing `@Artifact` and the earlier caller could tell which warning was already there.
 
-A held step gave exit code zero with `ok` false. An interruption gave no report. Both kept the merge result. Under `@Install What Arrived - What Is Left Is Said`, look for the step to retry or run the full installation when the report is missing. A second sync can say `current` while services are still down.
+A held step gave exit code zero with `ok` false. An interruption gave no report. Both kept the merge result. Under `@Install What Arrived - What Is Left Is Said`, look for the step to retry. Where the report is missing, the next update finishes the installation and gives it, as `@Install What Arrived - After an Update Was Cut Off` describes.
 
 ### What a Request Sees
 
 `@The User` included every page and route served by `@GroveHost`. Each request takes the latest commit in the serving copy. A commit in a development copy leaves the deployed copy alone. Revisit if someone needs to commit in the serving copy while keeping an earlier version online.
+
+`@Sync a Remote Machine Skill Wrapper` offers that assurance if an update cannot proceed. `@Sync a Remote Machine Skill` advances the serving copy before installation. If installation fails, `@Install What Arrived - What Is Left Is Said` keeps the new commit. In `@GroveHost Program Py Module Test`, when the new commit requires a package the listener lacks, the next request gets a 503.
+
+Someone visiting the site counts on the working version staying available. Someone correcting a release counts on the next request using the commit in the serving copy. When does the new release take over if installation stops halfway?
 
 Hold a reply open across a commit. On the same browser connection, the next request should get the new version while the earlier reply finishes on the old one. Reusing Caddy's connection to the earlier server once sent both requests there. Caddy now opens a connection to `@GroveHost Program Standard - Service - The Listener` for each request. Check `@GroveHost Site Standard - Served Where It Sits` for pages and `@Web Builder Route Server - A Route Runs as the Grove Stands` for routes.
 
@@ -197,13 +206,13 @@ Hold a reply open across a commit. On the same browser connection, the next requ
 
 Two authors added different packages and both kept Uvicorn at `0.54.0`. Resolving the combined requirements afresh gave `0.58.0`. Both installed. At `@Grove Maturity - Pre-Alpha`, `@The User` chose the trial under `@Grove Version Control Standard - Package Choices in a Merge`. Compare with both parents. Reconsider an automatic check if the review regularly comes too late to preserve a choice.
 
-Starting at Python `3.14.4`, one author lowered the minimum to `3.14.1` and another added a requirement for `3.14.3`. The merge kept `3.14.1` without a conflict. `@Install What Arrived` wrote `3.14.3` and named both files in `left_changed`. `@Make a Landing` refused the stale commit until we committed the correction. Reconsider checking before the merge if the wait costs a copy the use of its tools.
+Starting at Python `3.14.4`, one author lowered the minimum to `3.14.1` and another added a requirement for `3.14.3`. The merge kept `3.14.1` without a conflict. The install of that time wrote `3.14.3`, and `@Make a Landing` refused the stale commit until we committed the correction. An install now stops after such a merge, names both files and the command that writes them and leaves the packages as they were. Reconsider checking before the merge if the wait costs a copy the use of its tools.
 
-Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install Dependencies - Recommended Extensions` can rebuild the editor list in each copy. Preserve the author's explanation beside the minimum in `pyproject.toml`. See `### 4c. A Draft Replaced During Installation` before relying on `left_changed`. A path already edited can be absent. At `cdb4c40e`, another author's moves during installation appeared there too. Compare the files before attributing a change to the installer.
+Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install Dependencies` can rebuild the list under `@IDE Extension Management - Recommendations` in each copy, and `--resolve files` the files that follow from the declarations. Preserve the author's explanation beside the minimum in `pyproject.toml`.
 
 ### One Installation Across Calls
 
-Under `@Install Dependencies - While Packages Are in Use`, calls can share an installation while the versions agree. A change waits for the last call. In an isolated `@Heirloom`, the last reply finished on Uvicorn `0.54.0` and the first new reply used `0.58.0` throughout. Reconsider a second installation if a `@Grove` needs to keep accepting work during the wait.
+Under `@Dependency - While Packages Are in Use`, calls can share an installation while the versions agree. A change waits for the last call. In an isolated `@Heirloom`, the last reply finished on Uvicorn `0.54.0` and the first new reply used `0.58.0` throughout. Reconsider a second installation if a `@Grove` needs to keep accepting work during the wait. If a commit changes the chosen versions while an install fetches them, the install stops and the next one takes the newer versions. `@Install Dependencies Py Module Test` keeps that case.
 
 At `facbff4f` the page reader and listener on `@WSL OS` kept serving from their earlier instructions. One restart each put both under the same lock. We checked both pages against their commits through Caddy.
 

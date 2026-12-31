@@ -6,7 +6,7 @@
 
 ## Local Files
 
-The index holds the changes prepared for a commit. `@Version Control - Commit` prepares the named paths and commits those paths alone. When that commit fails, the paths stay prepared until a caller takes them back through `@Version Control Py Module Wrapper - unstage_paths`. Work already in the index can block a merge even when the incoming work leaves those files alone.
+The index holds the changes prepared for a commit. `@Version Control - Commit` prepares the named paths and commits those paths alone. When that commit fails or is stopped, the paths it prepared leave the index again, unless another `git` holds the index at that moment. Work already in the index can block a merge even when the incoming work leaves those files alone.
 
 A merge writes an incoming file over an ignored one at the same path without a word. `--no-overwrite-ignore` prevents that only in a fast-forward, so `@Version Control Merge Py Module Wrapper - begin_merge` looks for such a file before it opens a merge.
 
@@ -88,6 +88,10 @@ To verify a clone, compare `git rev-parse --show-toplevel` with the intended fol
 
 In the receiving folder, `git fetch origin "<name>"` brings over the named version. Only after that succeeds, read its full id with `git rev-parse FETCH_HEAD` and the local id with `git rev-parse HEAD`. Keep both ids for the review. `git log --oneline <local>..<incoming>` lists the incoming work and `git show "<incoming>:<path>"` reads a file there.
 
+### Check for Changes to Tracked Files
+
+`git status --porcelain=v1 --untracked-files=no` lists changes to `@Version Control - Tracked` files, both in the index and on disk. Only exit 0 with no output means there are no such changes.
+
 ### Advance the Open Folder
 
 For the update in `@Sync a Remote Machine`, check that `git branch --show-current` names the intended line of work and `git rev-parse HEAD` still gives the local id reviewed. Check that `git merge-base --is-ancestor <local> <incoming>` succeeds. With those checks settled, `git merge --ff-only --no-overwrite-ignore <incoming>` advances to the reviewed id. Verify the new id with `git rev-parse HEAD`.
@@ -122,11 +126,11 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 ## Configuration
 
-`@Git - Depends On` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
+`@Git - Introduces MachineAI Dependencies` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
 
-`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies - Assets Table - Gitignore` and `@Install Dependencies - Assets Table - Ignore` identify the files that `@Install Dependencies` writes from `@Version Control Py Module Wrapper - ignore_files`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
+`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`, and `@Version Control - Ignore Files` the exclusions in `.gitignore`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
 
-The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
+The `git` and `git identity` findings under `@Grove Version Control - Repository Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
 The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The `git config` lines in the file for `@Remote Quality Gate`, identified by `@Version Control Forge - Reach`, give the tests a name, email and default line of work.
 
@@ -136,9 +140,9 @@ The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Mo
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### `@Command`s
 

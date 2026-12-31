@@ -24,4 +24,4 @@ The peer `@Cultivar` uses `@Set Up a Grove - Provides a Heading Hook - Takes Par
 
 ## Uses
 
-The peer `@Cultivar` lists `@DaySteward` under `@Cultivar - Uses`. The source `@Artifact` names the peer, so list the peer under `@DaySteward - Uses` in the `@Grove` that files the source.
+The peer `@Cultivar` lists `@DaySteward` under `@Cultivar - Uses`. The source `@Artifact` names the peer, so list the peer under `@DaySteward - Introduces CoGrove Dependencies - Cultivars` in the `@Grove` that files the source.

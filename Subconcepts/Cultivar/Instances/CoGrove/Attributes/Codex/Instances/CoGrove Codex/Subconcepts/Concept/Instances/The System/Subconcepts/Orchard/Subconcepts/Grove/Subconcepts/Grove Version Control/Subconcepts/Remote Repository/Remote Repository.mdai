@@ -52,11 +52,7 @@ The token never appears on a `@Command - Line`, in the output of a `@Py Script` 
 
 ---
 
-## Checks Its Requirements
-
-`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
-
-### forge sign-in (fail on error)
+## Forge Sign-In
 
 `@Forge Authentication` checks the sign-in described in `@Remote Repository - The Token`. A failed sign-in gives a `warn` with the `@Command - Line` to sign in. A `@Grove` with no `@Remote Repository`, and the `@Heirloom`, which lands nothing, sign in to nothing.
 

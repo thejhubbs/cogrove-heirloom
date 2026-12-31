@@ -1,0 +1,211 @@
+# MachineAI Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import machineai_py_module
+```
+
+---
+
+## declared_commands
+
+Read `@MachineAI - Commands`. Give each request with its file.
+
+### Use
+
+```
+declared_commands(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Requirement]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
+
+---
+
+## minimum
+
+Give the highest minimum that the shared files ask for under `@MachineAI - Commands` for one program. Use it for a file an author commits.
+
+### Use
+
+```
+minimum(
+	<root>,
+	name=<name>,
+	file=<file>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Description
+
+The name of the program as the request writes it.
+
+##### Required
+
+##### Type
+
+str
+
+#### file
+
+##### Description
+
+The file that will hold the minimum. The error for a missing minimum names the file.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` for a request that could not be read and where no shared file gives a minimum for the program. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
+
+---
+
+## declared_extensions
+
+Read `@MachineAI - IDE Extensions` and check each ID. Give each request with its file.
+
+### Use
+
+```
+declared_extensions(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Requirement]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
+
+---
+
+## declared_ignores
+
+Read `@MachineAI - Version Control` from the shared files. Give one group for each file. Keep Searchable can name only lines its own Ignores fence holds.
+
+### Use
+
+```
+declared_ignores(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[version_control_py_module.IgnoreGroup]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read, including any on an `@Artifact`. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
+
+---
+
+## needs
+
+Give the needs under `@MachineAI - Manages Dependencies`.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

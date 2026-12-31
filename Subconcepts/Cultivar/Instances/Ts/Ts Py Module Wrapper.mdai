@@ -1,0 +1,51 @@
+# Ts Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ts_py_module
+```
+
+---
+
+## PACKAGES
+
+The npm packages in `node_modules/`.
+
+### Type
+
+dependency_py_module.PackageSet
+
+---
+
+## needs
+
+Give the needs under `@Ts - Manages Dependencies`.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

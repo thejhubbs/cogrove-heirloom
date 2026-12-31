@@ -11,7 +11,6 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import concept_py_module
-import create_a_grove_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
@@ -19,6 +18,7 @@ import make_a_landing_py_module
 import start_a_session_py_module
 import start_a_session_py_script
 import prepare_an_agent_py_module
+import py_cli_py_module
 import version_control_py_module
 
 
@@ -88,32 +88,33 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	shelf_count = "Shelf Count"
 	overdue = "A loan of The Long Way Home is three weeks overdue."
 	monkeypatch.setattr(
-		heading_hook_py_module, "collect", lambda hook: [{"concept": shelf_count}, {"concept": "Loan Ledger"}]
+		heading_hook_py_module, "collect", lambda hook, **_: [{"concept": shelf_count}, {"concept": "Loan Ledger"}]
 	)
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=broken))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: [overdue]))
-	assert start_a_session_py_module.collect_problems() == [
+	assert start_a_session_py_module._collect_problems() == [
 		f"`@{shelf_count}` failed: the shelf is locked",
 		overdue,
 	]
 
 
-# The shelf count sends something the opening report cannot print.
-def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
-	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: [object()]))
+# The shelf count sends something the opening report cannot print as lines.
+@pytest.mark.parametrize("given", [[object()], "one loan overdue", None])
+def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch, given: object) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
+	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: given))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: ["three loans overdue"]))
-	failed, other = start_a_session_py_module.collect_problems()
+	failed, other = start_a_session_py_module._collect_problems()
 	assert "Shelf Count" in failed and "problems()" in failed
 	assert other == "three loans overdue"
 
 
 def test_a_failed_search_is_one_warning(monkeypatch) -> None:
-	def broken(hook):
+	def broken(hook, **_):
 		raise OSError("the catalogue is gone")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", broken)
-	assert start_a_session_py_module.collect_problems() == [
+	assert start_a_session_py_module._collect_problems() == [
 		"Could not collect `@Start a Session - Provides a Heading Hook - Raises Problems`. the catalogue is gone"
 	]
 
@@ -128,7 +129,7 @@ def test_a_broken_install_still_gives_the_skill_that_arrived(test_grove: Path, m
 	def fails(*_args: object, **_kwargs: object) -> dict:
 		raise RuntimeError("no .venv in this `@Grove`")
 
-	monkeypatch.setattr(start_a_session_py_module.create_a_grove_py_module, "run_py_script", fails)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", fails)
 	report = start_a_session_py_module._raised_problems()
 	assert report["files"][skill.stem] == skill.read_text(encoding="utf-8")
 	assert report["problems"] == [
@@ -140,7 +141,7 @@ def test_the_problems_stand_when_the_new_skill_cannot_be_read(test_grove: Path, 
 	skill = next(test_grove.rglob("Start a Session Skill.mdai"))
 	skill.unlink()
 	_commit_all(test_grove, message="Remove the instructions")
-	monkeypatch.setattr(start_a_session_py_module, "collect_problems", lambda: ["the oven is off"])
+	monkeypatch.setattr(start_a_session_py_module, "_collect_problems", lambda: ["the oven is off"])
 	report = start_a_session_py_module.read_after_update()
 	assert "files" not in report
 	assert report["problems"][0] == "the oven is off"
@@ -190,8 +191,7 @@ def test_on_the_dev_branch_bring_staging_in_is_run(grove: Path) -> None:
 	_on_staging_branch(grove, rel="m.txt", text="m")
 	payload, warnings = _tend()
 	result = payload["bring_staging_in"]
-	assert result["status"] == "brought_in"
-	assert result["changed"] == ["m.txt"]
+	assert (result["status"], result["files"]) == ("brought_in", 1)
 	assert _head(grove) == _head(grove, ref="staging")
 	assert warnings == []
 
@@ -216,9 +216,10 @@ def test_a_landing_from_the_dev_branch_is_brought_in_by_the_next_start(grove: Pa
 	assert _head(grove) == dev_branch
 	assert _head(grove, ref="staging^2") == dev_branch
 	payload, _ = _tend()
-	assert payload["bring_staging_in"]["status"] == "brought_in"
-	assert payload["bring_staging_in"]["fast_forward"] is True
-	assert payload["bring_staging_in"]["changed"] == []
+	arrived = payload["bring_staging_in"]
+	# The `@Landing` is named, and it changed nothing in the folder it came from.
+	assert (arrived["status"], arrived["files"]) == ("brought_in", 0)
+	assert [landing["title"] for landing in arrived["landings"]] == ["Add d"]
 	assert _head(grove, ref="staging") == _head(grove, ref="dev")
 
 
@@ -349,7 +350,7 @@ def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path, monke
 		return types.SimpleNamespace(problems=lambda: [section["concept"]])
 
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", ledger)
-	raisers = start_a_session_py_module.collect_problems()
+	raisers = start_a_session_py_module._collect_problems()
 	assert {"Loan Ledger", "Shelf Count"} <= set(raisers)
 	assert "Reading Room" not in raisers
 
@@ -371,7 +372,7 @@ def test_problems_and_the_opening_skill_come_from_the_same_new_commit(test_grove
 	_run("worktree", "remove", str(side), root=test_grove)
 	_lend_the_venv(test_grove)
 
-	opened = create_a_grove_py_module.run_py_script("start_a_session_py_script", root=test_grove)
+	opened = py_cli_py_module.run_py_script("start_a_session_py_script", root=test_grove)
 	report = json.loads((test_grove / opened["bundle_path"]).read_text(encoding="utf-8"))
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert "A loan of The Long Way Home is three weeks overdue." in report["warnings"]
@@ -397,12 +398,12 @@ def test_the_first_agent_reads_the_new_promise_and_matching_version(test_grove: 
 	promise = f"# {application.stem}\n\nEvery recipe gives its baking time.\n\n---\n"
 	_on_staging_branch(test_grove, rel=application.name, text=promise)
 	_run("tag", "v0.3", "staging", root=test_grove)
-	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=_installed)
 	report = start_a_session_py_module.start_a_session()
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert report["version"] == "v0.3.0-pre-alpha"
 	payload = prepare_an_agent_py_module.prepare_an_agent()
-	assert payload["files"][application.stem] == promise
+	assert any(isinstance(group, dict) and group.get(application.stem) == promise for group in payload["files"].values())
 	assert application.stem not in report["files"]
 
 
@@ -411,22 +412,23 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 	_on_staging_branch(test_grove, rel="new.txt", text="arrived")
 
 	def install(name: str, *, root, args):
-		if name == "install_dependencies_py_script":
-			_write(root, rel="new.lock", text="new contents")
+		if name == "install_what_arrived_py_script":
+			return {"ok": True, "steps": []}
+		if name == "install_dependencies_py_script" and not args:
 			raise RuntimeError("the package index is down")
-		return {"checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}
+		return {"ok": True, "checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}
 
 	_install_with(monkeypatch, run=install)
 	first = _open(test_grove, capsys=capsys)
 	second = _open(test_grove, capsys=capsys)
 	assert first != second
-	assert json.loads(second.read_text(encoding="utf-8"))["bring_staging_in"]["status"] == "current"
-	result = json.loads(first.read_text(encoding="utf-8"))["bring_staging_in"]
-	assert result["status"] == "unfinished"
-	assert "the package index is down" in result["reason"]
-	assert result["steps"][0]["state"] == "failed"
-	assert result["left_changed"] == ["new.lock"]
-	assert result["findings"] == [{"name": "oven", "status": "warn", "detail": "the oven is off"}]
+	# Both openings say so, since the installation is still to finish.
+	for opening in (first, second):
+		result = json.loads(opening.read_text(encoding="utf-8"))["bring_staging_in"]
+		assert result["status"] == "unfinished"
+		assert "the package index is down" in result["reason"]
+		assert result["steps"][0]["state"] == "failed"
+		assert result["findings"] == [{"name": "oven", "status": "warn", "detail": "the oven is off"}]
 
 
 def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monkeypatch, capsys) -> None:
@@ -442,7 +444,7 @@ def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monke
 	_write(side, rel=f"{_LIBRARY}/New Menu/New Menu.mdai", text="# New Menu\n\n---\n")
 	_commit_all(side, message="Rename the menu")
 	_run("worktree", "remove", str(side), root=test_grove)
-	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=_installed)
 
 	first = _open(test_grove, capsys=capsys)
 	second = _open(test_grove, capsys=capsys)
@@ -485,21 +487,30 @@ def overdue(title: str) -> str:
 
 
 def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> dict:
-	monkeypatch.setattr(start_a_session_py_module, "collect_problems", lambda: raised_problems or [])
+	monkeypatch.setattr(start_a_session_py_module, "_collect_problems", lambda: raised_problems or [])
 	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", start_a_session_py_module.read_after_update)
 	monkeypatch.setattr(start_a_session_py_module, "_tended_codebases_root", lambda: codebases or tmp_path / "none")
 	monkeypatch.setattr(start_a_session_py_module, "_tend_folder", lambda payload, *, warnings: None)
 	return start_a_session_py_module.start_a_session()
 
 
+def _installed(name: str, *, root: Path, args) -> dict:
+	if name == "install_what_arrived_py_script":
+		return {"ok": True, "steps": []}
+	if name == "install_dependencies_py_script" and args == ("--check",):
+		return {"ok": True, "root": str(root), "checks": [{"name": "oven", "status": "ok", "detail": "ready"}]}
+	return {}
+
+
 def _install_with(monkeypatch, *, run) -> None:
-	def stood_in(name: str, **kwargs: object) -> dict:
+	def stood_in(name: str, *, root: Path, args=()) -> dict:
 		if name == "start_a_session_py_script":
 			return start_a_session_py_module.read_after_update()
-		assert name == "install_what_arrived_py_script" and kwargs["args"] == ()
-		return install_what_arrived_py_module.install_what_arrived(root=kwargs["root"], run_in_grove=run)
+		if name == "install_what_arrived_py_script" and not args:
+			return install_what_arrived_py_module.install_what_arrived(root=root)
+		return run(name, root=root, args=args)
 
-	monkeypatch.setattr(create_a_grove_py_module, "run_py_script", stood_in)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stood_in)
 
 
 def _leave_out_the_install(root: Path) -> None:
@@ -583,16 +594,18 @@ def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
 	root.mkdir(parents=True)
 	_run("init", "-q", "-b", first, root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
-	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n")
+	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n/.cache/\n")
 	_commit_all(root, message="root")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
-	bring_staging_in = start_a_session_py_module.bring_staging_in_py_module
 	# The install that follows each merge, which would install into the folder's own `.venv`.
-	monkeypatch.setattr(
-		bring_staging_in.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script",
-		lambda name, *, root, args=(), python=None: {"ok": True, "steps": [], "findings": []},
-	)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", _install)
 	return root
+
+
+# Notes the commit, as the real one does once no step has failed.
+def _install(name: str, *, root: Path, args=()) -> dict:
+	_write(root, rel=".cache/installed-commit", text=_head(root))
+	return {"ok": True, "steps": [], "findings": []}
 
 
 @pytest.fixture
@@ -600,6 +613,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = _grove(tmp_path / "grove", monkeypatch=monkeypatch, first="main")
 	_run("branch", "staging", root=root)
 	_run("switch", "-q", "-c", "dev", root=root)
+	_install("install_what_arrived_py_script", root=root)
 	return root
 
 

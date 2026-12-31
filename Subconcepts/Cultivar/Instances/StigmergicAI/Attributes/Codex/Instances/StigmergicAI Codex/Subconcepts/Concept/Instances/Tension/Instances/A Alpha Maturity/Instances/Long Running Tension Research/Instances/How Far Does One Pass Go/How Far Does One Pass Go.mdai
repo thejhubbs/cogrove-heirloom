@@ -8,23 +8,23 @@ How far should one `@Agent` follow a question on a `@Tension` before leaving the
 
 ### Researched Status
 
-A reader caught a faulty premise
+One change taken back
 
 ### Understanding Status
 
-Open on when to stop
+Open on what counts as one stage
 
 ### Plan Status
 
-Two instructions to compare
+Try successive readers on the same concern
 
 ### Work Status
 
-Deferred
+Testing the stages
 
 ### Status Holds Until
 
-`@The User` has left this question for `@Long Running Tension Research`. So far the handoffs give us little reason to change `@Review a Tension Skill - Goal`. Revisit when stopping short leaves another reader to repeat an investigation, or when going further settles a choice that deserved its own pass.
+Compare what the second reader can question with what the first had to leave unfinished. Reconsider the stopping point if the second reader has to do the same work again or inherits a decision nobody meant to settle.
 
 ---
 
@@ -32,7 +32,7 @@ Deferred
 
 ### Decision
 
-`@The User` wants what we learn to change the card itself. The report of the pass can go.
+`@The User` of the `@Heirloom` chose to try one stage per pass at `@Grove Maturity - Alpha`, even when the pass ends early. Give another `@Agent` a chance to think about the same concern. What the next reader needs goes on the card itself. The report of the pass can go.
 
 ---
 
@@ -49,6 +49,12 @@ A reader who missed the investigation can tell what was tried, where to check th
 ---
 
 ## The Collision
+
+### A Suggestion Became a Rule
+
+At `6a175527`, `@<Shared Rules on Private Settings>` described a warning and suggested a change to one check. At `7850ecd4`, one pass had compared another case, changed `@Cultivar - Uses` and marked the child settled. All the checks passed. `@The User` asked to undo the change. Where could another reader have questioned how far the remedy reached?
+
+`Who Takes the Next Stage.mdai` at `79970074` records what successive readers made of the same concern. For `@Long Running Tension Research`, what difference does the second reader make?
 
 ### Before the Work Landed
 
@@ -68,23 +74,29 @@ Which part of that investigation belongs to the reader who spotted the mistake? 
 
 ## Plan
 
-Try giving the investigator a stopping point they can recognize from their own work. Judge what the investigation left for the next reader by watching what the next reader does.
+Start with the questions in `@Investigate a Tension`. Watch what happens when a question changes shape. In `@Tension Narrative - An Hour Late - One Investigation Becomes Several`, one report can change while the other waits. After a split, what can each child still take for granted? When two cases come together, how much of either plan still holds?
 
 ---
 
 ## Checks
 
+### What Changes Hands
+
+Compare the card each reader got with the one they left. Which case would read differently for the next reader? If two readers both chose `@Investigate a Tension`, what could the second see from where the first left off?
+
+### Compare Two Stopping Points
+
 Give each investigator a separate copy of the `@Grove` at `3418ecfb`. Ask each to investigate and revise `What Remains After the Work Lands.mdai` in that copy. Vary only the instruction about how far to go.
 
-### One Concern
+#### One Concern
 
 Stop once you have followed up on one thing that bothers you and worked the result into the card.
 
-### The Next Reader
+#### The Next Reader
 
 Keep going until your revision makes the next reader's work easier.
 
-### Try Each Card Again
+#### Try Each Card Again
 
 Give each revision to a fresh reader with the same request for one more pass. Leave the first investigator's report behind. What can each reader build on or call into question? What do they have to establish all over again? Can they tell what changed for the parent?
 

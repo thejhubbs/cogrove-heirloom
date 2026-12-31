@@ -12,7 +12,7 @@ A caller asks for a service by the name `@The System` uses for it, such as `Gmai
 
 ## Turned On
 
-A caller can find out which services the chosen harness reports as connected and where `@The User` can manage the connections. If the harness cannot be checked, the caller learns that the answer is unknown.
+A caller names the services it needs and learns which of them the harness under `@Coding Agent Harness - Declaration of Use - Default` has not connected and where `@The User` can turn them on. If the harness cannot be checked, the caller learns that the answer is unknown.
 
 A connection belongs to the person signed in. Access to a particular message or document still depends on what that account can reach.
 
@@ -21,13 +21,3 @@ A connection belongs to the person signed in. Access to a particular message or 
 ## Who Can Use One
 
 An `@Agent` in the harness can use a connector. Where `@Code` itself needs the service, it uses a `@Command` of its own. The `@Grove` keeps no login for a connector.
-
----
-
-## Checks Its Requirements
-
-`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
-
-### connectors (fail on error)
-
-Ask the harness for unattended work under `@Coding Agent Harness - Declaration of Use - Default`. With no connector declared ask nothing. For each missing service under `@Dependency - Connectors`, give `fail` with each declaring file and where to turn the service on in that harness. If no harness is marked or the harness cannot answer, give `warn` and say what went unchecked.

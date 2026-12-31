@@ -1,6 +1,6 @@
 # Claude Code Harness
 
-Anthropic's Claude Code runs an `@Agent` in a terminal through `claude` or through its extension in the `@IDE`.
+Anthropic's Claude Code runs an `@Agent` through its extension in the `@IDE` or through `claude` for a `@Coding Agent Harness Headless Run`.
 
 ---
 
@@ -70,11 +70,7 @@ You can ask for a short explanation, the evidence behind a result or a summary o
 
 ### `@AI Chat` Links
 
-An `@AI Chat - Link` can carry a prompt of up to 5,000 characters. `@AI Chat` marks the prompt as coming from an external link.
-
-A link into the `@IDE` goes through `@IDE Launch` to the `@Claude Code Harness` extension. The extension opens `@AI Chat` with the prompt filled in.
-
-`@Claude Code Harness` registers `claude-cli://` the first time someone sends a prompt in an `@AI Session` with `claude` in the terminal. The terminal link will not work for `@The User` if they have used only the extension.
+A `@Coding Agent Harness IDE Chat Link` can carry a prompt of up to 5,000 characters. The extension opens `@AI Chat` with the prompt filled in and marks it as coming from an external link.
 
 ### Login
 
@@ -128,9 +124,13 @@ An `@AI Chat` opened at the `@Orchard` root or in a `@Folder` that no longer hol
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 .claude/settings.local.json

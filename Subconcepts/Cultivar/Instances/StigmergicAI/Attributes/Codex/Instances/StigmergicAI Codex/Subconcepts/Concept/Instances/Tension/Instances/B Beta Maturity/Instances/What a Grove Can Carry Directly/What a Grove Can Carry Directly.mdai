@@ -60,9 +60,13 @@ What would an author gain by putting Serve Supper directly on Recipe Book?
 
 ## Checks
 
+### Can the Application Ask for What It Needs?
+
+`@Install Dependencies Py Module Test` asks for Python and npm packages on the application, on its `@Grove Charter` and on a file inside a `@Cultivar`. The saved request reaches both providers during resolution. The committed request reaches both during ordinary use. This part works at the root today.
+
 ### Can the Tool Run It?
 
-`@Py Module - Resolver` starts inside packages. `@Py CLI Py Module Wrapper - discover_py_cli_commands` searches wrappers separately and expects the enclosing folder's name. The running copy's folder is named for the commit.
+`@Py Module - Resolver` starts inside packages. `@Py CLI - Dispatch` searches wrappers separately and expects the enclosing folder's name. The running copy's folder is named for the commit.
 
 In a trial that admitted root source files, all eight fast checks passed. Default pytest discovery skipped the test. Running it by name gave `ModuleNotFoundError`. Check the `@Ts Module - Resolver` map and Vitest discovery separately.
 

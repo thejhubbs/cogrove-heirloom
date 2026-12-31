@@ -7,7 +7,6 @@ import coding_agent_harness_ide_extension_py_module as harness_extension
 import daysteward_alert_py_module
 import daysteward_alert_py_script
 import operating_system_notification_py_module
-import user_profile_py_module
 
 _PROMPT = "`@Walk a DaySteward Brief Skill`\nNotes: a & b, \"c\" <d>"
 _BRIEF = {
@@ -22,12 +21,8 @@ def grove(tmp_path, monkeypatch):
 	root = tmp_path / "Tea Shop"
 	root.mkdir()
 	monkeypatch.setattr(daysteward_alert_py_module, "_root", lambda: root)
-	monkeypatch.setattr(user_profile_py_module, "works_in_ide", lambda: True)
 	monkeypatch.setattr(
 		harness_extension, "ide_chat_link", lambda prompt, *, preference: "ide://example/" + prompt.split()[0]
-	)
-	monkeypatch.setattr(
-		coding_agent_harness_py_module, "terminal_chat_link", lambda prompt, *, preference: "term://example/"
 	)
 	return root
 
@@ -143,13 +138,6 @@ def test_an_alert_the_machine_does_not_show_says_why(desktop) -> None:
 	assert daysteward_alert_py_module.fire_alert(_BRIEF) == answer
 
 
-def test_where_the_user_does_not_work_in_the_ide_ai_chat_opens_in_a_terminal(desktop, monkeypatch) -> None:
-	monkeypatch.setattr(user_profile_py_module, "works_in_ide", lambda: False)
-	sent = desktop()
-	daysteward_alert_py_module.fire_alert(_BRIEF)
-	assert sent[0]["opens"] == "term://example/"
-
-
 def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
 	sent = desktop()
 	argv = [
@@ -165,8 +153,8 @@ def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
 	assert sent[0]["opens"] == "ide://example/Walk"
 
 
-# An alert from the command line can direct its prompt to a particular harness.
-def test_a_one_time_harness_preference_reaches_the_link(desktop, monkeypatch) -> None:
+# A new Grove can send the prompt to the chosen extension before anyone fills in a profile.
+def test_a_one_time_harness_preference_reaches_the_ide_before_setup(test_grove, desktop, monkeypatch) -> None:
 	sent = desktop()
 	monkeypatch.setattr(
 		harness_extension, "ide_chat_link", lambda prompt, *, preference: f"ide://{preference}/chat"

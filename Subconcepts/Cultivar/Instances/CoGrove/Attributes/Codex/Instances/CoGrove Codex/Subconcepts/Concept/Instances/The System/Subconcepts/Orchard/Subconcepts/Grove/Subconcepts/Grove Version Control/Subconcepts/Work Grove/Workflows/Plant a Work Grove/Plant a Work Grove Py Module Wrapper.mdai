@@ -14,11 +14,11 @@ import plant_a_work_grove_py_module
 
 Plant the `@Work Grove` named `name` from the `@Staging Branch`. `@Work Grove Py Module Wrapper - work_grove_folder` supplies the path and `@Work Grove Py Module Wrapper - work_grove_branch` supplies the `@Work Grove - Branch`.
 
-Copy `.env` from the `@Grove - Primary`. From one commit of `@Artifact History`, copy each `@Artifact` whose `@Concept` has a `@Folder` in the starting commit. Keep the snapshot for readers and put separate copies in the editable folders.
+Copy `.env` from the `@Grove - Primary`. `@Artifact History Py Module Wrapper - take_snapshot` supplies each `@Artifact` whose `@Concept` has a `@Folder` in the starting commit.
 
 With `trial` set to `True`, plant a `@Trial Work Grove` on the `@Trial Work Grove - Branch` returned by `trial_work_grove_branch`. The `@Grove` at `root` supplies both the starting commit and the files to copy.
 
-If the `@Work Grove` is already registered at that path on the expected `@Version Control Branch`, resume planting and copy missing `@Artifact` files from the original snapshot. Run `install_dependencies_py_script` and `check_a_grove_py_script` in the `@Work Grove` through `@Create a Grove Py Module Wrapper - run_py_script`. Return the fields listed in `@Plant a Work Grove Py Script Wrapper - Returns`.
+If the `@Work Grove` is already registered at that path on the expected `@Version Control Branch`, resume planting and copy missing `@Artifact` files from the original snapshot. Finish through `@Install What Arrived Py Module Wrapper - install_in_updated_grove`, so the copy in the `@Work Grove` chooses the steps. Return the fields listed in `@Plant a Work Grove Py Script Wrapper - Returns`.
 
 ### Use
 
@@ -82,19 +82,17 @@ dict
 
 ### Raises
 
-`plant` raises `PlantAWorkGroveError` before writing anything if `name` is invalid for a `@Work Grove`, the `@Grove - Primary` lacks the `@Staging Branch` needed for an ordinary `@Work Grove`, the expected `@Version Control Branch` exists without its `@Work Grove` or something else occupies the `@Folder`.
+`plant` raises `ValueError` if `name` is invalid for a `@Work Grove`. `plant` raises `RuntimeError` before writing anything if the `@Grove - Primary` lacks the `@Staging Branch` needed for an ordinary `@Work Grove`, the expected `@Version Control Branch` exists without its `@Work Grove` or something else occupies the `@Folder`.
 
-The launcher checks `py_entry.py` at the starting commit before opening a new `@Work Grove`. On a rerun it checks the current commit there. A missing or unrecognized entry raises `PlantAWorkGroveError` before copying settings.
+The launcher checks `py_entry.py` at the starting commit before opening a new `@Work Grove`. On a rerun it checks the current commit there. A missing or unrecognized entry raises `RuntimeError` before copying settings.
 
-`PlantAWorkGroveError` includes the error from any step that fails after the `@Work Grove` exists and explains how to finish by rerunning `plant`. If `check_a_grove_py_script` returns `ok` as false, `plant` reports the result without raising an exception.
+If copying the settings fails after the `@Work Grove` exists, the `RuntimeError` explains how to finish by rerunning `plant`. A step left by `@Install What Arrived` and what the `@Work Grove` still lacks come back in the result without an exception.
 
 ---
 
 ## refresh_artifacts
 
-Refresh the snapshot under `@Land a Work Grove - A Stale Artifact`. Read one committed version from the `@Grove - Primary` for the `@Concept`s now in the `@Work Grove`. Refresh each editable file that still matches the old snapshot.
-
-The old snapshot stays in effect until the copies are ready. If copying fails, repeat the refresh. The next run skips completed copies and leaves edits made between attempts with their authors.
+Refresh the settings of the `@Work Grove` named `name` for `@Land a Work Grove - A Stale Artifact`, with `@Artifact History Py Module Wrapper - refresh_snapshot` and the committed settings of the `@Grove - Primary`.
 
 ### Use
 
@@ -133,7 +131,7 @@ None
 
 ### Returns
 
-The `commit` of `@Artifact History`, paths `refreshed` and paths `kept` because of local edits.
+What `@Artifact History Py Module Wrapper - refresh_snapshot` returns.
 
 #### Type
 
@@ -141,10 +139,4 @@ dict
 
 ### Raises
 
-`PlantAWorkGroveError` outside the named `@Work Grove` or when its snapshot is incomplete. `ValueError` for an invalid name. `RuntimeError` or `OSError` when a read or write fails.
-
----
-
-## PlantAWorkGroveError
-
-`PlantAWorkGroveError` is a `RuntimeError`.
+`ValueError` for an invalid name. `RuntimeError` outside the named `@Work Grove`. `@Artifact History Py Module Wrapper - refresh_snapshot` lists the rest.

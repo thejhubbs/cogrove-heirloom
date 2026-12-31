@@ -1,6 +1,5 @@
 import importlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -8,24 +7,17 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
-import artifact_history_py_module
-import dependency_py_module
 import operating_system_py_module
-import py_lib_py_module
+import operating_system_py_script
 import version_control_py_module
 from concept_py_module import Concept
 from mdai_file_py_module import MdaiFile
-from operating_system_py_module import SystemRecord
+from operating_system_py_module import _SystemRecord
 
 
-def _record(name: str, *, detection: tuple[str, ...] = (), parent: str | None = None) -> SystemRecord:
+def _record(name: str, *, detection: tuple[str, ...] = (), parent: str | None = None) -> _SystemRecord:
 	tests = MdaiFile.from_text(f"# {name}\n\n---\n\n## Detection\n\n" + "\n".join(detection) + "\n")
-	return SystemRecord(
-		name=name,
-		detection=tests.key_block("Detection"),
-		parent=parent,
-		text=f"# {name}\n",
-	)
+	return _SystemRecord(name=name, detection=tests.key_block("Detection"), parent=parent)
 
 
 FAMILY = _record("Family")
@@ -45,7 +37,7 @@ def _names(
 	release: dict[str, str] | None = None,
 	kernel: str = "",
 ) -> tuple[list[str], list[str]]:
-	carried, warnings = operating_system_py_module.resolve_systems(
+	carried, warnings = operating_system_py_module._resolve_systems(
 		RECORDS, environ=environ, platform=platform, release=release or {}, kernel=kernel
 	)
 	return [record.name for record in carried], warnings
@@ -66,11 +58,11 @@ def test_two_matches_share_their_parent_once() -> None:
 
 
 def test_every_test_of_an_instance_must_hold() -> None:
-	assert _names({"VERSION_MARK": "1"}, platform="darwin") == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
+	assert _names({"VERSION_MARK": "1"}, platform="darwin") == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
 
 
 def test_a_blank_variable_is_not_set() -> None:
-	assert _names({"INSIDE_NAME": " "}, platform="linux") == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
+	assert _names({"INSIDE_NAME": " "}, platform="linux") == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
 
 
 def test_a_release_test_holds_when_the_file_gives_the_key_that_value() -> None:
@@ -78,8 +70,8 @@ def test_a_release_test_holds_when_the_file_gives_the_key_that_value() -> None:
 
 
 def test_a_release_test_fails_on_another_value_and_on_a_missing_key() -> None:
-	assert _names({}, platform="linux", release={"ID": "else"}) == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
-	assert _names({}, platform="linux", release={"NAME": "named"}) == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
+	assert _names({}, platform="linux", release={"ID": "else"}) == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
+	assert _names({}, platform="linux", release={"NAME": "named"}) == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
 
 
 def test_a_kernel_test_holds_when_the_release_contains_the_text_in_any_case() -> None:
@@ -90,13 +82,8 @@ def test_a_kernel_test_holds_when_the_release_contains_the_text_in_any_case() ->
 
 
 def test_a_kernel_test_fails_on_another_kernel_and_on_none() -> None:
-	assert _names({}, platform="linux", kernel="6.1.0-generic") == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
-	assert _names({}, platform="linux") == ([], [operating_system_py_module.NO_SYSTEM_DETECTED])
-
-
-def test_the_kernel_release_is_what_the_platform_gives(monkeypatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "platform_release", lambda: "6.1.0-hosted-by-x")
-	assert operating_system_py_module.kernel_release() == "6.1.0-hosted-by-x"
+	assert _names({}, platform="linux", kernel="6.1.0-generic") == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
+	assert _names({}, platform="linux") == ([], [operating_system_py_module._NO_SYSTEM_DETECTED])
 
 
 def test_a_system_with_no_release_file_has_no_field(monkeypatch) -> None:
@@ -104,20 +91,20 @@ def test_a_system_with_no_release_file_has_no_field(monkeypatch) -> None:
 		raise OSError("no release file")
 
 	monkeypatch.setattr(operating_system_py_module, "freedesktop_os_release", missing)
-	assert operating_system_py_module.release_fields() == {}
+	assert operating_system_py_module._release_fields() == {}
 
 
 def test_an_instance_with_no_test_never_matches_by_itself() -> None:
-	carried, warnings = operating_system_py_module.resolve_systems(
+	carried, warnings = operating_system_py_module._resolve_systems(
 		[FAMILY, DISTRO], environ={}, platform="linux", release={}, kernel=""
 	)
 	assert carried == []
-	assert warnings == [operating_system_py_module.NO_SYSTEM_DETECTED]
+	assert warnings == [operating_system_py_module._NO_SYSTEM_DETECTED]
 
 
 def test_an_unknown_test_is_a_warning_and_no_match() -> None:
 	odd = _record("Odd", detection=("arch arm64",))
-	carried, warnings = operating_system_py_module.resolve_systems(
+	carried, warnings = operating_system_py_module._resolve_systems(
 		[odd, OTHER], environ={}, platform="win32", release={}, kernel=""
 	)
 	assert [record.name for record in carried] == ["Other"]
@@ -126,7 +113,7 @@ def test_an_unknown_test_is_a_warning_and_no_match() -> None:
 
 def test_a_release_test_that_names_no_value_is_unknown() -> None:
 	bare = _record("Bare", detection=("release named",))
-	carried, warnings = operating_system_py_module.resolve_systems(
+	carried, warnings = operating_system_py_module._resolve_systems(
 		[bare, OTHER], environ={}, platform="win32", release={"named": ""}, kernel=""
 	)
 	assert [record.name for record in carried] == ["Other"]
@@ -135,7 +122,7 @@ def test_a_release_test_that_names_no_value_is_unknown() -> None:
 
 def test_a_kernel_test_that_names_no_text_is_unknown() -> None:
 	bare = _record("Bare", detection=("kernel",))
-	carried, warnings = operating_system_py_module.resolve_systems(
+	carried, warnings = operating_system_py_module._resolve_systems(
 		[bare, OTHER], environ={}, platform="win32", release={}, kernel="anything"
 	)
 	assert [record.name for record in carried] == ["Other"]
@@ -145,7 +132,7 @@ def test_a_kernel_test_that_names_no_text_is_unknown() -> None:
 # Harbor OS is filed as an `@Instance`, Pier OS as its `@Variant`, and Dock OS as a
 # `@Variant` of Pier OS.
 def test_an_instance_takes_the_one_it_is_a_variant_of_as_its_parent(harbor: Path) -> None:
-	parents = {record.name: record.parent for record in operating_system_py_module.system_records()}
+	parents = {record.name: record.parent for record in operating_system_py_module._system_records()}
 	assert {name: parents[name] for name in _HARBOR} == {
 		"Harbor OS": None,
 		"Pier OS": "Harbor OS",
@@ -165,10 +152,10 @@ def test_detection_follows_the_commit(test_grove: Path, monkeypatch) -> None:
 
 
 def test_the_filed_instances_resolve_under_wsl_on_ubuntu_alone_and_on_windows() -> None:
-	records = operating_system_py_module.system_records()
+	records = operating_system_py_module._system_records()
 	ubuntu = {"ID": "ubuntu"}
 	# A job cron starts under WSL holds none of the variables of a WSL session.
-	under_wsl, warnings = operating_system_py_module.resolve_systems(
+	under_wsl, warnings = operating_system_py_module._resolve_systems(
 		records,
 		environ={},
 		platform="linux",
@@ -177,12 +164,12 @@ def test_the_filed_instances_resolve_under_wsl_on_ubuntu_alone_and_on_windows() 
 	)
 	assert [record.name for record in under_wsl] == ["Ubuntu OS", "Unix OS", "WSL OS"]
 	assert warnings == []
-	alone, warnings = operating_system_py_module.resolve_systems(
+	alone, warnings = operating_system_py_module._resolve_systems(
 		records, environ={}, platform="linux", release=ubuntu, kernel="6.8.0-45-generic"
 	)
 	assert [record.name for record in alone] == ["Ubuntu OS", "Unix OS"]
 	assert warnings == []
-	on_windows, warnings = operating_system_py_module.resolve_systems(
+	on_windows, warnings = operating_system_py_module._resolve_systems(
 		records, environ={}, platform="win32", release={}, kernel="11"
 	)
 	assert [record.name for record in on_windows] == ["Windows OS"]
@@ -191,13 +178,13 @@ def test_the_filed_instances_resolve_under_wsl_on_ubuntu_alone_and_on_windows() 
 
 def _on(monkeypatch, *, platform: str, kernel: str, release: dict[str, str]) -> None:
 	monkeypatch.setattr(sys, "platform", platform)
-	monkeypatch.setattr(operating_system_py_module, "kernel_release", lambda: kernel)
-	monkeypatch.setattr(operating_system_py_module, "release_fields", lambda: release)
+	monkeypatch.setattr(operating_system_py_module, "platform_release", lambda: kernel)
+	monkeypatch.setattr(operating_system_py_module, "_release_fields", lambda: release)
 
 
-# The same detection records serve the session and each feature.
+# The same detection records serve installation and each feature.
 def test_linux_cannot_select_a_family_with_no_matching_record(monkeypatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: [_record("Unix OS")])
+	monkeypatch.setattr(operating_system_py_module, "_system_records", lambda: [_record("Unix OS")])
 	_on(monkeypatch, platform="linux", kernel="6.8.0-generic", release={"ID": "debian"})
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="matches this"):
 		operating_system_py_module.this_system()
@@ -220,6 +207,30 @@ def test_a_process_is_on_the_most_specific_system_that_matches(
 ) -> None:
 	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
 	assert operating_system_py_module.this_system() == system
+
+
+@pytest.mark.parametrize(("platform", "kernel", "release", "expected"), [
+	("linux", "microsoft-standard-WSL2", {"ID": "ubuntu"}, ["WSL OS", "Ubuntu OS", "Unix OS"]),
+	("win32", "11", {}, ["Windows OS"]),
+])
+def test_an_agent_learns_the_system_and_each_parent(
+	monkeypatch, capsys, platform: str, kernel: str, release: dict, expected: list[str],
+) -> None:
+	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
+	assert operating_system_py_script.main([]) == 0
+	assert json.loads(capsys.readouterr().out) == {"detected": expected}
+
+
+@pytest.mark.parametrize(("platform", "release", "reason"), [
+	("unknown", {}, operating_system_py_module._NO_SYSTEM_DETECTED),
+	("darwin", {"ID": "ubuntu"}, "Mac OS, Ubuntu OS"),
+])
+def test_detection_explains_why_it_cannot_choose_one_system(monkeypatch, capsys, platform, release, reason) -> None:
+	_on(monkeypatch, platform=platform, kernel="", release=release)
+	assert operating_system_py_script.main([]) == 1
+	reply = json.loads(capsys.readouterr().out)
+	assert list(reply) == ["error"]
+	assert reason in reply["error"]
 
 
 def test_the_way_of_this_system_is_given_and_a_gap_is_named(monkeypatch) -> None:
@@ -245,7 +256,7 @@ def test_an_unknown_platform_never_gets_a_unix_feature(monkeypatch) -> None:
 
 
 def test_two_siblings_cannot_choose_a_way_by_file_order(monkeypatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: RECORDS)
+	monkeypatch.setattr(operating_system_py_module, "_system_records", lambda: RECORDS)
 	_on(monkeypatch, platform="linux", kernel="", release={})
 	monkeypatch.setenv("INSIDE_NAME", "kitchen")
 	monkeypatch.setenv("VERSION_MARK", "1")
@@ -297,7 +308,7 @@ def test_an_invalid_declaration_cannot_authorize_a_job(test_grove: Path, monkeyp
 
 # A new `@Operating System`, or a new feature, leaves no gap unsaid.
 def test_the_ways_of_each_feature_name_every_operating_system() -> None:
-	systems = {record.name for record in operating_system_py_module.system_records()}
+	systems = operating_system_py_module.system_names()
 	features = sorted(Concept.parse(value="Operating System").collector("Subconcepts").glob("*/* Py Module.py"))
 	assert features
 	for feature in features:
@@ -310,10 +321,10 @@ def test_the_ways_of_each_feature_name_every_operating_system() -> None:
 @pytest.mark.parametrize(
 	("system", "features"),
 	[
-		("Unix OS", ("link", "timer")),
-		("Ubuntu OS", ("link", "timer", "service", "notification")),
-		("WSL OS", ("link", "timer", "service", "notification")),
-		("Mac OS", ("link", "timer", "service", "notification")),
+		("Unix OS", ("timer",)),
+		("Ubuntu OS", ("timer", "service", "notification")),
+		("WSL OS", ("timer", "service", "notification")),
+		("Mac OS", ("timer", "service", "notification")),
 	],
 )
 def test_each_working_route_still_reaches_its_feature(monkeypatch, system: str, features: tuple[str, ...]) -> None:
@@ -348,116 +359,3 @@ def harbor(test_grove: Path) -> Path:
 		promise_facet.write_text(f"# {name}\n\n---\n", encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="File the harbor", root=test_grove)
 	return test_grove
-
-
-# ---------------------------------------------------------------------------
-# Machine requirements
-# ---------------------------------------------------------------------------
-
-def _artifact(name: str) -> Path:
-	title = f"{name} Artifact"
-	return Concept.parse(value=name).to_folder_path() / "Artifacts" / title / f"{title}.mdai"
-
-
-@pytest.mark.parametrize(("platform", "release", "kernel", "expected"), [
-	("linux", {"ID": "ubuntu"}, "generic", ["Ubuntu OS", "Unix OS"]),
-	("linux", {"ID": "ubuntu"}, "microsoft-standard-WSL2", ["WSL OS", "Ubuntu OS", "Unix OS"]),
-	("darwin", {}, "Darwin", ["Mac OS", "Unix OS"]),
-])
-def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
-	test_grove: Path, monkeypatch, platform: str, release: dict, kernel: str, expected: list[str],
-) -> None:
-	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
-	result = operating_system_py_module.file_artifacts()
-	assert result["detected"] == expected
-	assert len(result["written"]) == 4
-	times = {}
-	for name in ("Mac OS", "Unix OS", "Ubuntu OS", "WSL OS"):
-		path = _artifact(name)
-		assert path.is_relative_to(test_grove)
-		assert bool(MdaiFile.from_path(path).mdai_body_sections) == (name in expected)
-		times[path] = path.stat().st_mtime_ns
-	commands = dependency_py_module.declared_names(test_grove, section="Commands")
-	assert ("terminal-notifier" in commands) == ("Mac OS" in expected)
-	assert operating_system_py_module.file_artifacts()["written"] == []
-	assert all(path.stat().st_mtime_ns == modified for path, modified in times.items())
-	assert not version_control_py_module.uncommitted_paths(root=test_grove)
-
-
-def test_first_install_files_the_committed_template(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	path = _artifact("Mac OS")
-	template = path.parents[2] / "Mac OS File Template.mdai"
-	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
-	relative = path.relative_to(test_grove).as_posix()
-	operating_system_py_module.install()
-	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
-	operating_system_py_module.install()
-	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-
-
-def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	operating_system_py_module.file_artifacts()
-	path = _artifact("Mac OS")
-	relative = path.relative_to(test_grove).as_posix()
-	path.write_text("# Mac OS Artifact\n\n---\n\n## An Edit\n")
-	template = path.parents[2] / "Mac OS File Template.mdai"
-	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
-	assert operating_system_py_module.install()[0]["state"] == "not_needed"
-	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
-	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
-		operating_system_py_module.install()
-	assert "An Edit" in path.read_text()
-	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	artifact_history_py_module.commit_paths([relative], message="Finish the edit")
-	(step,) = operating_system_py_module.install()
-	assert step["state"] == "done" and step["written"] == [relative]
-	assert "new-notifier" in path.read_text()
-	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	assert operating_system_py_module.install()[0]["state"] == "not_needed"
-	assert "new-notifier" in dependency_py_module.declared_names(test_grove, section="Commands")
-
-
-def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	operating_system_py_module.file_artifacts()
-	view = artifact_history_py_module.snapshot()
-	copies = artifact_history_py_module.snapshot_folder()
-	for rel in view.paths():
-		(copies / rel).parent.mkdir(parents=True, exist_ok=True)
-		(copies / rel).write_bytes(view.read_bytes(rel))
-	(copies / ".commit").write_text(view.commit)
-	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
-	monkeypatch.setattr(artifact_history_py_module, "commit_paths", lambda *args, **kwargs: pytest.fail("opened history"))
-	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
-	assert operating_system_py_module.file_artifacts()["detected"] == ["Ubuntu OS", "Unix OS"]
-	path = _artifact("Mac OS")
-	relative = path.relative_to(test_grove).as_posix()
-	assert not MdaiFile.from_path(path).mdai_body_sections
-	assert operating_system_py_module.file_artifacts()["written"] == []
-	assert artifact_history_py_module.snapshot().read_bytes(relative) == view.read_bytes(relative)
-	path.write_bytes(b"unfinished")
-	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
-		operating_system_py_module.file_artifacts()
-	assert path.read_bytes() == b"unfinished"
-
-
-def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:
-	assert not (test_grove / ".venv").exists()
-	source = py_lib_py_module.CommittedFiles()
-	launcher = source.read_text(test_grove / "pycli_launcher.py")
-	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
-		(test_grove / name).unlink()
-	command = [sys.executable, "-I", "-S", "-c", launcher, "--from-clone", source.commit, "operating_system_py_script"]
-	first, second = [
-		json.loads(subprocess.run(command, cwd=test_grove, capture_output=True, text=True, check=True).stdout)
-		for _ in range(2)
-	]
-	assert first["written"] and second["written"] == []
-	assert first["detected"] == second["detected"]
-	view = artifact_history_py_module.snapshot()
-	assert sorted(first["written"]) == view.paths()
-	for rel in first["written"]:
-		assert view.read_bytes(rel) == (test_grove / rel).read_bytes()

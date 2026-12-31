@@ -18,6 +18,8 @@ from typing import Any
 
 import py_bootstrap
 
+import py_lib_py_module
+
 
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -260,8 +262,6 @@ def build_app(
 # ---------------------------------------------------------------------------
 
 def web_builder_site_py_module_name(web_builder_site: str, *, root: Path | None = None) -> str:
-	import py_lib_py_module
-
 	# Each `@Grove` holds each `@Web Builder Site` at the path where this `@Grove`
 	# holds its own.
 	web_builder_sites = py_bootstrap.code_path(__file__).parents[2] / "Instances"

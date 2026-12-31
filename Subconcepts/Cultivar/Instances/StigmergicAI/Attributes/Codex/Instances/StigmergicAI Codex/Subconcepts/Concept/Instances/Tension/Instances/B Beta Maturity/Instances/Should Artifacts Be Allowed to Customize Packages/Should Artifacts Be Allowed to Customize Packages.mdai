@@ -24,7 +24,7 @@ Deferred to `@Grove Maturity - Beta`
 
 ### Status Holds Until
 
-`@The User` of the `@Heirloom` agreed to wait. No `@Artifact` in use here adds a package, narrows a version range or raises a minimum in a shared file.
+`@The User` of the `@Heirloom` agreed to wait. No `@Artifact` in use here adds a package or narrows a version range.
 
 At `@Grove Maturity - Beta`, follow someone setting up a `@Grove` on their own. Revisit sooner if a real `@Artifact` calls for any of those changes, even if the installed version already satisfies it.
 
@@ -42,7 +42,7 @@ At `@Grove Maturity - Beta`, follow someone setting up a `@Grove` on their own. 
 
 ### A Shared Commit Stands on Its Own
 
-Under `@Install Dependencies - Choosing Versions`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
+Under `@Install Dependencies - What the Author Commits`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
 
 ### Each Copy Meets Its Own Requirements
 
@@ -56,9 +56,11 @@ To reproduce a setup under `@Install a Grove - Body - The Same Setup`, `@The Use
 
 At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`. We tried the same commit with and without an extra declaration of `>=0.54,<0.55` in an `@Artifact`. Both ranges admit the chosen version.
 
-In an in-memory trial, pip accepted the installed versions with either set of requirements. `@Install Dependencies - Lockfile` rejected the shared lock in the copy with the extra declaration. Changing only the `# declared:` line to include both ranges made the other copy reject the lock. Neither copy needed a different package.
+In an in-memory trial, pip accepted the installed versions with either set of requirements. The check of the `@Py - Lockfile` rejected the shared lock in the copy with the extra declaration. Changing only the `# declared:` line to include both ranges made the other copy reject the lock. Neither copy needed a different package.
 
-`@Install Dependencies - Choosing Versions` takes declarations from both histories. An extra npm requirement can change the shared `package.json`. A higher Python minimum under `@Install Dependencies - Floors` can change `.python-version` and `pyproject.toml` even when the packages stay the same.
+A resolution under `@Install Dependencies - What the Author Commits` takes package requirements from both histories, so an extra npm requirement can change the shared `package.json`. A minimum under `@MachineAI - Commands` reaches a shared file only from a shared file. An `@Artifact` that raises the minimum of Python holds the `@Machine` it is on to that number and leaves `.python-version` and `pyproject.toml` alone.
+
+At `b90db636` we repeated the two readings on one installed copy with a test `@Artifact` and without it. Only `venv` changed. It named the extra declaration and the lock whose set no longer matched. Removing the declaration restored all twelve answers without reinstalling anything. The provider change preserves the choice above.
 
 We invented the extra Uvicorn requirement to test the lock. What work would actually need a private package requirement? Could the shared file that uses the package declare it, leaving the `@Artifact` to choose whether to use the feature?
 
@@ -72,7 +74,7 @@ Try the first real case in two copies of one commit. Give only one copy the `@Ar
 
 If the shared declaration suffices, how would an author who tried to put it on an `@Artifact` learn where it belongs?
 
-If the requirement needs to stay private, can both copies pass `@Check a Grove` with the same shared files? Would checking the versions already installed suffice?
+If the requirement needs to stay private, can both copies pass `@Dependency - Inspection` with the same shared files? Would checking the versions already installed suffice?
 
 A `@Grove` has one `.venv` and one `node_modules/`. If one copy needs an extra package or a conflicting version, can the work that needs it run separately? What would a second installation with the same `@Artifact History` have to reproduce?
 
@@ -80,4 +82,4 @@ A `@Grove` has one `.venv` and one `node_modules/`. If one copy needs an extra p
 
 `@Create a Grove` planted a copy with four recommendations from a source with six. Both kept the same shared commit. Committing an `@Artifact` for a `@Coding Agent Harness` added its recommendation on the next install. Committing the removal dropped it. A draft left the list alone.
 
-`@Install Dependencies - Recommended Extensions` gives each copy its own list. `@Install Dependencies Py Module Test` checks that adding and removing an `@Artifact` leaves the shared files clean.
+`@IDE Extension Management - Recommendations` gives each copy its own list. `@MachineAI Py Module Test` checks that adding and removing an `@Artifact` leaves the shared files clean.

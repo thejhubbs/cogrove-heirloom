@@ -8,7 +8,6 @@ import py_bootstrap
 import artifact_history_py_module
 import commit_a_writeset_py_script
 import grove_version_control_py_module
-import heading_hook_py_module
 import py_lib_py_module
 import version_control_branch_py_module
 
@@ -17,8 +16,6 @@ _PROMISE_FACET = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
 _ARTIFACT = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
 _INSTANCE = "Subconcepts/Cultivar/Instances/P/Thing/Instances/Note/Note.mdai"
 _OTHER = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Other/Other.mdai"
-_PROVIDER = "Subconcepts/Cultivar/Instances/P/Commit a Writeset/Commit a Writeset.mdai"
-_CONSUMER = "Subconcepts/Cultivar/Instances/P/Artifact History/Artifact History.mdai"
 
 
 def _git(*args: str, root: Path) -> str:
@@ -44,14 +41,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
 	_git("init", "-q", root=tmp_path)
 	(tmp_path / ".gitignore").write_text("**/Artifacts/\n", encoding="utf-8")
-	_write(tmp_path, rel=_PROVIDER, text=(
-		"# Commit a Writeset\n\n---\n\n## Provides a `@Heading Hook`\n\n### Commits Files to a Separate History\n"
-	))
-	_write(tmp_path, rel=_CONSUMER, text=(
-		"# Artifact History\n\n---\n\n## Commits Files to a Separate History\n\n"
-		"`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`\n"
-	))
-	_git("add", ".gitignore", _PROVIDER, _CONSUMER, root=tmp_path)
+	_git("add", ".gitignore", root=tmp_path)
 	_git("commit", "-q", "-m", "root", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	return tmp_path
@@ -111,9 +101,9 @@ def test_only_the_merge_needs_a_new_commit_when_the_files_already_match(grove: P
 	draft = _write(grove, rel="notes.txt", text="private notes")
 	shared = _write(grove, rel="shared.txt", text="revised wording")
 
-	ours = grove_version_control_py_module.commit_writeset([shared], message="revise wording")
+	ours = grove_version_control_py_module.commit_writeset([shared], message="revise wording")["committed"]
 	assert _git("show", "HEAD:shared.txt", root=grove) == "revised wording"
-	assert grove_version_control_py_module.commit_writeset([shared], message="again") == ours
+	assert grove_version_control_py_module.commit_writeset([shared], message="again") == {"committed": ours}
 
 	with grove_version_control_py_module.merge_turn() as mine:
 		assert mine
@@ -142,7 +132,7 @@ def test_the_staging_branch_is_read_from_git(grove: Path) -> None:
 def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
 	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
+	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")["committed"]
 	committed = _git("show", "--name-only", "--format=", sha, root=grove).split()
 	assert committed == [_PROMISE_FACET]
 	# The index holds no change, and the note is still on disk, ignored.
@@ -153,7 +143,15 @@ def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
 def test_an_artifact_alone_leaves_the_head_of_the_grove_where_it_was(grove: Path) -> None:
 	head = _git("rev-parse", "HEAD", root=grove).strip()
 	note = _write(grove, rel=_ARTIFACT)
-	assert grove_version_control_py_module.commit_writeset([note], message="note") == head
+	assert grove_version_control_py_module.commit_writeset([note], message="note")["committed"] == head
+
+
+# A file saved with the line endings of Windows is as its author left it.
+def test_a_commit_leaves_the_line_endings_of_a_file(grove: Path) -> None:
+	sample = grove / "sample.py"
+	sample.write_bytes(b"x = 1\r\n")
+	grove_version_control_py_module.commit_writeset([sample], message="sample")
+	assert sample.read_bytes() == b"x = 1\r\n"
 
 
 def test_commit_says_where_an_artifact_went(grove: Path) -> None:
@@ -191,7 +189,7 @@ def test_commit_in_a_work_grove_says_the_artifact_is_not_kept(
 	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **_kwargs: True)
 	_write(grove, rel=_ARTIFACT)
 	said = grove_version_control_py_module.commit(message="note", paths=[_ARTIFACT])["artifact_history"]
-	assert said["paths"] == [_ARTIFACT] and "Retire a Work Grove" in said["not_kept"]
+	assert said["paths"] == [_ARTIFACT] and "Refresh Invocation" in said["not_kept"] and "Retire a Work Grove" in said["not_kept"]
 	assert not (grove / ".git" / "artifacts").exists()
 
 
@@ -201,7 +199,7 @@ def _artifact_history(*args: str, root: Path) -> str:
 
 @pytest.mark.parametrize("caller", ["commit", "commit_writeset"])
 @pytest.mark.parametrize("paths", [[_ARTIFACT], [_PROMISE_FACET], [_PROMISE_FACET, _ARTIFACT]])
-def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
+def test_each_acceptance_reaches_artifact_history_once_even_when_nothing_changes(
 	grove: Path, monkeypatch: pytest.MonkeyPatch, caller: str, paths: list[str]
 ) -> None:
 	files = [_write(grove, rel=path) for path in paths]
@@ -219,10 +217,10 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 	for message in ("submit", "again"):
 		if caller == "commit":
 			result = grove_version_control_py_module.commit(message=message, paths=paths)
-			heads.append(result["committed"])
-			assert ("artifact_history" in result) == (_ARTIFACT in paths)
 		else:
-			heads.append(grove_version_control_py_module.commit_writeset(files, message=message))
+			result = grove_version_control_py_module.commit_writeset(files, message=message)
+		heads.append(result["committed"])
+		assert ("artifact_history" in result) == (_ARTIFACT in paths)
 	assert calls == [(paths, "submit"), (paths, "again")]
 	assert heads[0] == heads[1] and (before != heads[0]) == (_PROMISE_FACET in paths)
 	if _PROMISE_FACET in paths:
@@ -233,19 +231,9 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 		assert not (grove / ".git/artifacts").exists()
 
 
-@pytest.mark.parametrize("refusal", ["merge", "before"])
-def test_a_refusal_never_hands_off_the_artifacts(
-	grove: Path, monkeypatch: pytest.MonkeyPatch, refusal: str
-) -> None:
-	if refusal == "merge":
-		_diverge(grove)
-		_merge_theirs(grove)
-	else:
-		run = heading_hook_py_module.run
-		required = heading_hook_py_module.Hook(
-			reference="Missing - Provides a Heading Hook - Required", respond=lambda *_: pytest.fail(), on_error="fail"
-		)
-		monkeypatch.setattr(heading_hook_py_module, "run", lambda **kwargs: run(before=[required], **kwargs))
+def test_a_refusal_never_hands_off_the_artifacts(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	_diverge(grove)
+	_merge_theirs(grove)
 	monkeypatch.setattr(artifact_history_py_module, "after_writeset", lambda *a, **kw: pytest.fail("commit to Artifact History"))
 	before = _git("rev-parse", "HEAD", root=grove)
 	_write(grove, rel=_ARTIFACT)
@@ -255,34 +243,16 @@ def test_a_refusal_never_hands_off_the_artifacts(
 	assert not (grove / ".git/artifacts").exists()
 
 
-@pytest.mark.parametrize("removed", [_PROVIDER, _CONSUMER])
-def test_the_accepted_commit_selects_the_response(grove: Path, removed: str, capsys) -> None:
-	(grove / removed).unlink()
-	_write(grove, rel=_ARTIFACT, text="kept")
-	result = grove_version_control_py_module.commit(message="first", paths=[_ARTIFACT])
-	kept = result["artifact_history"]["committed"]
-	_write(grove, rel=_ARTIFACT, text="still a draft")
-	result = grove_version_control_py_module.commit(message="remove", paths=[removed, _ARTIFACT])
-	assert result["committed"] == _git("rev-parse", "HEAD", root=grove).strip()
-	assert _ARTIFACT in result["artifact_history"]["error"] and _ARTIFACT in capsys.readouterr().err
-	assert _artifact_history("rev-parse", "HEAD", root=grove).strip() == kept
-	assert _artifact_history("show", f"HEAD:{_ARTIFACT}", root=grove) == "kept"
-
-
-@pytest.mark.parametrize("failed", ["collection", "write"])
 def test_the_script_reports_the_paths_to_retry_without_repeating_the_shared_commit(
-	grove: Path, monkeypatch: pytest.MonkeyPatch, capsys, failed: str
+	grove: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
 	def refuse(*args, **kwargs):
-		raise RuntimeError(f"{failed} failed")
+		raise RuntimeError("index.lock exists")
 
 	for path in (_PROMISE_FACET, _ARTIFACT, _OTHER):
 		_write(grove, rel=path)
 	with monkeypatch.context() as patch:
-		if failed == "collection":
-			patch.setattr(heading_hook_py_module, "collect", refuse)
-		else:
-			patch.setattr(artifact_history_py_module, "commit_paths", refuse)
+		patch.setattr(artifact_history_py_module, "commit_paths", refuse)
 		assert commit_a_writeset_py_script.main([
 			"--message", "submit", "--paths", json.dumps([_PROMISE_FACET, _ARTIFACT, _OTHER])
 		]) == 0
@@ -292,28 +262,14 @@ def test_the_script_reports_the_paths_to_retry_without_repeating_the_shared_comm
 	assert not (grove / ".git/artifacts").exists()
 	report = result["artifact_history"]
 	assert report["paths"] == [_ARTIFACT, _OTHER]
-	for detail in (f"{failed} failed", _ARTIFACT, _OTHER):
+	for detail in ("index.lock exists", _ARTIFACT, _OTHER):
 		assert detail in printed.err and detail in report["error"]
-	retry = grove_version_control_py_module.commit_writeset_result(
+	retry = grove_version_control_py_module.commit_writeset(
 		[grove / path for path in report["paths"]], message="save the notes"
 	)
 	assert retry["committed"] == result["committed"]
 	assert retry["artifact_history"]["committed"] == _artifact_history("rev-parse", "HEAD", root=grove).strip()
 	assert _artifact_history("ls-files", root=grove).splitlines() == sorted([_ARTIFACT, _OTHER])
-
-
-def test_a_partial_response_names_the_missing_path(grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
-	def first_only(paths, *, message):
-		kept = artifact_history_py_module.commit_paths(paths[:1], message=message)
-		return {"paths": paths[:1], "committed": kept}
-
-	monkeypatch.setattr(artifact_history_py_module, "after_writeset", first_only)
-	_write(grove, rel=_ARTIFACT)
-	_write(grove, rel=_OTHER)
-	result = grove_version_control_py_module.commit(message="notes", paths=[_ARTIFACT, _OTHER])
-	assert result["artifact_history"]["paths"] == [_OTHER]
-	assert _OTHER in result["artifact_history"]["error"] and _OTHER in capsys.readouterr().err
-	assert _artifact_history("ls-files", root=grove).splitlines() == [_ARTIFACT]
 
 
 def test_a_writeset_commits_to_both_repositories(grove: Path) -> None:
@@ -323,24 +279,6 @@ def test_a_writeset_commits_to_both_repositories(grove: Path) -> None:
 	assert _artifact_history("show", "--name-only", "--format=%s", "HEAD", root=grove).split() == ["both", _ARTIFACT]
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _ARTIFACT not in _git("log", "--name-only", "--format=", root=grove)
-
-
-def test_a_failed_history_commit_leaves_the_writeset_committed(
-	grove: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-	def refuse(*_args: object, **_kwargs: object) -> None:
-		raise RuntimeError("index.lock exists")
-
-	monkeypatch.setattr(artifact_history_py_module, "commit_paths", refuse)
-	promise_facet = _write(grove, rel=_PROMISE_FACET)
-	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
-	assert _git("show", "--name-only", "--format=", sha, root=grove).split() == [_PROMISE_FACET]
-	said = capsys.readouterr().err
-	assert "index.lock exists" in said and _ARTIFACT in said
-	_write(grove, rel=_ARTIFACT).write_text("again", encoding="utf-8")
-	result = grove_version_control_py_module.commit(message="again", paths=[_ARTIFACT])
-	assert "index.lock exists" in result["artifact_history"]["error"]
 
 
 def test_a_record_moved_into_an_artifacts_collector_leaves_git(grove: Path) -> None:
@@ -414,6 +352,43 @@ def test_a_landing_is_a_merge_commit_on_the_staging_branch_itself(grove: Path) -
 	assert grove_version_control_py_module.landings(since=second, until="HEAD") == []
 
 
+# Two `@Landing`s, the later one arriving in a folder that holds the first and work of its own.
+def test_what_a_commit_brings_is_what_the_folder_lacks(grove: Path) -> None:
+	def merge(name: str) -> str:
+		_git("merge", "-q", "--no-ff", "-m", name, name, root=grove)
+		return _git("rev-parse", "HEAD", root=grove).strip()
+
+	def land(name: str) -> str:
+		_git("switch", "-q", "-c", name, "shop", root=grove)
+		_write(grove, rel=f"{name}.txt")
+		_git("add", f"{name}.txt", root=grove)
+		_commit(grove, message=f"bake {name}")
+		_git("switch", "-q", "shop", root=grove)
+		return merge(name)
+
+	_git("switch", "-q", "-c", "shop", root=grove)
+	rye = land("rye")
+	# The newer of the two that both will share, so `git` names this one.
+	_git("switch", "-q", "-c", "flour", "shop~1", root=grove)
+	_commit(grove, message="grind flour")
+	_git("switch", "-q", "-c", "mine", "shop", root=grove)
+	head = _commit(grove, message="my own")
+	_git("switch", "-q", "shop", root=grove)
+	spelt = land("spelt")
+	assert grove_version_control_py_module.arriving(spelt, head=head) == {
+		"commit": spelt, "since": rye, "commits": 2, "landings": [{"commit": spelt, "title": "spelt"}],
+	}
+	# Both take in the same flour, so two commits are now the newest they share.
+	flour = merge("flour")
+	_git("switch", "-q", "mine", root=grove)
+	brought = grove_version_control_py_module.arriving(flour, head=merge("flour"))
+	assert (brought["commits"], [landing["title"] for landing in brought["landings"]]) == (3, ["flour", "spelt"])
+	# Work that was never copied from here shares no commit to count from.
+	_git("switch", "-q", "--orphan", "elsewhere", root=grove)
+	other = _commit(grove, message="another bakery")
+	assert grove_version_control_py_module.arriving(other, head=head) == {"commit": other, "since": None}
+
+
 def test_a_release_is_a_tag_of_the_letter_and_a_major_and_a_minor_number(grove: Path) -> None:
 	first = _git("rev-parse", "HEAD", root=grove).strip()
 	_git("tag", "v0.0", root=grove)
@@ -447,7 +422,6 @@ def test_the_last_release_is_the_highest_number_and_not_the_highest_text(grove: 
 		("`@Grove Maturity - Pre-Alpha`: an idea.", "v0.2.1-pre-alpha"),
 		("`@Grove Maturity - Alpha`: it can be tried.", "v0.2.1-alpha"),
 		("`@Grove Maturity - Beta`: people use it.", "v0.2.1-beta"),
-		("`@Grove Maturity - Production`: people depend on it.", "v0.2.1"),
 		("It names no level.", "v0.2.1-pre-alpha"),
 	],
 )

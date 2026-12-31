@@ -1,0 +1,40 @@
+# Open the Tensions Channel Skill Wrapper
+
+Talk through a concern, an idea or a change of direction.
+
+---
+
+## Use
+
+```
+`@Open the Tensions Channel Skill`
+Request: <Request>
+```
+
+---
+
+## Arguments Table
+
+### Request
+
+#### Description
+
+What you want to talk about, even if you have yet to decide what to do.
+
+#### Required
+
+#### Values
+
+Prose.
+
+---
+
+## Outcome
+
+An `@AI Chat - Response` about where the conversation led and what remains open.
+
+---
+
+## `@Promise`
+
+Suggestions will be kept distinct from decisions. How far to take the work will be left to `@The User`.

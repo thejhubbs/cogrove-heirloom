@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import bring_staging_in_py_module
 import grove_version_control_py_module
+import py_cli_py_module
 import version_control_merge_py_module
 import version_control_py_module
 
@@ -45,6 +46,14 @@ def _add_concept(root: Path, *, name: str) -> None:
 	_commit_all(root, message=f"add {name}")
 
 
+# As `@Make a Landing` does: one merge commit over the work of a `@Version Control Branch`.
+def _land(side: Path, *, name: str) -> None:
+	_git("switch", "-q", "-c", f"work/{name}", root=side)
+	_add_concept(side, name=name)
+	_git("switch", "-q", "staging", root=side)
+	_git("merge", "-q", "--no-ff", "-m", name, f"work/{name}", root=side)
+
+
 def _on_staging_branch(root: Path, *, change) -> None:
 	# Commits to the `@Staging Branch` through a second folder, since it is open in none.
 	side = root.parent / f"{root.name}-staging"
@@ -67,10 +76,9 @@ class _Install:
 	# the folder's own `.venv`. Each run is taken down with what it found.
 	def __init__(self) -> None:
 		self.runs: list[dict] = []
-		self.writes: dict[str, str] = {}
 		self.fails: str | None = None
 
-	def run_py_script(self, name: str, *, root: Path, args=(), python=None) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		assert name == _ARRIVAL and args == ()
 		with grove_version_control_py_module.merge_turn(root=root) as free:
 			pass
@@ -83,21 +91,15 @@ class _Install:
 				"head": _head(root),
 			}
 		)
-		for rel, text in self.writes.items():
-			_write(root, rel=rel, text=text)
 		if self.fails is not None:
-			raise bring_staging_in_py_module.install_what_arrived_py_module.create_a_grove_py_module.CreateAGroveError(
-				f"{name} failed in {root}: {self.fails}"
-			)
+			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
 		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
 
 
 @pytest.fixture
 def install(monkeypatch: pytest.MonkeyPatch) -> _Install:
 	stood_in = _Install()
-	monkeypatch.setattr(
-		bring_staging_in_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", stood_in.run_py_script
-	)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stood_in.run_py_script)
 	return stood_in
 
 
@@ -112,9 +114,12 @@ def grove(
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
+	_write(root, rel=".gitignore", text="/.cache/\n")
 	_commit_all(root, message="root")
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
+	# As the installer leaves it once no step has failed.
+	_write(root, rel=".cache/installed-commit", text=_head(root))
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	return root
 
@@ -129,18 +134,37 @@ def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, in
 	assert install.runs == []
 
 
+# The run that brought in alpha was cut off before it installed, and nothing has landed since.
+def test_a_run_finishes_what_one_that_was_cut_off_had_brought_in(grove: Path, install: _Install) -> None:
+	_on_staging_branch(grove, change=lambda side: _land(side, name="alpha"))
+	_git("merge", "-q", "--ff-only", "staging", root=grove)
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert (result["ok"], result["status"], result["files"]) == (True, "brought_in", 1)
+	assert [landing["title"] for landing in result["landings"]] == ["alpha"]
+	assert [step["step"] for step in result["steps"]] == ["oven"]
+	assert [run["head"] for run in install.runs] == [_head(grove, ref="staging")]
+
+
+# Alpha was made in this folder and has landed since. The `@Landing` comes back with no file in it.
+def test_ones_own_landing_brings_no_file(grove: Path) -> None:
+	_add_concept(grove, name="alpha")
+	was = _head(grove)
+	_on_staging_branch(grove, change=lambda side: _git("merge", "-q", "--no-ff", "-m", "alpha", "dev", root=side))
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert (result["status"], result["was"], result["commits"], result["files"]) == ("brought_in", was, 1, 0)
+	assert [landing["title"] for landing in result["landings"]] == ["alpha"]
+
+
 def test_a_folder_with_no_commit_of_its_own_fast_forwards(
 	grove: Path, install: _Install
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is True
 	assert _head(grove) == _head(grove, ref="staging")
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert result["files"] == 1
 	assert [run["name"] for run in install.runs] == [_ARRIVAL]
 	assert [step["step"] for step in result["steps"]] == ["oven"]
-	assert result["left_changed"] == []
 
 
 def test_what_arrived_is_installed_once_the_merge_has_concluded_and_within_the_turn(
@@ -150,7 +174,6 @@ def test_what_arrived_is_installed_once_the_merge_has_concluded_and_within_the_t
 	_add_concept(grove, name="beta")
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is False
 	assert install.runs == [
 		{"name": _ARRIVAL, "root": grove, "merge_open": False, "turn_held": True, "head": result["head"]}
 	]
@@ -161,7 +184,6 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
-	install.writes = {"README.md": "written by the install\n"}
 	install.fails = "pip install failed.\nNo matching distribution for seedlib==2.0"
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "unfinished"
@@ -169,23 +191,11 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert "\n" not in result["reason"]
 	assert "No matching distribution for seedlib==2.0" in result["reason"]
 	assert f"`pycli {_ARRIVAL}`" in result["reason"]
-	assert result["left_changed"] == ["README.md"]
 	# What was brought in stays, merged and committed.
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert result["files"] == 1
 	assert _head(grove) == result["head"]
 	assert _git("merge-base", "--is-ancestor", "staging", "HEAD", root=grove) == ""
 	assert not version_control_py_module.merge_in_progress()
-
-
-def test_only_paths_that_became_uncommitted_during_the_install_are_named(
-	grove: Path, install: _Install
-) -> None:
-	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
-	_write(grove, rel="notes.txt", text="mid-edit, someone else's")
-	install.writes = {"README.md": "a lock file the install resolved again\n", "notes.txt": "rewritten"}
-	result = bring_staging_in_py_module.bring_staging_in()
-	assert result["status"] == "brought_in"
-	assert result["left_changed"] == ["README.md"]
 
 
 def test_independent_additions_take_one_merge_commit(grove: Path) -> None:
@@ -194,12 +204,11 @@ def test_independent_additions_take_one_merge_commit(grove: Path) -> None:
 	mine, theirs = _head(grove), _head(grove, ref="staging")
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["fast_forward"] is False
 	assert not version_control_py_module.merge_in_progress()
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("log", "-1", "--format=%s", root=grove).strip() == "Merge branch 'staging' into dev"
 	assert _git("rev-list", "--parents", "-n", "1", "HEAD", root=grove).split() == [result["head"], mine, theirs]
-	assert result["changed"] == ["concepts/alpha.txt"]
+	assert (result["was"], result["commit"], result["files"]) == (mine, theirs, 1)
 	for name in ("alpha", "beta"):
 		assert _git("show", f"HEAD:concepts/{name}.txt", root=grove) == name
 
@@ -259,7 +268,7 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", meanwhile)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
-	assert result["staging_branch"] == reviewed
+	assert result["commit"] == reviewed
 	assert _head(grove, ref="staging") != reviewed
 	assert _head(grove, ref="HEAD^2") == reviewed
 	assert (grove / "concepts/first.txt").exists()
@@ -386,25 +395,28 @@ def test_a_file_git_does_not_track_at_an_arriving_path_opens_nothing(
 	# Git writes a tracked file over an ignored one without a word, whether
 	# the merge is a true one or a fast-forward.
 	(grove / ".git" / "info" / "exclude").write_text("local.cfg\n", encoding="utf-8")
-	_write(grove, rel="local.cfg", text="mine alone\n")
+	mine = ["local.cfg", "note.txt"]
 
-	def track_it(side: Path) -> None:
-		_write(side, rel="local.cfg", text="shared\n")
-		_git("add", "-f", "local.cfg", root=side)
-		_git("commit", "-q", "-m", "a shared config", root=side)
+	def track_them(side: Path) -> None:
+		for rel in mine:
+			_write(side, rel=rel, text="shared\n")
+		_git("add", "-f", *mine, root=side)
+		_git("commit", "-q", "-m", "a shared config and note", root=side)
 
-	_on_staging_branch(grove, change=track_it)
+	_on_staging_branch(grove, change=track_them)
 	if own_commit:
 		_add_concept(grove, name="beta")
+	for rel in mine:
+		_write(grove, rel=rel, text="mine alone\n")
 	head = _head(grove)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "in_the_way"
 	assert result["ok"] is False
-	assert result["in_the_way"] == ["local.cfg"]
-	assert "local.cfg" in result["reason"]
+	assert result["in_the_way"] == mine
+	assert "local.cfg, note.txt" in result["reason"]
 	assert not version_control_py_module.merge_in_progress()
 	assert _head(grove) == head
-	assert (grove / "local.cfg").read_text(encoding="utf-8") == "mine alone\n"
+	assert [(grove / rel).read_text(encoding="utf-8") for rel in mine] == ["mine alone\n"] * 2
 
 
 def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
@@ -487,18 +499,27 @@ def test_a_merge_another_opened_is_never_taken_for_its_own(
 	assert _head(grove) == head
 
 
+# Git refuses the commit, or somebody stops the run once git has opened the merge.
+@pytest.mark.parametrize(("step", "cause", "said"), [
+	("finish_merge", RuntimeError, "boom. The merge it had opened was aborted"),
+	("finish_merge", KeyboardInterrupt, "boom"),
+	("begin_merge", KeyboardInterrupt, "boom"),
+])
 def test_a_run_that_raises_aborts_the_merge_it_opened(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
+	grove: Path, monkeypatch: pytest.MonkeyPatch, step: str, cause: type[BaseException], said: str,
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
 	head = _head(grove)
+	begin_merge = version_control_merge_py_module.begin_merge
 
-	def fails(base: dict, **_: object) -> dict:
-		raise RuntimeError("git commit failed: boom")
+	def fails(*args: object, **named: object) -> None:
+		if step == "begin_merge":
+			begin_merge(*args, **named)
+		raise cause("boom")
 
-	monkeypatch.setattr(grove_version_control_py_module, "_conclude", fails)
-	with pytest.raises(RuntimeError, match="boom. The merge it had opened was aborted"):
+	monkeypatch.setattr(version_control_merge_py_module, step, fails)
+	with pytest.raises(cause, match=said):
 		bring_staging_in_py_module.bring_staging_in()
 	assert not version_control_py_module.merge_in_progress()
 	assert _head(grove) == head
@@ -550,7 +571,8 @@ def test_a_run_that_dies_holds_up_no_other(grove: Path) -> None:
 		held.kill()
 		held.wait()
 	assert bring_staging_in_py_module.bring_staging_in()["status"] == "brought_in"
-	assert _git("status", "--porcelain", "--ignored", root=grove) == ""
+	# Beside its work the folder holds only the note of the installer.
+	assert _git("status", "--porcelain", "--ignored", root=grove) == "!! .cache/\n"
 
 
 def test_a_grove_without_the_staging_branch_is_refused(grove: Path) -> None:
@@ -591,7 +613,7 @@ def test_the_staging_branch_follows_the_remote_before_it_is_brought_in(grove: Pa
 	assert result["status"] == "brought_in"
 	assert result["fetched"] is True
 	assert "fetch_error" not in result
-	assert result["staging_branch"] == landed
+	assert result["commit"] == landed
 	assert _head(grove, ref="staging") == landed
 	assert _head(grove) == landed
 	# `@Bring Staging In` leaves the `@Main Branch` alone.
@@ -640,7 +662,7 @@ def test_a_sign_in_held_in_the_remote_address_stays_out_of_the_report(
 	def run(command_line, **kwargs):
 		if "fetch" in command_line:
 			return subprocess.CompletedProcess(
-				command_line, 128, stdout="", stderr="fatal: unable to access 'https://me:s3cret@host.invalid/grove.git/': Could not resolve host: host.invalid\n"
+				command_line, 128, stdout=b"", stderr=b"fatal: unable to access 'https://me:s3cret@host.invalid/grove.git/': Could not resolve host: host.invalid\n"
 			)
 		return real_run(command_line, **kwargs)
 

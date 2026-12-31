@@ -1,0 +1,75 @@
+# What a Landing Is For
+
+Who gains by taking the whole `@Staging Changeset` now? What would they lose if we waited for the next change?
+
+---
+
+## Overview
+
+### Researched Status
+
+Compared separate and combined changes in the `@Heirloom`
+
+### Understanding Status
+
+Open on when a trial warrants a `@Landing`
+
+### Plan Status
+
+Try a choice before anyone lands the work
+
+### Work Status
+
+Open for review
+
+### Status Holds Until
+
+Would a reader given only the work spot when the grounds for a `@Landing` changed? Compare the reader's choice with what the person taking the update needed.
+
+---
+
+## Missing `@Promise`
+
+A reader can show what someone could do with a `@Landing` even if the next change never came, and why that is worth asking them to take the update now.
+
+---
+
+## Truths
+
+### A Change Can Already Be in Use
+
+Under `@The System - Promises - When a Change Takes Effect`, a change can be at work in the copy where it was committed before anyone makes a `@Landing`.
+
+### Other Work Can Depend on It
+
+Under `@Staging Branch - Where Folders Meet`, work in separate copies comes together through a `@Landing`. A `@Staging Changeset` lands whole.
+
+---
+
+## The Collision
+
+### When Does the Page Change?
+
+At `96f1e7c0`, `@GroveHost Router` told an author that saving a page put it on the web. In `@GroveHost Site Py Module Test`, `test_the_declaration_and_the_page_change_at_different_times` expected the old page until the author committed the new one. At `56a6f5d3` the directions caught up. Taking the code alone would have left an author following the directions and wondering why the page never changed.
+
+The `@Landing` at `3649d99d` brought both changes together. Someone following the `@Staging Branch` could install the page reader and edit a published page without showing a draft. A custom `@GroveHost Program` could still take `--port`.
+
+The next `@Landing`, `93ccbc4e`, let a running program finish each request on the commit it started with. An owner whose service took only `--port` had to adapt it to take `--socket` and update the applications and the serving `@Heirloom` together. Taking both updates at once would have saved a second sync. Until then, a draft saved in the published folder could still reach a `@Visitor`.
+
+### Who Was Waiting for Faster Tests?
+
+At `73757515`, the `@Work Grove` could already run pytest on several workers. Compare `@Py Gate Py Module` on the `@Dev Branch` at `aa4f8045` and `dbfe3bc6`. The `@Landing` at `1400e265` let the author preparing the move to `@Grove Maturity - Alpha` bring in the faster checks for that very work. We can see who stood to gain without knowing the aim of the next `@Release`.
+
+### Who Is Waiting to Try `@Tend the Tensions Tick`?
+
+Moving a card to `@1 Release` would show whether a reader could follow a decision we had already made. `@Direction Is Undervalued` asks whether we can leave a reader to judge which work is worth landing in the first place. Under `@Trial Work Grove - Starts From Here`, another reader can already try making that choice with the latest instructions.
+
+---
+
+## Checks
+
+At `ee11a8fd`, the recommendation on `@0 Landing` asked whether the next reader could move the card to `@1 Release` and leave its parent open. Try that recommendation against the whole `@Staging Changeset` at `b228b32a` and again at `b5e9950e`.
+
+The measurements on `@Investigate Test Speeds` changed what would land and left the trial possible. Reopening `@Direction Is Undervalued` back under `@A Alpha Maturity` left no child of `@0 Landing` to move. Neither change touched `@Tend the Tensions Tick Skill`.
+
+Give a reader the work up to `96f1e7c0`, then up to `3649d99d`, with the later history out of sight. The owner wants to edit a published page today and has a custom service that takes only `--port`. What would the reader wait for at each point? Try again with an owner who keeps drafts elsewhere and has time for only one sync.

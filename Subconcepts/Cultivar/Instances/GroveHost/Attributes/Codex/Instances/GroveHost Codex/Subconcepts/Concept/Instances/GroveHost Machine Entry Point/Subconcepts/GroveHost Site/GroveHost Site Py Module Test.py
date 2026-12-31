@@ -1,7 +1,9 @@
 import asyncio
+import fcntl
 import json
 import tempfile
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,6 +12,7 @@ from starlette.testclient import TestClient
 
 import py_bootstrap
 
+import dependency_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import grovehost_site_py_module
@@ -369,6 +372,30 @@ def test_a_grove_with_no_list_is_refused(machine: _Machine) -> None:
 		grovehost_site_py_module.listed_grovehost_sites(root=machine.heirloom)
 
 
+# serve
+#
+# The `@Operating System` starts the reader of the pages...
+
+
+# ...and hears that an install asks for its turn. The install waits until it has stopped.
+def test_an_install_waits_until_the_reader_has_stopped(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed_packages,
+) -> None:
+	async def install_meanwhile(orchard: Path, *, changing: Callable[[], bool]) -> None:
+		with (tmp_path / ".cache/packages-changing").open("a") as notice:
+			fcntl.flock(notice, fcntl.LOCK_EX)
+			assert changing()
+		with dependency_py_module.changing_packages(tmp_path):
+			pass
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(grovehost_machine_entry_point_py_module, "heirloom_orchard", lambda **kwargs: tmp_path)
+	monkeypatch.setattr(grovehost_site_py_module, "_read_pages", install_meanwhile)
+	with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
+		grovehost_site_py_module.serve()
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -434,27 +461,13 @@ def test_the_reader_stops_after_the_last_reply(monkeypatch: pytest.MonkeyPatch) 
 		return stopping.is_set()
 
 	async def request(orchard: Path) -> None:
-		path = orchard_py_module.heirloom_folder(orchard) / grovehost_machine_entry_point_py_module.SITE_SOCKET
-		path.parent.mkdir(parents=True)
-		server = asyncio.create_task(grovehost_site_py_module._read_pages(orchard, changing=changing))
+		path, server, reader, writer = await _open_page(orchard, changing=changing)
 		try:
 			async with asyncio.timeout(10):
-				while True:
-					try:
-						reader, writer = await asyncio.open_unix_connection(path)
-						break
-					except (FileNotFoundError, ConnectionRefusedError):
-						if server.done():
-							await server
-							pytest.fail("The reader stopped before opening the socket")
-						await asyncio.sleep(0.01)
-				try:
-					writer.write(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
-					reply = await reader.read()
-					assert reply.startswith(b"HTTP/1.1 200") and reply.endswith(b"first")
-				finally:
-					writer.close()
+				reply = await reader.read()
+			assert reply.startswith(b"HTTP/1.1 200") and reply.endswith(b"first")
 		finally:
+			writer.close()
 			stopping.set()
 			await asyncio.wait_for(server, timeout=5)
 		assert not path.exists()
@@ -463,6 +476,27 @@ def test_the_reader_stops_after_the_last_reply(monkeypatch: pytest.MonkeyPatch) 
 	# Socket paths have a small limit even when the test folder is long.
 	with tempfile.TemporaryDirectory(dir="/tmp") as folder:
 		asyncio.run(request(Path(folder)))
+
+
+# ...But one visitor stops halfway down a long page. An install still gets its turn.
+def test_a_visitor_who_stops_reading_holds_up_no_change_of_packages(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(grovehost_program_py_module, "STOP_SECONDS", 0.1)
+	monkeypatch.setattr(grovehost_site_py_module, "_page", lambda *args, **kwargs: ("index.html", b"x" * 20_000_000))
+
+	async def stop_reading(orchard: Path) -> None:
+		change = asyncio.Event()
+		path, server, reader, writer = await _open_page(orchard, changing=change.is_set)
+		try:
+			async with asyncio.timeout(10):
+				assert (await reader.readline()).startswith(b"HTTP/1.1 200")
+		finally:
+			change.set()
+			await asyncio.wait_for(server, timeout=5)
+			writer.close()
+		assert not path.exists()
+
+	with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+		asyncio.run(stop_reading(Path(folder)))
 
 
 def test_the_placeholder_uses_the_heirlooms_commit(machine: _Machine) -> None:
@@ -638,6 +672,27 @@ def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	(staged.guest_book / ".env").write_text(f"GROVEHOST_SITE_PASSWORD={_PASSWORD}\n", encoding="utf-8")
 	(staged.guest_book / ".env").chmod(0o600)
 	return staged
+
+
+# The reader behind its socket, once one visitor has asked for a page.
+async def _open_page(
+	orchard: Path, *, changing: Callable[[], bool],
+) -> tuple[Path, asyncio.Task[None], asyncio.StreamReader, asyncio.StreamWriter]:
+	path = orchard_py_module.heirloom_folder(orchard) / grovehost_machine_entry_point_py_module.SITE_SOCKET
+	path.parent.mkdir(parents=True)
+	server = asyncio.create_task(grovehost_site_py_module._read_pages(orchard, changing=changing))
+	async with asyncio.timeout(10):
+		while True:
+			try:
+				reader, writer = await asyncio.open_unix_connection(path)
+				break
+			except (FileNotFoundError, ConnectionRefusedError):
+				if server.done():
+					await server
+					pytest.fail("The reader stopped before opening the socket")
+				await asyncio.sleep(0.01)
+	writer.write(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+	return path, server, reader, writer
 
 
 def _record(machine: _Machine) -> grovehost_site_py_module.GroveHostSiteRecord:

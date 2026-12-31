@@ -11,7 +11,6 @@ import pytest
 import py_bootstrap
 
 import concept_py_module
-import create_a_grove_py_module
 import orchard_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -56,7 +55,9 @@ def _test_grove(folder: Path, *, template: Path | None = None) -> Iterator[Path]
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
 		if template is None:
-			create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
+			for name in version_control_py_module.tracked_paths():
+				(copy / name).parent.mkdir(parents=True, exist_ok=True)
+				shutil.copy2(py_bootstrap.GROVE_FOLDER_ROOT / name, copy / name)
 			version_control_repository_py_module.start_repository("dev", root=copy)
 			version_control_py_module.commit_paths(["."], message="root", root=copy)
 		else:
@@ -127,14 +128,27 @@ def stage_lint_grove(test_grove: Path) -> Callable[..., Path]:
 	return stage
 
 
+# Some tests plant a `@Work Grove` to exercise its files and history. Their
+# tiny repositories may have no commands or packages of their own.
+@pytest.fixture
+def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
+	import install_what_arrived_py_module
+
+	monkeypatch.setattr(
+		install_what_arrived_py_module, "install_in_updated_grove", lambda result, *, root: {**result, "steps": [], "findings": []}
+	)
+
+
 @pytest.fixture
 def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
-	# The test process already has the packages. A calendar or schedule
+	# The test process already has the Python packages. A calendar or schedule
 	# staged with no environment of its own can use them too.
-	import install_dependencies_py_module as deps
+	import dependency_py_module
 
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	def verify(packages: dependency_py_module.PackageSet, root: Path) -> None:
+		assert packages.lockfile == "requirements.lock"
+
+	monkeypatch.setattr(dependency_py_module.PackageSet, "_verify", verify)
 
 
 # Give the rules for joining requirements just the sections in a test folder.
@@ -145,20 +159,20 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 	import heading_hook_py_module
 	from mdai_file_py_module import MdaiFile
 
-	read = dependency_py_module.read_declarations
+	read = dependency_py_module.read_group
 
 	def staged(root: Path, **kwargs):
 		if root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT.resolve():
 			return read(root, **kwargs)
 
-		def collect(hook: str) -> list[dict]:
+		def collect(hook: str, **_) -> list[dict]:
 			name = hook.rsplit(" - ", 1)[1].rstrip("`")
 			found = []
 			for file in sorted(root.glob("*.mdai")):
 				section = MdaiFile.from_path(file).get_mdai_heading(name, required=False)
 				if section is not None:
 					found.append({
-						"concept": file.stem, "path": file.name,
+						"concept": file.stem, "path": file.name, "line": section.line,
 						"mdai_heading": name, "answer": section.mdai_heading_body,
 					})
 			return found
@@ -168,7 +182,7 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 			patch.setattr(heading_hook_py_module, "collect", collect)
 			return read(root, **kwargs)
 
-	monkeypatch.setattr(dependency_py_module, "read_declarations", staged)
+	monkeypatch.setattr(dependency_py_module, "read_group", staged)
 
 
 # Each test runs git as a `@Machine` with no settings of its own would, so

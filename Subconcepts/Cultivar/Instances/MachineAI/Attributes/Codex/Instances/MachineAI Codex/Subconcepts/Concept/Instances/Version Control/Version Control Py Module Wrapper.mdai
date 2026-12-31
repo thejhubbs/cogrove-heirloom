@@ -252,7 +252,7 @@ bool
 
 ## commits
 
-The commits held at `until` and absent at `since`, newest first, each by id and title.
+The commits held at `until` and absent at `since`, newest first, each as `commit` and `title`.
 
 ### Use
 
@@ -315,50 +315,7 @@ None
 
 #### Type
 
-list[tuple[str, str]]
-
----
-
-## first_commits
-
-Each starting point in the history of `commit`, by id and title.
-
-### Use
-
-```
-first_commits(
-	<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### commit
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[tuple[str, str]]
+list[dict]
 
 ---
 
@@ -474,121 +431,6 @@ None
 #### Type
 
 list[str]
-
----
-
-## same_files
-
-Whether the two commits hold the same files at the same paths, with the same contents and permissions.
-
-### Use
-
-```
-same_files(
-	left=<left>,
-	right=<right>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### left
-
-##### Required
-
-##### Type
-
-str
-
-#### right
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-bool
-
----
-
-## join_history
-
-Give the current line of work a shared history through `commit` and return the new commit id. Keep every file as it stands, including uncommitted work.
-
-### Use
-
-```
-join_history(
-	<commit>,
-	expected=<expected>,
-	message=<message>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### commit
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### expected
-
-##### Required
-
-##### Type
-
-str
-
-#### message
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`RuntimeError` if the current commit has moved from `expected`.
 
 ---
 
@@ -845,79 +687,6 @@ str | None
 
 ---
 
-## paths_containing
-
-List the paths that match the given pattern and contain the literal text on a line at the chosen commit.
-
-### Use
-
-```
-paths_containing(
-	<text>,
-	commit=<commit>,
-	pattern=<pattern>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### text
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Description
-
-Supply a commit id.
-
-##### Required
-
-##### Type
-
-str
-
-#### pattern
-
-##### Description
-
-A path pattern such as `notes/*.txt` includes matches in subfolders.
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
-### Raises
-
-An invalid id raises `ValueError`. A commit the repository cannot read raises `RuntimeError`.
-
----
-
 ## folders_at
 
 The names of the immediate subfolders at the given commit. Return `None` if the folder was absent.
@@ -1115,27 +884,31 @@ None
 
 ---
 
+## IgnoreGroup
+
+What one shared file keeps out of the history: the name of its `concept`, its ignore `lines` and the ones that stay `searchable`.
+
+---
+
 ## ignore_files
 
-Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
+Give the complete text of `.gitignore` and `.ignore` for these groups without writing. The groups of one `@Concept` share its heading.
 
 ### Use
 
 ```
 ignore_files(
-	<groups>,
-	ignored_source=<ignored_source>,
-	searchable_source=<searchable_source>
+	<declared>
 )
 ```
 
 ### Arguments Table
 
-#### groups
+#### declared
 
 ##### Description
 
-Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
+The groups of every shared file. A partial list would let a private path into the history.
 
 ##### Positional
 
@@ -1143,35 +916,9 @@ Each group gives a label, the patterns to ignore and the subset to keep searchab
 
 ##### Type
 
-list[tuple[str, tuple[str, ...], tuple[str, ...]]]
-
-#### ignored_source
-
-##### Description
-
-Tell a reader where to change the exclusions.
-
-##### Required
-
-##### Type
-
-str
-
-#### searchable_source
-
-##### Description
-
-Tell a reader where to change the exceptions.
-
-##### Required
-
-##### Type
-
-str
+list[IgnoreGroup]
 
 ### Returns
-
-The text to write at each relative path.
 
 #### Type
 
@@ -1188,7 +935,6 @@ The tracked files and new files outside `@Version Control - Ignored`, once each 
 ```
 listed_paths(
 	name=<name>,
-	under=<under>,
 	root=<root>
 )
 ```
@@ -1200,20 +946,6 @@ listed_paths(
 ##### Description
 
 Limit the list to this file name or pattern, at any depth.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### under
-
-##### Description
-
-Limit the list to this folder.
 
 ##### Type
 
@@ -1243,7 +975,7 @@ list[str]
 
 ## ignored_paths
 
-Each ignored path in folders of the given name under `under`, at any depth.
+Each ignored path in a folder of the given name, directly at the repository root or at any depth under `under`. A folder with that name anywhere else stays out of the search.
 
 ### Use
 
@@ -1251,7 +983,6 @@ Each ignored path in folders of the given name under `under`, at any depth.
 ignored_paths(
 	under=<under>,
 	folder=<folder>,
-	include_root=<include_root>,
 	name=<name>,
 	root=<root>
 )
@@ -1278,20 +1009,6 @@ One folder name.
 ##### Type
 
 str
-
-#### include_root
-
-##### Description
-
-Also look in `folder` directly at the repository root. A folder with that name anywhere else outside `under` stays out of the search.
-
-##### Type
-
-bool
-
-##### Default
-
-False
 
 #### name
 
@@ -1484,51 +1201,6 @@ str
 
 ---
 
-## unstage_paths
-
-Take back what the index holds prepared at the given paths, so each matches the current commit again. The working files stay as they are, and work prepared at other paths stays prepared.
-
-### Use
-
-```
-unstage_paths(
-	<paths>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### paths
-
-##### Description
-
-Literal paths relative to the folder.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[str]
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Raises
-
-`RuntimeError` if the index cannot be changed, as while another process holds it.
-
----
-
 ## describe_uncommitted
 
 A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.
@@ -1648,6 +1320,38 @@ The commit an open `@Version Control Merge` is bringing into this folder, or `No
 
 ```
 merging_commit(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## commit_before_merge
+
+The commit this folder held before its last `@Version Control Merge`, or before a later reset or rebase. `None` where none of these has run here. A worktree starts with the commit it was opened at.
+
+### Use
+
+```
+commit_before_merge(
 	root=<root>
 )
 ```

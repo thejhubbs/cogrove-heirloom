@@ -56,7 +56,7 @@ A ghost is a node drawn on the canvas that has no file yet. `@The User` plans by
 
 ### Agents on the Canvas
 
-Drawing a lasso around nodes and giving them to an `@Agent` makes those nodes the scope of its `@Agent - Dispatch Brief`. While the `@Agent` works, its `@Commit a Writeset - The Writeset` lights up on the canvas, the way a collaborator's cursor shows in a shared document. Two `@Agent`s whose scopes are about to overlap are seen to overlap before either writes. This joins agents and files into one view, instead of choosing between them.
+Drawing a lasso around nodes and giving them to an `@Agent` makes those nodes the scope of its `@Agent - Orchestrator - Dispatch Brief`. While the `@Agent` works, its `@Commit a Writeset - The Writeset` lights up on the canvas, the way a collaborator's cursor shows in a shared document. Two `@Agent`s whose scopes are about to overlap are seen to overlap before either writes. This joins agents and files into one view, instead of choosing between them.
 
 ### Time
 

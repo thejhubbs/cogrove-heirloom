@@ -72,48 +72,6 @@ set[str]
 
 ---
 
-## install_command
-
-The `@Command - Line` to show someone who wants to install the extension from the editor's catalog. This leaves the editor as it is.
-
-### Use
-
-```
-install_command(
-	<extension_id>
-)
-```
-
-### Arguments Table
-
-#### extension_id
-
-##### Description
-
-The ID the `@IDE` recognizes under `@IDE - Extensions`.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`ValueError` for a malformed extension ID.
-
-`@IDE Py Module Wrapper - IdeError` if the editor gives no way to install the extension.
-
----
-
 ## install
 
 Ask the editor to install the extension, then check that `## installed` includes it. The editor has two minutes to install it.
@@ -201,27 +159,25 @@ str
 
 ---
 
-## recommend
+## check_extensions
 
-Replace `@IDE - Recommended Extensions` for this workspace. Return the path relative to `root` if the file changed or would change, and `None` when it already agrees.
+Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fail` with each missing extension, the files that ask for it and the line that installs it, or `ok` when each one is present.
 
 ### Use
 
 ```
-recommend(
-	<root>,
-	extension_ids=<extension_ids>,
-	check_only=<check_only>
+check_extensions(
+	<requests>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### requests
 
 ##### Description
 
-The workspace `@Folder`.
+What `@MachineAI Py Module Wrapper - declared_extensions` gives.
 
 ##### Positional
 
@@ -229,80 +185,7 @@ The workspace `@Folder`.
 
 ##### Type
 
-Path
-
-#### extension_ids
-
-##### Description
-
-The complete set. IDs appear once each, sorted without case, with the first spelling supplied. An empty list clears the recommendations.
-
-##### Required
-
-##### Type
-
-list[str]
-
-#### check_only
-
-##### Description
-
-When true, report the change without writing a file or creating a folder.
-
-##### Type
-
-bool
-
-##### Default
-
-False
-
-### Returns
-
-#### Type
-
-str | None
-
-### Raises
-
-`ValueError` for a malformed extension ID.
-
-`@IDE Py Module Wrapper - IdeError` if the editor gives no file or format, or the file cannot be read or written.
-
----
-
-## check_grove
-
-Return the status and detail of `ide extensions` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
-
-`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `fail` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names each file declaring a missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`.
-
-### Use
-
-```
-check_grove(
-	root=<root>,
-	environ=<environ>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Required
-
-##### Type
-
-Path
-
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
+list[dependency_py_module.Requirement]
 
 ### Returns
 

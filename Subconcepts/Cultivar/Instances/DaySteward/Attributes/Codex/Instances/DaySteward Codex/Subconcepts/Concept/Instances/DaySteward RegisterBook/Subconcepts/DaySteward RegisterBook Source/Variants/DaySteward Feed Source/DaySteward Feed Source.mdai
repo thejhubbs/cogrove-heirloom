@@ -24,7 +24,7 @@ Replacing an address with a key leaves the address in earlier commits of `@Artif
 
 ## Reading
 
-`@DaySteward Feed Source Py Script` checks the Python packages before asking for the feed and keeps them in place through the read under `@Install Dependencies - While Packages Are in Use`.
+`@DaySteward Feed Source Py Script` checks the Python packages before asking for the feed and keeps them in place through the read under `@Dependency - While Packages Are in Use`.
 
 `@DaySteward Feed Source Py Script` fetches the feed. `@E Calendar Read Py Module Wrapper` expands the bytes into occurrences over the requested days. The source pairs each identity with its own name to give the occurrence a local key. `@DaySteward Feed Source Py Script` writes the occurrences to a file and returns its path. The `@Agent` reads the file of occurrences to identify which events to include.
 

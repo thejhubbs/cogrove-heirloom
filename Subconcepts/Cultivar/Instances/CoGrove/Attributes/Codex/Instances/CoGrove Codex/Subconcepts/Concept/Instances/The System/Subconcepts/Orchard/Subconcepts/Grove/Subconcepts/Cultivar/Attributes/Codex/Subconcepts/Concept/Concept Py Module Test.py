@@ -34,11 +34,9 @@ def test_a_declaration_with_no_promise_facet_drops_out_instead_of_raising(listin
 	}
 	problems = concept_py_module.concept_graph_problems()
 	assert len(problems) == 2
-	assert all("no `" in p["sentence"] for p in problems)
+	assert all("exists anywhere in the `@Cultivar - Ecosystem`" in p["sentence"] for p in problems)
 	# No folder above either declaration holds a `@Promise Facet`.
 	assert all(p["paths"] == [] for p in problems)
-	with pytest.raises(RuntimeError, match="exists anywhere in the `@Cultivar - Ecosystem`"):
-		concept_py_module.concept_chains()
 
 
 def test_a_coherent_ecosystem_has_no_problems(listing) -> None:
@@ -47,7 +45,7 @@ def test_a_coherent_ecosystem_has_no_problems(listing) -> None:
 		"Subconcepts/Cultivar/Instances/P/Facet/Variants/Py Module/Py Module.mdai",
 	)
 	assert concept_py_module.concept_graph_problems() == ()
-	assert concept_py_module.concept_chains()["Py Module"] == ["facet", "py_module"]
+	assert concept_py_module.facet_chains()[" Py Module"] == ["facet", "py_module"]
 
 
 def test_a_declaration_with_no_promise_facet_is_shown_on_the_nearest_promise_facet(listing) -> None:
@@ -315,7 +313,7 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 	charter = test_grove / f"{name} Charter.mdai"
 	charter.write_text(f"# {name} Charter\n", encoding="utf-8")
 	assert concept_py_module.grove_promise_facet().stem == name
-	ingredients = concept_py_module.path_to_concept("Facet") / "Variants/Ingredients/Ingredients.mdai"
+	ingredients = concept_py_module.path_to_file("Facet").parent / "Variants/Ingredients/Ingredients.mdai"
 	ingredients.parent.mkdir(parents=True)
 	ingredients.write_text("# Ingredients\n", encoding="utf-8")
 	(test_grove / f"{name} Ingredients.json").write_text("[]\n", encoding="utf-8")
@@ -332,7 +330,6 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 		charter = root / f"{name} Charter.mdai"
 		# In either real copy the folder alone settles even a single-file snapshot.
 		assert concept_py_module.grove_promise_facet(paths=frozenset({promise.name})) == promise
-		assert concept_py_module.path_to_concept(name) == root
 		for token in (name, "recipe_book_narrative", promise, root, ".", f"`@{name} - Promises`"):
 			found = concept_py_module.Concept.parse(token)
 			assert (found.name, found.facet, found.path) == (name, "Promise Facet", promise)

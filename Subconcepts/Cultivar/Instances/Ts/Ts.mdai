@@ -26,16 +26,96 @@ For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@
 
 ---
 
-## Uses
+## Manages Dependencies
 
-### `@AIC`
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-### `@CoGrove`
+Check the `## Node Modules` of this copy. An install puts the locked packages in place and writes the path map under `@Ts Module - Resolver`. An author commits the `## Lockfile` and the files that carry the `## Node and Npm Minimums`.
 
-### `@LangAI`
+---
 
-### `@MachineAI`
+## Provides a `@Heading Hook`
 
-### `@Mdai`
+### Introduces `@Ts` Dependencies
 
-### `@Py`
+Give an H3 named Npm Packages with one H4 per package, as `@Ts - Npm Packages` describes.
+
+---
+
+## Npm Packages
+
+Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. Every file that asks for a package gives the same range, and a finding names each file where two ranges differ.
+
+---
+
+## Lockfile
+
+`package.json` holds the range of each of the `## Npm Packages`. `package-lock.json` holds one exact version for each of the `## Npm Packages` and for every package they need in turn. The author chooses the versions under `@Install Dependencies - What the Author Commits`. npm starts from the committed choice, so a change to one requirement can leave the other versions as they were.
+
+---
+
+## Node Modules
+
+Each `@Grove` keeps its npm packages in a `node_modules/` of its own. npm can keep several versions of one package, each in its own place, so every installed copy is held to the version locked for that place. What a tool caches among the packages has no say, and a package meant for another `@Operating System` can be missing.
+
+A new `node_modules/` is complete and checked before it replaces the previous one.
+
+---
+
+## Node and Npm Minimums
+
+`engines` in `package.json` carries the minimums of `node` and `npm` under `@MachineAI - Commands` to npm. npm holds every install to those minimums, even an install that finds its packages in place. `.nvmrc` carries the minimum of `node` to the `@Remote Quality Gate`. A new minimum of `node` needs both `--resolve npm` and `--resolve files`.
+
+---
+
+## Introduces `@CoGrove` Dependencies
+
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
+
+### `@Cultivar`s
+
+#### `@AIC`
+
+#### `@CoGrove`
+
+#### `@LangAI`
+
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`
+
+---
+
+## Assets Table
+
+### Package.json
+
+#### Path
+
+`/package.json`
+
+#### Description
+
+The ranges under `## Lockfile` and the `## Node and Npm Minimums`.
+
+### Package-lock.json
+
+#### Path
+
+`/package-lock.json`
+
+#### Description
+
+The exact versions under `## Lockfile`.
+
+### Node Version
+
+#### Path
+
+`/.nvmrc`
+
+#### Description
+
+The minimum of `node` under `## Node and Npm Minimums`.

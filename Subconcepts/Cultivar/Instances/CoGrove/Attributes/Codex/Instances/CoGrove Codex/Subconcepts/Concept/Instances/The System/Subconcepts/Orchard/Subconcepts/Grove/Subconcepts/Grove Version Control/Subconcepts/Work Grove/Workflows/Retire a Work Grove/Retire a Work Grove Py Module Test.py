@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -7,7 +8,7 @@ import pytest
 import artifact_history_py_module
 import plant_a_work_grove_py_module
 import retire_a_work_grove_py_module
-import work_grove_py_module
+import retire_a_work_grove_py_script
 
 
 _KEPT = "Subconcepts/Cultivar/Instances/Kept"
@@ -29,7 +30,7 @@ def _write(path: Path, *, text: str) -> None:
 
 
 @pytest.fixture
-def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stand_in_for_work_grove_install) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
@@ -48,11 +49,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_write(root / f"{_NOTE}/Note.mdai", text="# Note\n")
 	_write(root / f"{_NOTE}/Assets/inner.txt", text="inner")
 	_write(root / f"{_CARD}/Card.mdai", text="# Card\n")
-	artifact_history_py_module.commit_paths(work_grove_py_module.artifact_files(root), message="Save the notes", root=root)
-	monkeypatch.setattr(
-		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
-		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
-	)
+	artifact_history_py_module.commit_paths(artifact_history_py_module.artifact_files(root), message="Save the notes", root=root)
 	plant_a_work_grove_py_module.plant("alpha", root=root)
 	return root
 
@@ -134,7 +131,7 @@ def test_a_commit_the_staging_branch_lacks_is_refused(grove: Path) -> None:
 	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
 
 	assert result["status"] == "not_landed"
-	assert [commit["subject"] for commit in result["commits"]] == [f"add {_KEPT}/Book.mdai"]
+	assert [commit["title"] for commit in result["commits"]] == [f"add {_KEPT}/Book.mdai"]
 	assert _work_grove(grove).is_dir()
 	assert _git("branch", "--list", "work/alpha", root=grove)
 
@@ -255,17 +252,17 @@ def test_a_folder_left_over_is_named_and_left_alone(grove: Path) -> None:
 	assert _git("branch", "--list", "work/*", root=grove) == ""
 
 
-def test_what_is_not_a_work_grove_is_refused(grove: Path) -> None:
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="not a `@Work Grove` name"):
-		retire_a_work_grove_py_module.retire("Not A Slug", root=grove)
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="no `@Work Grove` named beta"):
+def test_what_is_not_a_work_grove_is_refused(grove: Path, capsys: pytest.CaptureFixture[str]) -> None:
+	assert retire_a_work_grove_py_script.main(["Not A Slug"]) == 1
+	assert "not a `@Work Grove` name" in json.loads(capsys.readouterr().out)["error"]
+	with pytest.raises(RuntimeError, match="no `@Work Grove` named beta"):
 		retire_a_work_grove_py_module.retire("beta", root=grove)
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="no `@Work Grove` at"):
+	with pytest.raises(RuntimeError, match="no `@Work Grove` at"):
 		retire_a_work_grove_py_module.artifact_differences("beta", root=grove)
 
 
 def _drop_snapshot(work: Path) -> None:
-	# As a `@Work Grove` planted before it kept a snapshot.
+	# As a `@Work Grove` that has lost its snapshot.
 	cache = artifact_history_py_module.snapshot_folder(root=work)
 	for path in sorted(cache.rglob("*"), reverse=True):
 		path.rmdir() if path.is_dir() else path.unlink()

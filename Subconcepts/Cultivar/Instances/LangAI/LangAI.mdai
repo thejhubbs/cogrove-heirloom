@@ -22,16 +22,20 @@ Whatever is run, by an interpreter or by an `@Agent`, shows its caller one contr
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@MachineAI`
+#### `@AIC`
 
-### `@Mdai`
+#### `@CoGrove`
 
-### `@Py`
+#### `@MachineAI`
 
-### `@StigmergicAI`
+#### `@Mdai`
+
+#### `@Py`
+
+#### `@StigmergicAI`

@@ -1,7 +1,10 @@
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import time
 import venv
 from pathlib import Path
 
@@ -10,13 +13,11 @@ import pytest
 import py_bootstrap
 
 import artifact_history_py_module
-import create_a_grove_py_module
 import cultivar_py_module
 import py_cli_py_module
 import py_entry
 import py_lib_py_module
 import pycli_launcher
-import user_profile_py_module
 import version_control_py_module
 import version_control_repository_py_module
 import version_control_worktree_py_module
@@ -37,7 +38,7 @@ import version_control_worktree_py_module
 def test_every_dispatchable_executable_wrapper_has_a_definition() -> None:
 	missing = [
 		py_cli_command.concept
-		for py_cli_command in py_cli_py_module.discover_py_cli_commands()
+		for py_cli_command in py_cli_py_module._discover_py_cli_commands()
 		if not py_cli_command.definition
 	]
 	assert missing == []
@@ -61,10 +62,10 @@ def test_discover_py_cli_commands_reads_siblings_from_the_py_script_wrapper_fold
 	(folder / "Scratch Tool Py Script.py").write_text("", encoding="utf-8")
 	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
-	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
+	py_cli_commands = py_cli_py_module._discover_py_cli_commands()
 
 	assert py_cli_commands == [
-		py_cli_py_module.PyCliCommand(
+		py_cli_py_module._PyCliCommand(
 			cultivar="Scratch Cultivar",
 			name="scratch_tool_py_script",
 			concept="Scratch Tool",
@@ -82,10 +83,10 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 	service = _scratch_service(cultivar, text="")
 	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
-	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
+	py_cli_commands = py_cli_py_module._discover_py_cli_commands()
 
 	assert py_cli_commands == [
-		py_cli_py_module.PyCliCommand(
+		py_cli_py_module._PyCliCommand(
 			cultivar="Scratch Cultivar",
 			name="scratch_tool_py_service",
 			concept="Scratch Tool",
@@ -97,7 +98,7 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 
 
 def test_print_help_lists_each_definition_beside_its_name(capsys) -> None:
-	py_cli_command = py_cli_py_module.PyCliCommand(
+	py_cli_command = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_script",
 		concept="Scratch Tool",
@@ -105,14 +106,14 @@ def test_print_help_lists_each_definition_beside_its_name(capsys) -> None:
 		path=Path("Scratch Tool Py Script.py"),
 		definition="Does a scratch thing.",
 	)
-	py_cli_py_module.print_help([py_cli_command])
+	py_cli_py_module._print_help([py_cli_command])
 	out = capsys.readouterr().out
 	assert "scratch_tool_py_script  Does a scratch thing." in out
 	assert "Each `@Py Service`" not in out
 
 
 def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> None:
-	py_cli_command = py_cli_py_module.PyCliCommand(
+	py_cli_command = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_script",
 		concept="Scratch Tool",
@@ -120,7 +121,7 @@ def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> N
 		path=Path("Scratch Tool Py Script.py"),
 		definition="Does a scratch thing.",
 	)
-	service = py_cli_py_module.PyCliCommand(
+	service = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_service",
 		concept="Scratch Tool",
@@ -128,7 +129,7 @@ def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> N
 		path=Path("Scratch Tool Py Service.py"),
 		definition="Keeps a scratch thing running.",
 	)
-	py_cli_py_module.print_help([py_cli_command, service])
+	py_cli_py_module._print_help([py_cli_command, service])
 	py_scripts, services = capsys.readouterr().out.split("Each `@Py Service`, by `@Cultivar`")
 	assert "scratch_tool_py_script " in py_scripts
 	assert "scratch_tool_py_service" not in py_scripts
@@ -169,15 +170,13 @@ def test_dispatch_returns_a_services_refusal_as_its_own(
 	assert json.loads(capfd.readouterr().out) == {"error": "no thing named No Such Thing"}
 
 
-def test_child_env_replaces_inherited_pythonpath(monkeypatch) -> None:
-	monkeypatch.setenv("PYTHONPATH", "elsewhere")
-	entries = py_cli_py_module.child_env()["PYTHONPATH"].split(os.pathsep)
-	assert entries == [str(py_bootstrap.CODE_FOLDER)]
-
-
-def test_child_env_without_existing_pythonpath(monkeypatch) -> None:
-	monkeypatch.delenv("PYTHONPATH", raising=False)
-	assert py_cli_py_module.child_env()["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER)
+# The shell someone works in has Python settings of its own.
+def test_a_command_takes_no_python_settings_from_the_caller(monkeypatch) -> None:
+	for name in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "PYTHONUTF8"):
+		monkeypatch.setenv(name, "elsewhere")
+	env = py_cli_py_module._child_env()
+	assert env["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER) and env["PYTHONUTF8"] == "1"
+	assert not {"PYTHONHOME", "PYTHONPYCACHEPREFIX"} & env.keys()
 
 
 def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
@@ -192,12 +191,37 @@ def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
 			"import py_bootstrap; print(py_bootstrap.GROVE_FOLDER_ROOT)",
 		],
 		cwd=str(tmp_path),
-		env=py_cli_py_module.child_env(),
+		env=py_cli_py_module._child_env(),
 		capture_output=True,
 		text=True,
 	)
 	assert result.returncode == 0, result.stderr
 	assert result.stdout.strip() == str(py_bootstrap.GROVE_FOLDER_ROOT)
+
+
+@pytest.mark.parametrize(("status", "out", "err", "said"), [
+	(1, '{"error": "no .venv in this Grove"}', "noise", "no .venv in this Grove"),
+	(1, "", "the oven is off", "the oven is off"),
+	(2, "", "", "exit 2"),
+	(0, "warm", "", "non-JSON stdout: 'warm'"),
+	(0, '["warm"]', "", """non-JSON stdout: '["warm"]'"""),
+])
+def test_run_py_script_says_why_there_is_no_answer(tmp_path: Path, monkeypatch, status: int, out: str, err: str, said: str) -> None:
+	monkeypatch.setattr(
+		py_cli_py_module, "run_command",
+		lambda name, *, root, args: subprocess.CompletedProcess([name, *args], status, stdout=out, stderr=err),
+	)
+	with pytest.raises(RuntimeError, match=f"heat_the_oven_py_script .*{re.escape(str(tmp_path))}.* {re.escape(said)}$"):
+		py_cli_py_module.run_py_script("heat_the_oven_py_script", root=tmp_path, args=["--flag"])
+
+
+def test_run_py_script_passes_on_what_a_script_says_beside_its_answer(tmp_path: Path, monkeypatch, capsys) -> None:
+	monkeypatch.setattr(
+		py_cli_py_module, "run_command",
+		lambda name, *, root, args: subprocess.CompletedProcess([name], 0, stdout='{"ok": false}', stderr="the oven is warm\n"),
+	)
+	assert py_cli_py_module.run_py_script("heat_the_oven_py_script", root=tmp_path) == {"ok": False}
+	assert capsys.readouterr() == ("", f"{tmp_path.name}: heat_the_oven_py_script\nthe oven is warm\n")
 
 
 def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
@@ -211,6 +235,12 @@ def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
 		["book", "-C", "x"],
 	)
 	assert pycli_launcher.split_args([]) == (None, [])
+
+
+# A schedule can name anything, even something the launcher would read as its own.
+def test_a_name_starting_with_a_dash_goes_on_to_dispatch() -> None:
+	given = py_cli_py_module.command_line("-Celsewhere", args=["-C", "x"])[3:]
+	assert pycli_launcher.split_args(given) == (Path("."), ["-Celsewhere", "-C", "x"])
 
 
 def test_launcher_refuses_outside_any_grove(tmp_path: Path, capsys) -> None:
@@ -236,6 +266,27 @@ def test_py_entry_reruns_under_the_venv(tmp_path: Path, monkeypatch) -> None:
 	assert seen["cmd"][2:] == ["some_py_script"]
 
 
+# A shell can find `pycli` inside `.venv` first. Rebuilding from there would
+# take away the Python that runs the install.
+@pytest.mark.parametrize("command", ["install_dependencies_py_script", "install_what_arrived_py_script"])
+def test_a_command_that_can_rebuild_the_venv_runs_outside_it(tmp_path: Path, monkeypatch, command: str) -> None:
+	venv_py = _make_venv_python(tmp_path)
+	base = tmp_path / "base/python3"
+	seen: list[list[str]] = []
+
+	def fake_run(cmd, **kwargs):
+		seen.append(cmd)
+		return subprocess.CompletedProcess(cmd, 7)
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.subprocess, "run", fake_run)
+	monkeypatch.setattr(py_entry.sys, "executable", str(venv_py))
+	monkeypatch.setattr(py_entry.sys, "prefix", str(tmp_path / ".venv"))
+	monkeypatch.setattr(py_entry.sys, "_base_executable", str(base))
+	assert py_entry.main([command]) == 7
+	assert seen == [[str(base), str(Path(py_entry.__file__).resolve()), command]]
+
+
 def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	assert py_entry.main(["some_py_script"]) == 1
@@ -243,19 +294,25 @@ def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) ->
 	assert "install_dependencies_py_script" in payload["error"]
 
 
-def test_py_entry_tells_a_python_below_the_floor_which_python_the_grove_needs() -> None:
-	said = py_entry.below_the_floor((3, 9, 6), floor_text="3.14\n")
-	assert "Python 3.9.6" in said
-	assert "Python 3.14 or newer" in said
-
-
-@pytest.mark.parametrize("version", [(3, 14, 0), (3, 15, 2), (4, 0, 0)])
-def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple) -> None:
-	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
+@pytest.mark.parametrize(("floor", "old", "new_enough"), [
+	("3.14", (3, 9, 6), [(3, 14, 0), (3, 15, 2), (4, 0, 0)]), ("3.14.3", (3, 14, 1), [(3, 14, 3), (3, 15, 0)]),
+])
+def test_only_a_python_below_the_floor_is_told_which_one_the_grove_needs(
+	tmp_path: Path, monkeypatch, floor: str, old: tuple, new_enough: list[tuple],
+) -> None:
+	monkeypatch.setattr(py_entry, "__file__", str(tmp_path / "py_entry.py"))
+	assert py_entry.below_the_floor(old) == ""
+	(tmp_path / ".python-version").write_text(f"{floor}\n", encoding="utf-8")
+	said = py_entry.below_the_floor(old)
+	assert f"Python {'.'.join(map(str, old))}," in said and f"Python {floor} or newer" in said
+	assert [py_entry.below_the_floor(version) for version in new_enough] == ["" for _ in new_enough]
+	(tmp_path / ".python-version").write_text("3.0\n", encoding="utf-8")
+	assert py_entry.below_the_floor(old) == "" and py_entry.below_the_floor(old, held=f"{floor}\n") == said
 
 
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.sys, "prefix", sys.base_prefix)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
 	assert py_entry.main(["install_dependencies_py_script"]) == 0
 	assert py_entry.main(["install_what_arrived_py_script"]) == 0
@@ -264,8 +321,9 @@ def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> 
 
 def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.sys, "prefix", sys.base_prefix)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
-	assert py_entry.main(["check_a_grove_py_script"]) == 0
+	assert py_entry.main(["install_dependencies_py_script", "--check"]) == 0
 	assert py_entry.main(["operating_system_py_script"]) == 0
 	assert py_entry.main(["set_up_an_orchard_py_script"]) == 0
 
@@ -273,6 +331,15 @@ def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypa
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
+
+def test_the_install_command_offers_the_override_only_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_cli_py_module.sysconfig, "get_path", lambda name: str(tmp_path))
+	command = py_cli_py_module._pip_install()
+	assert command.endswith(" --install-launcher")
+	assert "pip install --user ." not in command
+	(tmp_path / "EXTERNALLY-MANAGED").write_text("", encoding="utf-8")
+	assert py_cli_py_module._pip_install() == command + " --break-system-packages"
+
 
 @pytest.mark.parametrize("facet", ["Py Module", "Py Script"])
 def test_only_the_ambiguous_import_fails(tmp_path: Path, facet: str) -> None:
@@ -322,7 +389,7 @@ def test_a_link_cannot_supply_an_import_from_outside_the_code_folder(tmp_path: P
 
 def test_each_python_import_resolves_to_the_file_that_supplies_its_name() -> None:
 	finder = py_bootstrap._ModuleFinder(py_bootstrap.CODE_FOLDER)
-	for rel in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES):
+	for rel in version_control_py_module.listed_paths(name="*.py"):
 		if rel.endswith((" Py Module.py", " Py Script.py")):
 			source = py_bootstrap.CODE_FOLDER / rel
 			name = py_lib_py_module.identifier_from_concept(source.stem)
@@ -366,30 +433,32 @@ def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_ent
 	assert "py_entry.py" in capfd.readouterr().err
 
 
-def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) -> None:
+# A request chooses its commit, and another commit arrives before its server starts.
+def test_a_start_at_a_chosen_commit_takes_nothing_from_a_later_one(test_grove: Path) -> None:
 	source = py_lib_py_module.CommittedFiles()
 	launcher = source.read_text(test_grove / "pycli_launcher.py")
 	(test_grove / ".python-version").write_text("91.1\n", encoding="utf-8")
 	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
 	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
 		(test_grove / name).unlink()
+	words = ["install_dependencies_py_script", "--check", "--help"]
 
-	def before_install(commit: str):
-		return subprocess.run(
-			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "check_a_grove_py_script", "--help"],
-			cwd=test_grove, capture_output=True, text=True, timeout=30,
-		)
+	def run(command: list[str]) -> subprocess.CompletedProcess[str]:
+		return subprocess.run(command, cwd=test_grove, capture_output=True, text=True, timeout=30)
 
-	first = before_install(source.commit)
-	assert first.returncode == 0 and "usage:" in first.stdout
-	second = before_install(version_control_py_module.current_commit())
-	assert second.returncode == 1 and "Python 91.1" in json.loads(second.stdout)["error"]
-	assert before_install("HEAD").returncode == 1
+	chosen = run(py_cli_py_module.command_line(words[0], args=words[1:], commit=source.commit))
+	assert chosen.returncode == 0 and "usage:" in chosen.stdout
+	latest = run(py_cli_py_module.command_line(words[0], args=words[1:]))
+	assert latest.returncode == 1 and "Python 91.1" in json.loads(latest.stdout)["error"]
+	# A server started from an earlier commit looks for this line, then passes the file as text.
+	assert launcher.startswith("# Grove Python launcher 1\n")
+	assert run([sys.executable, "-I", "-c", launcher, "--from-clone", source.commit, *words]).stdout == chosen.stdout
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
+# The author's terminal starts inside the `.venv`, where pip has no user site to install into.
 @pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
-def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
+def test_the_machines_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	test_grove: Path, monkeypatch, options: list[str], status: int,
 ) -> None:
 	commit = version_control_py_module.current_commit()
@@ -399,7 +468,8 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	version_control_py_module.commit_paths(list(files), message="Replace both package files")
 	(test_grove / "setup.py").write_text("draft", encoding="utf-8")
 	(test_grove / "pycli_launcher.py").unlink()
-	monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
+	monkeypatch.setattr(sys, "_base_executable", "/machine/python3")
 	monkeypatch.setenv("PYTHONPATH", str(test_grove))
 	run = subprocess.run
 	packages = []
@@ -407,7 +477,7 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	def intercept(command, **kwargs):
 		if command[0] == "git":
 			return run(command, **kwargs)
-		assert command == [sys.executable, "-m", "pip", "install", "--user", *options, "."]
+		assert command == ["/machine/python3", "-m", "pip", "install", "--user", *options, "."]
 		assert "PYTHONPATH" not in kwargs["env"]
 		folder = Path(kwargs["cwd"])
 		packages.append(folder)
@@ -416,18 +486,15 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 		return subprocess.CompletedProcess(command, status)
 
 	monkeypatch.setattr(subprocess, "run", intercept)
-	assert py_entry.install_launcher(root=test_grove, commit=commit, argv=options) == status
+	assert _install_launcher(*options, root=test_grove, commit=commit) == status
 	assert len(packages) == 1 and not packages[0].exists()
 	assert not (test_grove / "build").exists()
 
 
-def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path, monkeypatch) -> None:
+def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path) -> None:
 	commit = version_control_py_module.current_commit()
 	with pytest.raises(RuntimeError, match="usage"):
-		py_entry.install_launcher(root=test_grove, commit=commit, argv=["--target", "somewhere"])
-	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
-	with pytest.raises(RuntimeError, match="outside any .venv"):
-		py_entry.install_launcher(root=test_grove, commit=commit, argv=[])
+		_install_launcher("--target", "somewhere", root=test_grove, commit=commit)
 
 
 def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove: Path) -> None:
@@ -435,10 +502,18 @@ def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove:
 	floor.write_text("91.1\n", encoding="utf-8")
 	refusal = _launch(test_grove, "assemble_files_py_script", status=1)
 	assert "install_dependencies_py_script" in json.loads(refusal)["error"]
-	assert "usage:" in _launch(test_grove, "check_a_grove_py_script", "--help")
+	assert "usage:" in _launch(test_grove, "install_dependencies_py_script", "--check", "--help")
 	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
-	refusal = _launch(test_grove, "check_a_grove_py_script", "--help", status=1)
+	refusal = _launch(test_grove, "install_dependencies_py_script", "--check", "--help", status=1)
 	assert "Python 91.1" in json.loads(refusal)["error"]
+
+
+# A fresh clone will not install until one of its files is corrected.
+def test_a_correction_can_be_committed_before_the_first_install(test_grove: Path) -> None:
+	(test_grove / "note.txt").write_text("corrected\n", encoding="utf-8")
+	said = _launch(test_grove, "commit_a_writeset_py_script", "--message", "Correct the note", "--paths", '["note.txt"]')
+	assert json.loads(said) == {"committed": version_control_py_module.current_commit()}
+	assert not (test_grove / ".venv").exists() and not version_control_py_module.uncommitted_paths()
 
 
 def test_a_work_grove_keeps_its_interpreter_and_directory_after_a_saved_deletion(test_grove: Path) -> None:
@@ -542,33 +617,105 @@ def test_a_service_can_still_import_its_version_while_stopping(test_grove: Path)
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
-@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
-def test_a_timeout_stops_the_command_and_removes_its_copy(test_grove: Path, monkeypatch) -> None:
-	_install_python(test_grove)
-	service = _scratch_service(
-		test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py",
-		text=(
-			"import os, signal, time\n"
-			"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
-			"print(os.getpid(), flush=True)\n"
-			"time.sleep(30)\n"
-		),
-	)
-	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
-	# Let the command itself start before the clock runs out, even on a slow machine.
-	communicate = subprocess.Popen.communicate
-	started = []
-
-	def expire(running, *, timeout):
-		started.append(int(running.stdout.readline()))
-		return communicate(running, timeout=timeout)
-
-	monkeypatch.setattr(subprocess.Popen, "communicate", expire)
-	with pytest.raises(subprocess.TimeoutExpired):
-		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, python=Path(sys.executable), timeout=0.01)
-	with pytest.raises(ProcessLookupError):
-		os.kill(started[0], 0)
+# The command moved a file for as long as it runs.
+@pytest.mark.skipif(os.name != "posix", reason="A command is asked to stop on Unix")
+def test_a_command_can_put_things_back_when_its_time_is_up(test_grove: Path, monkeypatch) -> None:
+	_run_out_of_time(test_grove, monkeypatch=monkeypatch, text=(
+		"import pathlib, signal, sys, time\n"
+		"signal.signal(signal.SIGTERM, lambda *_: sys.exit())\n"
+		"desk, away = pathlib.Path('letter.txt'), pathlib.Path('away.txt')\n"
+		"away.write_text('Dear reader')\n"
+		"try:\n"
+		"	pathlib.Path('ready').touch()\n"
+		"	time.sleep(30)\n"
+		"finally:\n"
+		"	away.rename(desk)\n"
+	))
+	assert (test_grove / "letter.txt").read_text(encoding="utf-8") == "Dear reader"
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+# The command waits for another one, which does not listen when it is asked to stop.
+@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
+def test_a_timeout_ends_the_command_and_the_call_inside_it(test_grove: Path, monkeypatch) -> None:
+	# Longer than an interrupted Python waits for its programs by itself.
+	monkeypatch.setattr(py_cli_py_module, "_STOP_SECONDS", 0.5)
+	_run_out_of_time(test_grove, monkeypatch=monkeypatch, text=(
+		"import os, pathlib, signal, sys, time\n"
+		"import py_bootstrap, py_cli_py_module, py_lib_py_module\n"
+		"def wait():\n"
+		"	py_cli_py_module.run_command('scratch_tool_py_service', root=pathlib.Path.cwd(), args=['inner'])\n"
+		"if not sys.argv[1:]:\n"
+		"	sys.exit(py_lib_py_module.run_main(wait))\n"
+		"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+		"pathlib.Path('inner').write_text(str(os.getpid()))\n"
+		"pathlib.Path('ready').touch()\n"
+		"time.sleep(30)\n"
+		"pathlib.Path('finished.txt').touch()\n"
+	))
+	# The launcher of the call inside removes its own copy.
+	deadline = time.monotonic() + 20
+	while any((test_grove / ".cache/pycli").iterdir()) and time.monotonic() < deadline:
+		time.sleep(0.02)
+	assert not any((test_grove / ".cache/pycli").iterdir())
+	with pytest.raises(ProcessLookupError):
+		os.kill(int((test_grove / "inner").read_text()), 0)
+	assert not (test_grove / "finished.txt").exists()
+
+
+def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	site_packages = tmp_path / "site-packages"
+	site_packages.mkdir()
+	working = test_grove / "pycli_launcher.py"
+	installed = site_packages / working.name
+	original = working.read_bytes()
+	installed.write_bytes(original.replace(b"\n", b"\r\n"))
+	monkeypatch.setattr(py_cli_py_module, "_site_packages_folders", lambda: [site_packages])
+	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: None)
+	missing = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert missing[0] == "fail"
+	install = py_cli_py_module._pip_install()
+	assert install in missing[1]
+	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: "pycli")
+	working.write_text("draft", encoding="utf-8")
+	assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	first = version_control_py_module.current_commit()
+	version_control_py_module.commit_paths([working.name], message="Change the launcher")
+	working.unlink()
+	with monkeypatch.context() as patch:
+		patch.setattr(py_bootstrap, "CALL_COMMIT", first)
+		assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	changed = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert changed[0] == "warn"
+	assert "differs" in changed[1] and install in changed[1]
+	installed.write_text("draft", encoding="utf-8")
+	assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	installed.unlink()
+	unknown = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert unknown[0] == "warn" and install in unknown[1]
+
+
+def test_run_py_script_reads_the_destination_commit_and_its_working_input(test_grove: Path, monkeypatch) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	pocket = test_grove / ".worktrees/pocket"
+	version_control_worktree_py_module.open_worktree(pocket, name="work/pocket", commit=source.commit)
+	venv.EnvBuilder(symlinks=True).create(pocket / ".venv")
+	wrapper = source.named("Assemble Files Py Script Wrapper.mdai").relative_to(test_grove)
+	(pocket / wrapper).write_text(source.read_text(test_grove / wrapper).replace('"stem"', '"name"'), encoding="utf-8")
+	(pocket / "note.mdai").write_text("Draft", encoding="utf-8")
+	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
+		(pocket / name).unlink()
+	monkeypatch.setenv("PYTHONPATH", str(test_grove))
+	monkeypatch.setenv("PYTHONHOME", str(test_grove))
+
+	def read() -> dict:
+		return py_cli_py_module.run_py_script("assemble_files_py_script", root=pocket, args=["note.mdai"])["files"]
+
+	assert read() == {"note": "Draft"}
+	version_control_py_module.commit_paths([wrapper.as_posix()], message="Use the whole name", root=pocket)
+	assert read() == {"note.mdai": "Draft"}
+	assert not any((pocket / ".cache/pycli").iterdir())
+	assert not (test_grove / ".cache/pycli").exists()
 
 
 def test_preparation_uses_the_original_instructions_and_the_working_profile(test_grove: Path) -> None:
@@ -576,10 +723,10 @@ def test_preparation_uses_the_original_instructions_and_the_working_profile(test
 	digest = source.named("Grove Version Control Digest.mdai")
 	original = source.read_text(digest)
 	code = test_grove / ".cache/pycli/first" / source.commit
-	create_a_grove_py_module.copy_tracked(source=test_grove, destination=code)
+	shutil.copytree(test_grove, code, ignore=shutil.ignore_patterns(".git", ".cache"))
 	digest.write_text("# Grove Version Control Digest\n\nNew instructions.\n", encoding="utf-8")
 	version_control_py_module.commit_paths([py_lib_py_module.grove_path(digest)], message="Change the instructions")
-	profile = user_profile_py_module.profile_path()
+	profile = source.named("User Profile.mdai").parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"
 	profile.parent.mkdir(parents=True, exist_ok=True)
 	profile.write_text("Use the working profile.", encoding="utf-8")
 	artifact_history_py_module.commit_paths([py_lib_py_module.grove_path(profile)], message="Write a profile")
@@ -627,6 +774,27 @@ def _scratch_service(cultivar: Path, *, text: str) -> Path:
 	service = folder / "Scratch Tool Py Service.py"
 	service.write_text(text, encoding="utf-8")
 	return service
+
+
+def _run_out_of_time(root: Path, *, text: str, monkeypatch) -> None:
+	_install_python(root)
+	service = _scratch_service(root / py_bootstrap.CULTIVAR_INSTANCES / "Py", text=text)
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
+	# Let the command itself start before the clock runs out, even on a slow machine.
+	communicate = subprocess.Popen.communicate
+
+	def expire(running, *, timeout):
+		while not (root / "ready").exists() and running.poll() is None:
+			time.sleep(0.01)
+		return communicate(running, timeout=timeout)
+
+	with monkeypatch.context() as patch, pytest.raises(subprocess.TimeoutExpired):
+		patch.setattr(subprocess.Popen, "communicate", expire)
+		py_cli_py_module.run_command("scratch_tool_py_service", root=root, timeout=0.01)
+
+
+def _install_launcher(*options: str, root: Path, commit: str) -> int:
+	return py_entry.start(root=root, commit=commit, cwd=root, argv=["--install-launcher", *options])
 
 
 def _make_venv_python(root: Path) -> Path:

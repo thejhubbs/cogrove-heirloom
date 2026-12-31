@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@Concept` to review.
+The `@Concept` to review, including what it governs beyond its own files (`@Concept - Reach`).
 
 #### Required
 
@@ -29,7 +29,7 @@ A `@Concept Reference`.
 
 ## Goal
 
-Set the whole of one `@Concept` right, so that `@The System` can rely on it as it stands.
+Judge whether `@The System` can rely on this `@Concept` as it stands.
 
 ---
 
@@ -37,48 +37,50 @@ Set the whole of one `@Concept` right, so that `@The System` can rely on it as i
 
 ### Learn What It Is
 
-Read the `@Concept`, then what outside it leans on it or speaks of it. Use `@Orchestrate a Review Digest - Judging the Work` to weigh what the `@Concept` promises against those uses. Go on when you could tell someone who has never opened it what it is, and what `@The System` relies on it for.
+Read the `@Concept` and see how the rest of `@The System` uses it and speaks of it. Draw on `@Concept - The Work` and `@Review Digest - Judging the Work`. Go on when you could tell a newcomer what the idea is and what people count on it for.
 
-`@Review a Concept Name Skill` tests whether the name of the `@Concept` tells a reader what it holds, and `@Review a Concept Structure Skill` whether where it sits does.
+Where only `@The User` can settle what the `@Concept` is, end the `@Review` with the question and show what turns on the answer. Include what you could establish and say what you left unexamined.
 
-Where `@The User` has to settle what the `@Concept` is, the review ends there, whether that comes up here or later. What was changed stays, and the `@AI Chat - Report` says what was not begun.
+### What Only This `@Review` Sees
+
+`@Review a Cultivar` asks how the `@Concept`s of a `@Cultivar` work together toward one purpose. Here you follow one name wherever it is used. Two callers can each get what they need today while counting on that name to mean different things.
 
 ---
 
 ## The Steps
 
-### Plan the Review
+### Judge the `@Concept` as a Whole
 
-Look at the `@Concept` as each of these `@Skill`s would, and note what it would change.
+Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits. Where the parts disagree, `@Facet Standard - Hierarchy` says which carries authority.
 
-`@Consolidate a Concept Skill` brings home what `@The System` says of the `@Concept` elsewhere. 
+#### Its `@Facet`s
 
-`@Review Facets for a Concept Skill` gives it the files it should have, each holding what is its own. Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits.
+How well do the `@Facet`s together express the idea and carry it out? What is a reader left to work out on their own? Does each `@Facet` have a part of its own to play?
 
-`@Editor Tool Skill` weighs the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill` rewrites a file so that it reads well.
+`@Review Facets for a Concept Skill Wrapper` covers which files the `@Concept` needs and what belongs in each. `@Editor Tool Skill Wrapper` covers the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill Wrapper` the wording of what belongs there.
 
-#### Check In
+#### Its Peers
 
-`@AI Chat - Report` - `@Triage Buckets`
+How does this `@Concept` work with other `@Concept`s across `@The System`? Where two meet, do they agree on what each owes the other? Can a reader tell where one leaves off and the other takes over?
 
-Say what you found, what you would change and why. Nothing is changed before `@The User` agrees.
+`@Review a Concept Name Skill` tests what the name tells a reader. `@Consolidate a Concept Skill Wrapper` covers what belongs to this `@Concept` but is said elsewhere.
 
-### Carry It Out
+#### Its Place in the Whole
 
-Do what the check-in agreed. You can change whatever the work needs, in the files of the `@Concept` and outside them.
+What does the `@Cultivar` or larger `@Concept` need this one to do? Where does it fall short of that role or take on too much? Has it outgrown its place?
 
-A statement is placed once it is home, weighed once it is placed, and worded once it is known to stay.
+`@Review a Concept Structure Skill` tests whether the place of the `@Concept` in the tree tells a reader what role it plays.
 
 ---
 
 ## Completeness Condition
 
-Whoever meets the `@Concept` for the first time, as it now stands, learns from it alone what it is and what `@The System` relies on it for, and finds nothing elsewhere that says otherwise. They find each thing in the file they would open for it, and nothing they would cut or reword.
-
-Whoever knew the `@Concept` before finds everything it said that was worth saying, in it or where it went. Whoever is sent to it from elsewhere still finds what they were sent for, and `@The User` would keep each change.
+Someone new to the `@Concept` can tell it from its peers and say what `@The System` relies on it for. Someone who knows it well can check each finding within `@Concept - Reach` and see what a change would mean for them. Where you would move or cut a passage, the `@Review` shows how readers would still find what they need.
 
 ---
 
 ## Returns
 
 `@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

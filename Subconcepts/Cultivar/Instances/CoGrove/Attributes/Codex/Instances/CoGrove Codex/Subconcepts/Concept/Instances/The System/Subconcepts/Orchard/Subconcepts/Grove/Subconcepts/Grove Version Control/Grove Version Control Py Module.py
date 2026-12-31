@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 import py_bootstrap
-import heading_hook_py_module
+import artifact_history_py_module
 import py_lib_py_module
 import version_control_branch_py_module
 import version_control_merge_py_module
@@ -28,7 +28,6 @@ _README = "README.md"
 # The backtick is written as `\x60`, so the pattern is not read as a `@Concept Reference`.
 _MATURITY = re.compile(r"\x60@Grove Maturity - ([^\x60]+)\x60")
 _UNNAMED_MATURITY = "Pre-Alpha"
-_UNMARKED_MATURITY = "Production"
 # The title limit in `@Commit a Writeset Standard - The Message - Title`.
 TITLE_LIMIT = 72
 
@@ -38,12 +37,21 @@ def staging_branch_commit() -> str | None:
 
 
 def landings(*, since: str | None, until: str, root: Path | None = None) -> list[dict]:
-	return [
-		{"commit": commit, "title": title}
-		for commit, title in version_control_py_module.commits(
-			since=since, until=until, integrations_only=True, root=root
-		)
-	]
+	return version_control_py_module.commits(since=since, until=until, integrations_only=True, root=root)
+
+
+def arriving(commit: str, *, head: str, root: Path | None = None) -> dict:
+	since = version_control_py_module.common_commit(left=head, right=commit, root=root)
+	if since is None:
+		return {"commit": commit, "since": None}
+	# Work can reach both sides in two ways, and then `since` is only one of the
+	# newest commits they share. Counting from `head` leaves out all the folder holds.
+	return {
+		"commit": commit,
+		"since": since,
+		"commits": version_control_py_module.commit_count(since=head, until=commit, root=root),
+		"landings": landings(since=head, until=commit, root=root),
+	}
 
 
 def title_fault(title: str) -> str | None:
@@ -90,10 +98,7 @@ def full_version(number: tuple[int, int], *, landings: int, commit: str) -> str:
 	readme = version_control_py_module.text_at(_README, commit=commit)
 	named = _MATURITY.search(readme) if readme is not None else None
 	maturity = named[1] if named is not None else _UNNAMED_MATURITY
-	version = f"{release_tag(number)}.{landings}"
-	if maturity == _UNMARKED_MATURITY:
-		return version
-	return f"{version}-{maturity.lower().replace(' ', '-')}"
+	return f"{release_tag(number)}.{landings}-{maturity.lower().replace(' ', '-')}"
 
 
 def current_version() -> str | None:
@@ -129,75 +134,17 @@ def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) ->
 	return stranded
 
 
-def commit_writeset(
-	writeset: list[Path],
-	*,
-	message: str,
-) -> str:
-	return commit_writeset_result(writeset, message=message)["committed"]
-
-
-_SEPARATE_HISTORY = "`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`"
-
-
-def commit_writeset_result(
-	writeset: list[Path],
-	*,
-	message: str,
-) -> dict:
+def commit_writeset(writeset: list[Path], *, message: str) -> dict:
 	paths = [py_lib_py_module.grove_path(path) for path in writeset]
 	shared = [path for path in paths if not py_lib_py_module.is_artifact_path(path)]
-	artifacts = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
-
-	def respond(section: dict, _head: object) -> dict | None:
-		consumer = heading_hook_py_module.consumer_module(section)
-		return consumer.after_writeset(paths.copy(), message=message)
-
-	outcome = heading_hook_py_module.run(
-		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
-		after=[heading_hook_py_module.Hook(
-			reference=_SEPARATE_HISTORY, respond=respond, on_error="warn",
-			shared_promise_facets_at=lambda head: head,
-			problem=lambda report: report.get("error") if report is not None else None,
-		)],
-	)
-	if not outcome.succeeded:
-		reasons = [response.error for response in outcome.before if response.error]
-		raise RuntimeError(outcome.error or "\n".join(reasons) or "Writeset refused")
-	result = {"committed": outcome.result}
-	report = _artifact_report(artifacts, responses=outcome.after)
+	result = {"committed": version_control_py_module.commit_paths(shared, message=message)}
+	# The shared commit stands whatever `@Artifact History` says of its own paths.
+	report = artifact_history_py_module.after_writeset(paths, message=message)
 	if report is not None:
+		if "error" in report:
+			print(report["error"], file=sys.stderr)
 		result["artifact_history"] = report
 	return result
-
-
-def _artifact_report(artifacts: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
-	# A warning leaves the shared commit successful. A missing section
-	# leaves no response at all. Neither confirms the commit to `@Artifact History`.
-	missing = dict.fromkeys(artifacts)
-	report = None
-	errors = []
-	for response in responses:
-		if response.error:
-			source = response.section["path"] if response.section else response.reference
-			errors.append(f"{source}: {response.error}")
-		value = response.value
-		if not isinstance(value, dict) or not isinstance(value.get("paths"), list):
-			continue
-		if not ("committed" in value or value.get("not_kept") or value.get("error")):
-			continue
-		for path in value["paths"]:
-			if isinstance(path, str) and path in missing:
-				missing.pop(path)
-				report = value
-	if missing:
-		reason = "\n".join(errors) or f"No response from {_SEPARATE_HISTORY} accounted for these paths."
-		error = f"{reason} Retry with `@Commit a Writeset`: {', '.join(missing)}"
-		print(error, file=sys.stderr)
-		return {"paths": list(missing), "error": error}
-	for error in errors:
-		print(error, file=sys.stderr)
-	return report
 
 
 def commit(
@@ -227,7 +174,7 @@ def commit(
 		raise ValueError(
 			f"paths must name files, not folders: {', '.join(folders)}"
 		)
-	return commit_writeset_result(writeset, message=message)
+	return commit_writeset(writeset, message=message)
 
 
 def format_commit_message(*, operation: str, target_abs: Path) -> str:
@@ -292,7 +239,7 @@ def merge_turn(*, root: Path | None = None) -> Iterator[bool]:
 
 
 def merge_busy(base: dict) -> dict:
-	return _merge_refused(
+	return py_lib_py_module.refused(
 		base,
 		status="busy",
 		reason=(
@@ -315,8 +262,9 @@ def merge_in(
 	head = version_control_py_module.current_commit(root=root)
 	if base.get("head", head) != head:
 		raise RuntimeError("The open folder moved while the incoming work was being read. Nothing was merged.")
+	base = {**base, "head": head, "commit": commit}
 	if version_control_py_module.merge_in_progress(root=root):
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="merge_open",
 			reason="A merge is already open in this folder. Conclude or abort it first.",
@@ -324,9 +272,10 @@ def merge_in(
 	if version_control_py_module.is_ancestor(ancestor=commit, descendant=head, root=root):
 		return {**base, "ok": True, "status": "current"}
 
+	base = {**base, **arriving(commit, head=head, root=root)}
 	blocking = version_control_merge_py_module.merge_blockers(commit, head=head, root=root)
 	if blocking:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="blocked",
 			reason=(
@@ -346,7 +295,7 @@ def merge_in(
 	)
 	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=head, new=merged, root=root)
 	if in_the_way:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="in_the_way",
 			reason=(
@@ -358,25 +307,28 @@ def merge_in(
 		)
 	if fast_forward:
 		version_control_merge_py_module.fast_forward(commit, expected=head, root=root)
-		return _brought_in(base, old_head=head, fast_forward=True, root=root)
+		return brought_in(base, old_head=head, root=root)
 
 	if conflicts and not open_merge:
 		return _merge_conflict(base, label=label, conflicts=conflicts)
 
-	version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
 	try:
-		return _settle(
-			base,
-			label=label,
-			old_head=head,
-			open_merge=open_merge,
-			root=root,
-		)
-	except BaseException as exc:
-		aborted = _abort_own(old_head=head, incoming=commit, root=root)
-		if not isinstance(exc, Exception):
-			raise
-		raise RuntimeError(f"{_said(exc)}. {aborted}") from exc
+		version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
+		try:
+			return _settle(
+				base,
+				label=label,
+				old_head=head,
+				open_merge=open_merge,
+				root=root,
+			)
+		except Exception as exc:
+			aborted = _abort_own(old_head=head, incoming=commit, root=root)
+			raise RuntimeError(f"{py_lib_py_module.said(exc)}. {aborted}") from exc
+	except KeyboardInterrupt:
+		# A stop waits for `git`, so the merge can be open before `begin_merge` returns.
+		_abort_own(old_head=head, incoming=commit, root=root)
+		raise
 
 
 def conclude_merge_in(
@@ -384,12 +336,15 @@ def conclude_merge_in(
 	base: dict,
 	root: Path | None = None,
 ) -> dict:
-	if not version_control_py_module.merge_in_progress(root=root):
+	commit = version_control_py_module.merging_commit(root=root)
+	if commit is None:
 		raise RuntimeError("no merge is open in this folder")
 	head = version_control_py_module.current_commit(root=root)
+	# Read from the open merge, since its source can have moved on.
+	base = {**base, **arriving(commit, head=head, root=root)}
 	marked = version_control_merge_py_module.unresolved_paths(root=root)
 	if marked:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="unresolved",
 			reason="These files still hold a conflict marker: " + ", ".join(marked),
@@ -439,40 +394,30 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 			return "No merge of this run was left open."
 		version_control_merge_py_module.abort_merge(root=root)
 	except Exception as exc:  # noqa: BLE001 - said beside the error that led here
-		return f"The merge it opened may still be open: {_said(exc)}"
+		return f"The merge it opened may still be open: {py_lib_py_module.said(exc)}"
 	return "The merge it had opened was aborted."
 
 
 def _conclude(base: dict, *, old_head: str, root: Path | None) -> dict:
 	version_control_merge_py_module.finish_merge(root=root)
-	return _brought_in(base, old_head=old_head, fast_forward=False, root=root)
+	return brought_in(base, old_head=old_head, root=root)
 
 
-def _brought_in(
-	base: dict,
-	*,
-	old_head: str,
-	fast_forward: bool,
-	root: Path | None,
-) -> dict:
+def brought_in(base: dict, *, old_head: str, root: Path | None = None) -> dict:
 	head = version_control_py_module.current_commit(root=root)
 	return {
 		**base,
 		"ok": True,
 		"status": "brought_in",
+		"was": old_head,
 		"head": head,
-		"fast_forward": fast_forward,
-		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
+		"files": len(version_control_py_module.changed_paths(old=old_head, new=head, root=root)),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}
 
 
-def _merge_refused(base: dict, *, status: str, reason: str, **extra: list[str]) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
 def _merge_conflict(base: dict, *, label: str, conflicts: list[str]) -> dict:
-	return _merge_refused(
+	return py_lib_py_module.refused(
 		base,
 		status="conflict",
 		reason=(
@@ -485,7 +430,3 @@ def _merge_conflict(base: dict, *, label: str, conflicts: list[str]) -> dict:
 
 def _opening(label: str) -> str:
 	return label[:1].upper() + label[1:]
-
-
-def _said(exc: BaseException) -> str:
-	return str(exc) or type(exc).__name__

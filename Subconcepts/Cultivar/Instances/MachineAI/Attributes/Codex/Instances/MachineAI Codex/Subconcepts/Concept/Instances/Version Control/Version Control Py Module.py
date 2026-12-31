@@ -1,5 +1,6 @@
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import git_py_module
@@ -60,20 +61,12 @@ def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> 
 
 def commits(
 	*, since: str | None, until: str, integrations_only: bool = False, root: Path | None = None
-) -> list[tuple[str, str]]:
+) -> list[dict]:
 	options = ["--first-parent", "--merges"] if integrations_only else []
 	span = until if since is None else f"{since}..{until}"
-	return _titles(*options, span, root=root)
-
-
-def first_commits(commit: str, *, root: Path | None = None) -> list[tuple[str, str]]:
-	return _titles("--max-parents=0", commit, root=root)
-
-
-def _titles(*args: str, root: Path | None) -> list[tuple[str, str]]:
-	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
+	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *options, span, "--", root=root)
 	parts = listed.removesuffix("\0").split("\0") if listed else []
-	return list(zip(parts[::2], parts[1::2], strict=True))
+	return [{"commit": commit, "title": title} for commit, title in zip(parts[::2], parts[1::2], strict=True)]
 
 
 def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
@@ -83,20 +76,6 @@ def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
 def changed_paths(*, old: str, new: str, removed_only: bool = False, root: Path | None = None) -> list[str]:
 	options = ["--diff-filter=D"] if removed_only else []
 	return git_py_module.read_paths("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
-
-
-def same_files(*, left: str, right: str, root: Path | None = None) -> bool:
-	trees = git_py_module.read("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
-	return trees[0] == trees[1]
-
-
-def join_history(commit: str, *, expected: str, message: str, root: Path | None = None) -> str:
-	# The files, including any work on disk, stay as they were.
-	joined = git_py_module.read(
-		"commit-tree", f"{expected}^{{tree}}", "-p", expected, "-p", commit, "-m", message, root=root
-	).strip()
-	git_py_module.read("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
-	return joined
 
 
 def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
@@ -141,21 +120,6 @@ def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	return git_py_module.read_bytes("cat-file", "blob", f"{commit}:{path}", root=root).decode("utf-8")
 
 
-def paths_containing(
-	text: str, *, commit: str, pattern: str, root: Path | None = None
-) -> list[str]:
-	if not valid_commit_id(commit):
-		raise ValueError(f"Expected a commit id: {commit!r}")
-	result = git_py_module.run(
-		"grep", "--no-color", "--no-textconv", "-F", "-l", "-z", "-e", text, commit, "--", pattern, root=root
-	)
-	if result.returncode == 1:
-		return []
-	if result.returncode:
-		raise RuntimeError(f"Could not search {commit}: {result.stderr.strip()}")
-	return [entry.removeprefix(f"{commit}:") for entry in result.stdout.split("\0") if entry]
-
-
 def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
@@ -188,43 +152,52 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Paths and `@Version Control - Commit`
+# `@Version Control - Ignored`
 # ---------------------------------------------------------------------------
 
-def ignore_files(
-	groups: list[tuple[str, tuple[str, ...], tuple[str, ...]]], *, ignored_source: str, searchable_source: str
-) -> dict[str, str]:
-	ignored = [f"# {ignored_source}", "# An ignore line of your own goes in .git/info/exclude."]
+@dataclass(frozen=True, kw_only=True)
+class IgnoreGroup:
+	concept: str
+	lines: tuple[str, ...]
+	searchable: tuple[str, ...] = ()
+
+
+def ignore_files(declared: list[IgnoreGroup]) -> dict[str, str]:
+	def source(heading: str) -> str:
+		return f"# pycli install_dependencies_py_script --resolve files writes this file whole from {heading} on shared files."
+
+	groups: dict[str, tuple[list[str], list[str]]] = {}
+	for group in declared:
+		patterns, keep = groups.setdefault(group.concept, ([], []))
+		patterns.extend(group.lines)
+		keep.extend(group.searchable)
+	ignored = [source("Version Control / Ignores"), "# An ignore line of your own goes in .git/info/exclude."]
 	searchable = [
-		f"# {searchable_source}",
+		source("Keep Searchable"),
 		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
 	]
-	for label, patterns, exceptions in groups:
-		if patterns:
-			ignored.extend(["", f"# {label}", *patterns])
-		if exceptions:
-			searchable.extend(["", f"# {label}", *("!" + line for line in exceptions)])
+	for label, (patterns, keep) in groups.items():
+		ignored.extend(["", f"# {label}", *patterns])
+		if keep:
+			searchable.extend(["", f"# {label}", *("!" + line for line in keep)])
 	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
 
 
-def listed_paths(
-	*, name: str | None = None, under: str | None = None, root: Path | None = None
-) -> list[str]:
+# ---------------------------------------------------------------------------
+# Paths and `@Version Control - Commit`
+# ---------------------------------------------------------------------------
+
+def listed_paths(*, name: str | None = None, root: Path | None = None) -> list[str]:
 	# The index can list the same path for both sides of a conflict.
-	prefix = f"{under}/" if under else ""
-	paths = [f"{prefix}*/{name}", f"{prefix}{name}"] if name else [prefix] if prefix else []
+	paths = [f"*/{name}", name] if name else []
 	listed = git_py_module.read_paths("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths, root=root)
 	return list(dict.fromkeys(listed))
 
 
-def ignored_paths(
-	*, under: str, folder: str, include_root: bool = False, name: str | None = None, root: Path | None = None
-) -> list[str]:
+def ignored_paths(*, under: str, folder: str, name: str | None = None, root: Path | None = None) -> list[str]:
 	# Narrow the walk to the requested folders rather than traversing every
 	# ignored dependency, build output and cache on disk.
-	patterns = [f":(glob){under}/**/{folder}/**"]
-	if include_root:
-		patterns.append(f":(glob){folder}/**")
+	patterns = [f":(glob){under}/**/{folder}/**", f":(glob){folder}/**"]
 	if name is not None:
 		patterns = [f"{pattern}/{name}" for pattern in patterns]
 	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *patterns, root=root)
@@ -257,14 +230,6 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	return commit
 
 
-def unstage_paths(paths: list[str], *, root: Path | None = None) -> None:
-	# The working files stay as they are. Only the index returns to the
-	# current commit, so a failed commit leaves nothing prepared behind it.
-	# With no path named, git would return every entry.
-	if paths:
-		git_py_module.read("--literal-pathspecs", "reset", "-q", "HEAD", "--", *paths, root=root)
-
-
 def describe_uncommitted(*, root: Path | None = None) -> str:
 	# Do not make a caller parse status letters or the extra path Git
 	# supplies for a rename. Keep the existing display for a dirty source.
@@ -294,3 +259,8 @@ def merge_in_progress(*, root: Path | None = None) -> bool:
 def merging_commit(*, root: Path | None = None) -> str | None:
 	# In a linked worktree the state belongs to that folder alone.
 	return commit_of("MERGE_HEAD", root=root)
+
+
+def commit_before_merge(*, root: Path | None = None) -> str | None:
+	# Git notes it as a merge starts, whether the branch then moves by fast-forward or not.
+	return commit_of("ORIG_HEAD", root=root)

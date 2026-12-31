@@ -1,0 +1,71 @@
+# What Unix Support Promises
+
+How far can someone choosing a computer for a `@Grove` rely on support for the whole family of `@Unix OS`?
+
+---
+
+## Overview
+
+### Researched Status
+
+Confirmed in the choice of implementation. No live Debian trial.
+
+### Understanding Status
+
+Open on how far to extend the trials
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Deferred at very low priority for `@B Beta Maturity`
+
+### Status Holds Until
+
+`@The User` has already put considerable work into trials on `@WSL OS`, `@Mac OS` and `@Ubuntu OS` and sees little reason to add another system yet. Revisit when someone trying a `@Grove` needs one of the missing operations on another system, or when there is evidence of enough demand to justify keeping up the trials.
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A Caller Can Rely on the Same Request
+
+Under `@Operating System - Support`, a `@Cultivar` can ask every member of the family to carry out the same work. A desktop can refuse a notification. The caller can still count on the desktop being asked.
+
+### Someone Has to Try the Work
+
+Under `@External System Wrapper Standard - Fulfillment`, whoever adds support tries each promised operation on the new system. Each new operation in turn calls for a trial on every supported system. Someone with a system of their own can add a way to do the work under `@Operating System Standard - Features - The Map`.
+
+---
+
+## The Collision
+
+Suppose someone runs `@DaySteward` on Debian with GNOME. An alert should open its link even after the program that sent it exits. Does the desktop get the chance?
+
+With Debian's detection inputs, `@Operating System Py Module Wrapper - way_here` finds `@Unix OS`. Timers have an implementation. Both `@Operating System Notification` and `@Operating System Service` have `None` for that entry in `_WAYS`. The alert stops before it reaches the desktop. `@GroveHost` meets the same gap when it asks to keep a service running. Simulating Arch, Fedora and Red Hat Enterprise Linux gave the same result. Commit `534f1005` treats missing implementations as work still owed.
+
+### What the Computer Can Do
+
+Debian defaults to [systemd](https://wiki.debian.org/Init) and offers [GNOME and other desktops](https://wiki.debian.org/DesktopEnvironment). A Debian installation can have both facilities the Ubuntu implementations use. [GNOME can reactivate the application on a click](https://docs.gtk.org/gio/class.Notification.html). The [desktop notification specification](https://specifications.freedesktop.org/notification/latest-single/) also permits a server to ignore actions.
+
+Consider a spare computer that restarts overnight. Under `@Operating System Service Standard - Ubuntu OS - At Boot`, systemd can bring the services back before anyone logs in. Under `@Operating System Service Standard - Mac OS`, the `@Heirloom` uses a LaunchAgent that starts at login. [Apple also provides system daemons that can start at boot](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
+
+### Who Would Gain
+
+[Statcounter](https://gs.statcounter.com/os-market-share/desktop/worldwide/#monthly-202611-202611-bar) attributed 6.12% of worldwide desktop [page views](https://gs.statcounter.com/faq) in November 2026 to Linux. That figure includes Ubuntu and gives no breakdown by distribution.
+
+Consider a cutoff of 5% in the [2025 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2025/technology#1-computer-operating-systems). Among named Linux distributions beyond Ubuntu, Debian (11.4%), Arch (9.7%) and Fedora (5.8%) cleared it for personal use. Debian (10.4%) and Red Hat (5.7%) cleared it for professional use. The answers overlap. The [survey population](https://survey.stackoverflow.co/2025/methodology) leaves open how many more people could use a `@Grove` if support grew.
+
+What evidence would warrant taking responsibility for another system? What can someone who brings their own implementation expect the `@Heirloom` to keep working?
+
+---
+
+## Checks
+
+On Debian with GNOME and systemd, try opening the link on a `@DaySteward Alert` after the sender exits. Try restarting a `@GroveHost Program` with the same limits on what it can read and write. Can a caller tell whether the host refused a request or never received it?

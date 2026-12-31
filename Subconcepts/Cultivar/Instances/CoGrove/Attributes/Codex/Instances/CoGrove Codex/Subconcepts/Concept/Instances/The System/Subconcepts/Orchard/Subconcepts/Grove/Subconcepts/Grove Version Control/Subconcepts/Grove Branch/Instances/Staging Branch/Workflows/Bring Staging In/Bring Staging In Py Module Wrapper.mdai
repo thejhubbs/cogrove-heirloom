@@ -48,7 +48,7 @@ False
 
 ### Returns
 
-The result includes `ok`, `status`, `version_control_branch` (null when detached) and the commit IDs `staging_branch` and `head`. `@Bring Staging In Py Script Wrapper - Returns - The Remote` explains when the result includes `fetched` and `fetch_error`. `@Bring Staging In Py Script Wrapper - Status Table` lists the other keys for each status. On refusal or `unfinished`, `ok` is false and `reason` explains why in one sentence to read aloud.
+The result includes `ok`, `status`, `version_control_branch` (null when detached) and `head`, the current commit. Unless the status is `busy` or `aborted`, `commit` names the commit of the `@Staging Branch` that the run reads. `@Bring Staging In Py Script Wrapper - Returns - The Remote` explains when the result includes `fetched` and `fetch_error`. `@Bring Staging In Py Script Wrapper - Status Table` lists the other keys for each status. On refusal or `unfinished`, `ok` is false and `reason` explains why in one sentence to read aloud.
 
 #### Type
 

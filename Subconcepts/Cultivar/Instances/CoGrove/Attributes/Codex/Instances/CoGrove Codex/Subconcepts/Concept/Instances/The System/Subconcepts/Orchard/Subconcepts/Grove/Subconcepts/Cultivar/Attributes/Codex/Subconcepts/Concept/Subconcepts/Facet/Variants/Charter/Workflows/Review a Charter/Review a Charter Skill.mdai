@@ -40,7 +40,7 @@ Prose.
 
 ## Goal
 
-With `@The User`, make the `@Charter` clear enough for someone who knows the `@Promise` of the `@Concept` to judge how fully it is kept.
+Judge whether someone who knows the `@Promise` of the `@Concept` could use the `@Charter` to tell how fully that `@Promise` is kept.
 
 ---
 
@@ -60,28 +60,20 @@ Read the `@Promise Facet` and `@Charter` of the `@Concept` together. Look at how
 
 ## The Steps
 
-### Plan the Round
+### Read the `@Horizon`s Together
 
-Start with what brought `@The User` here. Weigh each change against what the `@Concept` promises and the conditions under which the `@Horizon` changes.
-
-#### Check In
-
-`@AI Chat - Report` - `@Triage Buckets`
-
-Say what you would change, and why.
-
-### Carry It Out
-
-Write what the round agreed. You can change whatever the work needs.
+Start with what brought the `@Charter` up for review. At each `@Horizon`, consider what the `@Charter` would lead someone to build. Weigh any revision against the `@Promise` and the conditions under which that `@Horizon` changes.
 
 ---
 
 ## Completeness Condition
 
-`@The User` recognizes the direction they want for this `@Concept` at each `@Horizon`. The `@Charter` meets `@Horizon Standard` and would still guide the work if the implementation changed. Where a question remains, the `@AI Chat - Report` says what still needs deciding.
+A reader can tell whether each `@Horizon` would still give the direction `@The User` intended if the work were built differently. Where the direction itself is in doubt, the review shows what depends on the choice.
 
 ---
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

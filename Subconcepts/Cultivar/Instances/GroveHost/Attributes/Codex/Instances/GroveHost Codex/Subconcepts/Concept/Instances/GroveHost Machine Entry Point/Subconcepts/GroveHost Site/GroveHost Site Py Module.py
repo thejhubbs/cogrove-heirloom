@@ -1,4 +1,5 @@
 import asyncio
+import fcntl
 import hashlib
 import json
 import mimetypes
@@ -16,7 +17,6 @@ from pathlib import Path
 import py_bootstrap
 
 import env_file_py_module
-import install_dependencies_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
@@ -24,6 +24,7 @@ import mdai_file_py_module
 import operating_system_service_py_module
 import orchard_py_module
 import py_lib_py_module
+import py_py_module
 import version_control_py_module
 
 
@@ -35,7 +36,6 @@ _PAGE_FOLDER = "Assets"
 _ENV_FILE = ".env"
 _PASSWORD_KEY = "GROVEHOST_SITE_PASSWORD"
 
-_LOCALHOST = "localhost"
 # Where the sync writes, in the `@Heirloom`, each `@Grove` it found with its address.
 _LIST_FILE = ".cache/grovehost-sites.json"
 # A path is written between double quotes, where each of these is Caddy's own.
@@ -289,11 +289,7 @@ def grovehost_sites(*, orchard: Path, address: str) -> list[dict]:
 def write_grovehost_site_list(*, orchard: Path, groves: list[dict]) -> Path:
 	path = orchard_py_module.heirloom_folder(orchard) / _LIST_FILE
 	text = json.dumps([{"grove": grove["grove"], "address": grove["address"]} for grove in groves], indent="\t") + "\n"
-	path.parent.mkdir(parents=True, exist_ok=True)
-	# Written beside its place, then moved, so no reader finds half of it.
-	new = path.with_name(f"{path.name}.new")
-	new.write_text(text, encoding="utf-8")
-	new.replace(path)
+	py_lib_py_module.write_whole(path, text=text)
 	return path
 
 
@@ -436,13 +432,11 @@ def _stop(signum, frame) -> None:
 def serve() -> None:
 	entry = grovehost_machine_entry_point_py_module
 	orchard = entry.heirloom_orchard(py_cli_command="grovehost_site_py_service")
-	with install_dependencies_py_module.using_packages(packages="python") as changing:
+	with py_py_module.PACKAGES.using() as changing:
 		asyncio.run(_read_pages(orchard, changing=changing))
 
 
 async def _read_pages(orchard: Path, *, changing: Callable[[], bool]) -> None:
-	import fcntl
-
 	import uvicorn
 
 	entry = grovehost_machine_entry_point_py_module
@@ -457,7 +451,10 @@ async def _read_pages(orchard: Path, *, changing: Callable[[], bool]) -> None:
 			# On systemd the reader runs with Caddy's group. On launchd
 			# both ends run under the same account.
 			path.chmod(operating_system_service_py_module.reader_socket_mode())
-			config = uvicorn.Config(_app(orchard), access_log=False, lifespan="off", ws="none", proxy_headers=False)
+			config = uvicorn.Config(
+				_app(orchard), access_log=False, lifespan="off", ws="none", proxy_headers=False,
+				timeout_graceful_shutdown=grovehost_program_py_module.STOP_SECONDS,
+			)
 			# Uvicorn raises the stop signal again after the last request.
 			# Let Python finish the cleanup before this process goes away.
 			previous = signal.signal(signal.SIGTERM, _stop)

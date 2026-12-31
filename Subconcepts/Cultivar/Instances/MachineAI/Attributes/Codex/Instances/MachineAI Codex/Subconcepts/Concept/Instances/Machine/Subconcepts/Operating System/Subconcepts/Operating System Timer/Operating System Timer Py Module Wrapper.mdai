@@ -92,7 +92,7 @@ Path
 
 ##### Description
 
-The `@Command` and each of its arguments, unquoted. The `@Command` is given by its absolute path, since the `PATH` of a timer is short.
+The `@Command` and each of its arguments, unquoted. Give the `@Command` by a path, absolute or from `folder`, since the `PATH` of a timer is short.
 
 ##### Required
 

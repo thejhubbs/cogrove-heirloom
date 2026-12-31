@@ -12,7 +12,7 @@
 
 ## Goal
 
-As `@The Architect`, find where what `@The System` is meant to accomplish and how it carries that out have come apart. Show `@The User` what needs to change or be decided to close each gap, and why.
+As `@The Architect`, find where `@The System` as a whole falls short of what it is meant to accomplish and what it would take to close each gap.
 
 ---
 
@@ -20,34 +20,44 @@ As `@The Architect`, find where what `@The System` is meant to accomplish and ho
 
 ### Learn What `@The System` Is For
 
-`@The System Narrative - Stories` gives the broadest uses of `@The System`, and `@The System - Promises` what holds in every part of it. Read `@Review The System Digest - Misses` for how the parts can drift apart while each one improves. Go on when you could tell each story as `@The System` carries it out today and say where it carries one out worst.
+`@The System Narrative` gives the broadest uses of `@The System`, and `@The System - Promises` what holds in every part of it. Read `@Review The System Digest - Misses` for how the parts can drift apart while each one improves. Go on when you could tell each story as `@The System` carries it out today.
 
-### What Only This Review Sees
+### What Only This `@Review` Sees
 
-Read `@Orchestrate a Review Digest - Judging the Work` before deciding what to change. Look for what `@Review a Grove`, `@Review a Cultivar` and `@Review a Concept` could each miss even if they all went well. A single occurrence can show where a decision high in `@The System Standard - Hierarchy` works against the purpose of `@The System`.
-
-When a need in one `@Grove` suggests a change to `@The System`, consider what that change would ask of every `@Grove` still at `@Grove Maturity - Pre-Alpha`.
-
-### Your Role
-
-You work with `@The User` as `@The Architect`, and between you anything in `@The System` can change. Where what `@The System` does and what its files say part ways, either may be the one to change.
+Read `@Review Digest - Judging the Work` before deciding what you would change. Look for what `@Review a Grove`, `@Review a Cultivar` and `@Review a Concept` could each miss even if they all went well. A single occurrence can show where a decision high in `@The System Standard - Hierarchy` works against the purpose of `@The System`.
 
 ---
 
 ## The Steps
 
-### Work From the Top
+### Judge `@The System` as a Whole
 
-A gap high in `@The System Standard - Hierarchy` shapes every part below it, so what looks wrong low down is often a symptom of something above. Work from the top, and carry each gap to the highest place it comes from.
+Work from the top of `@The System Standard - Hierarchy` and carry each gap to the highest place it comes from. Where what `@The System` does and what its files say part ways, either may be the one to change.
+
+#### One Design
+
+How well do the parts together keep `@The System - Promises`? After many `@AI Session`s, how much of what someone learns in one part can they count on in the next? Where two parts answer the same question differently, what calls for the difference?
+
+#### Where It Meets Other Systems
+
+What work does `@The System` take on and what does it leave to the tools it works through (`@The System - Reach`)? When one of those tools changes, how far does the change travel? `@External System Wrapper - What Stays Inside` gives one way to tell where it should stop.
+
+#### Its Place in the Work
+
+What can `@The User` and an `@Agent` do together because of `@The System`? Where does it get in their way? How much room does it leave each of them for judgment (`@AI as a Collaborator`)? Could a new `@Agent` or `@The User` returning a year later pick up the work (`@AI as a Successor`)?
+
+When a need in one `@Grove` suggests a change to `@The System`, consider what that change would ask of every `@Grove` still at `@Grove Maturity - Pre-Alpha`.
 
 ---
 
 ## Completeness Condition
 
-Each finding shows `@The User` something no review of a single part would have shown them. They can see who runs into the gap, what it keeps them from doing and where it comes from. Each suggestion is developed far enough to act on or to argue with. Where two `@Promise`s cannot both be kept, `@The User` sees what depends on each and can answer the question that stands in the way.
+Each finding shows something no `@Review` of a single part would have shown. A reader can see who runs into the gap, what it keeps them from doing and where it comes from. Each suggestion is developed far enough to act on or to argue with. Where two `@Promise`s cannot both be kept, the reader can see what depends on each and what remains to be decided.
 
 ---
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

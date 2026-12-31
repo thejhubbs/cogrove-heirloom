@@ -1,0 +1,40 @@
+# Create a Tension Skill Wrapper
+
+Report a bug, keep a finding from a review or add another occurrence to a card.
+
+---
+
+## Use
+
+```
+`@Create a Tension Skill`
+Capture: <Capture>
+```
+
+---
+
+## Arguments Table
+
+### Capture
+
+#### Description
+
+What came up and what you want kept. A conversation, a report or a request in your own words will do.
+
+#### Required
+
+#### Values
+
+Prose.
+
+---
+
+## Outcome
+
+An `@AI Chat - Recap` naming any card found or written and explaining what changed or why nothing needed changing.
+
+---
+
+## `@Promise`
+
+The next reader will be able to recognize the concern and take it further from the work itself or from a `@Tension` they can find there.

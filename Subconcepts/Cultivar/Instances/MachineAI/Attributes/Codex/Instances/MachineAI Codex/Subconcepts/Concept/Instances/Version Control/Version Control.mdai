@@ -60,6 +60,22 @@ A file a `@Version Control Repository` leaves out of its history on purpose. Ano
 
 ---
 
+## Ignore Files
+
+`.gitignore` groups the lines each shared `@Concept` declares under `@MachineAI - Version Control` beneath the plain name of that `@Concept`. `.ignore` repeats each line of Keep Searchable with a leading `!`, so ripgrep and the `@IDE` still search those paths. Both files are built from the complete list, since a missing line could let a private path into the history.
+
+To change either file, save the changed declaration, run `pycli install_dependencies_py_script --resolve files` and commit the declaration together with both files.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+`.gitignore` names each `@Concept` that declares ignore lines. After renaming such a `@Concept`, run `pycli install_dependencies_py_script --resolve files` and commit the ignore files. An install stops until the commit holds the new name in `.gitignore`.
+
+---
+
 ## Uncommitted
 
 Work that has yet to enter the history, including changes and deletions of `## Tracked` files and new files outside `## Ignored`. A caller can ask which paths hold such work.
@@ -70,7 +86,7 @@ Work that has yet to enter the history, including changes and deletions of `## T
 
 Keep the changes at the named paths as one point in the history, with a message. Work at other paths stays as its author left it, even in a shared `@Version Control Worktree`. When the named paths already match the current version, return that version.
 
-A commit that fails can leave the named paths prepared for a commit. A caller can take that back and keep each file as it is.
+A commit that fails or is stopped takes back what it prepared, unless another call is changing the same history at that moment.
 
 ---
 
@@ -101,3 +117,27 @@ Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a 
 ## Reach
 
 `@Git - Configuration` identifies the entries outside this folder.
+
+---
+
+## Assets Table
+
+### Gitignore
+
+#### Path
+
+`/.gitignore`
+
+#### Description
+
+The ignore lines under `## Ignore Files`.
+
+### Ignore
+
+#### Path
+
+`/.ignore`
+
+#### Description
+
+The searchable exceptions under `## Ignore Files`.

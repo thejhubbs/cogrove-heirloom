@@ -12,7 +12,7 @@ Microsoft's Visual Studio Code.
 
 ## URL Scheme
 
-`vscode`. A local file or folder goes under `vscode://file`. A destination inside an extension goes under `vscode://<publisher.name>/`.
+`vscode`. A destination inside an extension goes under `vscode://<publisher.name>/`.
 
 ---
 
@@ -51,9 +51,13 @@ A `.code-workspace` file can name one window without changing the shared setting
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 /.vscode/extensions.json
@@ -66,10 +70,6 @@ A `.code-workspace` file can name one window without changing the shared setting
 ### A Mac Keeps code Inside the App
 
 On a Mac, `code` is on no `PATH`, in a terminal of VS Code or outside one. It sits in `/Applications/Visual Studio Code.app/Contents/Resources/app/bin`, a folder that `@Mac OS - Quirks - An Install Joins PATH in the Profile` adds.
-
-### A Link Into WSL Names the Distribution
-
-A link opened on Windows reaches a file or folder inside `@WSL OS` through `vscode://vscode-remote/wsl+<distribution>` followed by the absolute Linux path. A file takes a line and column, such as `:1:1`, so the editor can tell it from a folder. `@WSL OS - Quirks - cron Gives a Job No WSL Variable` says how to find the distribution.
 
 ### An Extension Installs Once on Each Side of WSL
 

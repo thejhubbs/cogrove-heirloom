@@ -36,17 +36,19 @@ Run `@Make a Release Skill` if `@The User` asked for a `@Release` or wants to de
 
 In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to compare the current commit with the `@Main Branch` on the `@Remote Repository`. Keep the two commit ids for the update. Someone else may have advanced the `@Main Branch` since the last `@Release` you made, so the update may include more changes than you expect.
 
-Read each `@Dependency - Provides a Heading Hook - Depends On` section at the incoming commit and the declarations in `@Artifact History` on the server to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
+Read each `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` section at the incoming commit and the declarations in `@Artifact History` on the server to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
 
 Show `@The User` the title of each `@Landing`, explain what you need to install and wait for approval before making changes. If `@The User` already approved the same `@Landing`s in the `@Make a Release - Report` and nothing else has changed, that approval still applies.
 
 ### Update the Server Copy
 
-Install any required `@Command` upgrades first. Without those upgrades, the installation could fail after the files change, leaving the `@Grove` with new files and old packages.
+In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to check for changes to `@Version Control - Tracked` files before upgrading any `@Command` and again immediately before advancing the `@Main Branch`. If either check fails or finds changes, stop and leave the server copy intact. Tell `@The User` why the check failed or which files changed.
+
+Install any required `@Command` upgrades between the checks. Without those upgrades, the installation could fail after the files change, leaving the `@Grove` with new files and old packages.
 
 In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to advance the open `@Main Branch` from the local id you reviewed to the incoming id `@The User` approved. If `@Version Control` refuses, leave the server copy intact. Explain to `@The User` what changed on the server and recommend whether to bring those changes back to the `@Machine - Local` for a `@Landing` or discard them.
 
-After the update, run `pycli install_what_arrived_py_script` on the `@Remote Machine` and resolve each step that returns a `reason`. The server copy stays on the `@Main Branch`, so leave the warning about the `@Dev Branch` alone.
+After the update, run `pycli install_what_arrived_py_script` on the `@Remote Machine` and finish as `@Install What Arrived - What Is Left Is Said` describes. The server copy stays on the `@Main Branch`, so leave the warning about the `@Dev Branch` alone.
 
 ### Verify the Deployment
 

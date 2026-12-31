@@ -1,6 +1,6 @@
 # Codex Harness
 
-OpenAI's Codex runs an `@Agent` in a terminal or through its extension in the `@IDE`.
+OpenAI's Codex runs an `@Agent` through its extension in the `@IDE` or through `codex` for a `@Coding Agent Harness Headless Run`.
 
 ---
 
@@ -14,13 +14,13 @@ OpenAI's Codex runs an `@Agent` in a terminal or through its extension in the `@
 
 `openai.chatgpt`
 
-An `@Agent` can work in the extension. A link to the desktop application opens a different destination. Neither an `@IDE` link nor a terminal link that fills in a prompt is offered here.
+`@Codex Harness` offers no `@Coding Agent Harness IDE Chat Link`. A link to the desktop application opens a different destination.
 
 ---
 
 ## Connectors
 
-`https://chatgpt.com/apps` opens the app directory. Use `/apps` in the CLI to find an app and `/plugins` to manage plugins.
+`https://chatgpt.com/apps` opens the app directory.
 
 The app server gives the enabled apps with tools the `@Agent` can use through `app/installed`. `app/read` gives the tools of an app. `Google Drive` can include `Google Docs`. A caller asking for `Google Docs` needs the document tools to be available.
 
@@ -68,7 +68,7 @@ If the sandbox blocks work that `@The User` authorized, check `@Codex Harness - 
 
 Trusting a project lets `@Codex Harness` load the project's settings while the sandbox stays in place. In `@AI Chat`, `Approve for me` keeps the same sandbox and sends requests to go beyond it to an automatic reviewer.
 
-Where workspace policy allows, `@The User` can choose `Full access` below the message box in the `@IDE` or through `/permissions` in the terminal. This lets an `@Agent` use the network and change files across the account without a prompt. A `@Coding Agent Harness Headless Run` requests that access independently of the setting in `@AI Chat`.
+Where workspace policy allows, `@The User` can choose `Full access` below the message box in the `@IDE`. This lets an `@Agent` use the network and change files across the account without a prompt. A `@Coding Agent Harness Headless Run` requests that access independently of the setting in `@AI Chat`.
 
 ### Login
 

@@ -42,10 +42,6 @@ def _instance_path(source: CommittedFiles) -> Path:
 	return path
 
 
-def instance_path() -> Path:
-	return _instance_path(CommittedFiles())
-
-
 def _editor() -> MdaiFile:
 	source = CommittedFiles()
 	path = _instance_path(source)

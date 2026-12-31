@@ -2,68 +2,96 @@
 
 ---
 
-## Stories
+## Many Ideas, One Place
 
-### Many Ideas, One Place
+June keeps a list of things she'd like to make in her spare time.
 
-Someone has more than one idea they want to build: a game, a channel, a tool, a website. Each idea gets a `@Grove` of its own, and every `@Grove` sits in one `@Orchard`, so all of it is worked on from one place.
+She starts with a trivia channel. She's been saving articles for months, and she'd like to put out a short video every morning with one question in it.
 
-An idea starts small. Some stay that way, and others grow in size and in scope, each as far as its owner takes it, in the same `@Grove` it started in.
+Each evening she gives her `@<Trivia Channel Grove>` an article. It turns a few of the facts in the article into questions for her to choose from.
 
-One of them is a `@<Trivia Channel Grove>`. It reads articles and collects facts from them, writes the facts into questions, renders the questions as a short video, and uploads a new one each day. Later it gets a narrator, and its videos become more involved. Each of these could be a tool of its own. Here they are one application, because all of them are there to run the channel.
+Choosing the question is June's favorite part. Most of her evening goes into making the same video she made yesterday with different words in it.
 
-The ideas influence each other. What was worked out for one is there for the next to use, and what gets better in one can reach the rest. The narrator made for the channel also reads the lines of a character in a `@<Puzzle Game Grove>`. The game is still an idea of its own, in a `@Grove` of its own.
+With the help of an `@Agent`, June gets the `@<Trivia Channel Grove>` to make the videos too. She adds a narrator who reads the question aloud, gives people five seconds to guess and reads the answer.
+
+Now June can choose a week's worth of questions on Sunday and leave the channel to post a video each morning.
 
 ### A Big Idea
 
-Someone who has never made a game plants an `@<Adventure Game Grove>`. They describe everything they want: an open world, hundreds of characters, and thousands of people playing online together. Then they say, "Go."
+June has never made a game. The one on her list has a whole world to explore, hundreds of characters and thousands of people playing together online.
 
-The `@Agent` tells them what that takes before it builds any of it. A world of that size is years of work for a whole team, and playing online is the hardest part of it. The `@Agent` says what it can do well and what it cannot. It can write the rules of a battle, and it cannot tell whether the battle is fun.
+She plants an `@<Adventure Game Grove>` alongside the `@<Trivia Channel Grove>` in her `@Orchard` and describes the game to an `@Agent`.
 
-They settle on a first version together: one village and one monster, for one player. It is small enough to finish, and playing it tells them whether the idea is any good. What comes after is written down in order, with more of the world first and playing online last.
+The `@Agent` tells her how much work she's taking on. Even with a team, building that world could take years. How much of it would she need to play to decide whether to keep going?
 
-Halfway through the village, they ask to play online now. The `@Agent` says that most of the village would have to be rebuilt for it, before anyone has played it once, and offers a second player on the same screen instead. The choice is theirs, and they choose to finish the village.
+They settle on one village, one monster and one player. The `@Agent` can write the rules of the fight. June will have to play it to find out whether it's fun.
 
-When the game has a world to explore, and people who come back to it, it is still the `@<Adventure Game Grove>` they planted.
+Halfway through the village, June wants to try the fight with a friend. Could they play online this early? The `@Agent` shows her how much they'd have to rebuild and suggests letting two people play on the same screen. June decides to finish the village first.
 
-### A `@Grove` for Each Client
+She borrows the narrator from the trivia channel to read the lines of the guard at the village gate. When the guard asks if she's ready to fight the monster, June wants him to wait for an answer, however long she takes.
 
-A freelancer, or a small business, sets up a `@Grove` for each business they work for. In their `@Orchard`, each `@Grove` is a client. One client needs to take bookings, and another needs to keep an inventory, so each `@Grove` does something different. What they all stand on is the same.
+She makes that change in the `@<Adventure Game Grove>`. The next morning the narrator on the trivia channel still gives everyone five seconds to guess.
 
-They update and manage every client from that one place.
+June likes the fight well enough to start on a second village. By the time she and her friend can play together online, the two villages are a small part of the world she's built in that same `@<Adventure Game Grove>`.
+
+---
+
+## A `@Grove` for Each Client
+
+A freelancer has multiple clients they manage software for.
+
+One of their clients runs a hair salon. They ask for a website where customers can check the hours and book an appointment. The freelancer plants the `@<Salon Grove>` in their professional `@Orchard`.
+
+The owner of the hair salon visits the bakery next door on their lunch break. They tell the bakery owner about their `@Grove`, and the bakery owner reaches out to the freelancer.
+
+The owner of the bakery would like a site where customers can read the menu and write to the bakery. The freelancer plants a `@<Bakery Grove>` alongside the `@<Salon Grove>` and looks after both from the same `@Orchard`. 
+
+When the salon asks for a way to post holiday hours in advance, the freelancer could offer it to the bakery, too.
 
 ### The Business Owner
 
-The owner of a small business, such as one of those clients, wants some help, and wants to take some of the benefit of AI. They need a way in. In their `@Grove`, they are `@The User`.
+As the bakery owner gets more comfortable with their `@<Bakery Grove>`, they start wondering which of the everyday problems of running a bakery it could help with.
 
-Theirs is a `@<Bakery Grove>`. It starts as a website, with the hours and the menu. When the hours change for a holiday, the owner says so, and the website says the new hours. Customers write to the bakery through it.
+Some days the bakery sells out of lemon cakes before lunch. Customers have taken to writing in to ask if there are any left before they make the trip.
 
-As the bakery needs more, the `@<Bakery Grove>` does more. It keeps the inventory, so a cake that has run out is marked as sold out on the menu. It holds the instructions for each job, so someone new can look up how the oven is cleaned. Bought one at a time, these would be several services that know nothing of each other.
+The freelancer shows the owner how to work with an `@Agent` in the `@<Bakery Grove>`. Now when the last lemon cake goes, the owner takes out their phone and marks it sold out on the menu.
 
-The owner opens a page on their phone, and sees what they need to see.
+Later, the staff start using the `@<Bakery Grove>` to keep track of what they bake and what they sell. For a while, every time they run out of something, they have to record the sale in one place and update the menu in another.
 
-They never have to know that it is a `@Grove`, that it runs on a server, how it was installed, or what it takes care of for them. Whoever set it up looks after it, and does not bring them each small update.
+The owner asks the `@Agent` if recording the sale could do both jobs. The next time someone sells the last lemon cake, the owner checks the menu on their phone and finds it already marked sold out.
 
-### A Writer and Their Books
+---
 
-A writer builds a `@<Creative Writing Grove>`, which helps them write. They work out a world there, with its maps, its people and the order of its events, and write the manuscript beside it. When a chapter says that a character has never seen the sea, the `@<Creative Writing Grove>` knows which town they grew up in, and that it has a harbor.
+## A Writer and Their Books
 
-They share that with friends, and their friends can plant from it.
+Martin is revising his first novel.
 
-That writer releases their first book. Selling a book is a different purpose from writing one, so they create a `@<First Book Grove>` to market it. It runs a website for the book, and connects to each place the book is sold, such as Amazon.
+Most of the story takes place on a group of islands. Martin has drawn a map and worked out a timetable for the ferries. He keeps both in his `@<Creative Writing Grove>` alongside the manuscript and his notes on the characters.
 
-They write a second book. The `@<First Book Grove>` is renamed to `@<My Books Grove>`, and is repurposed to take care of both.
+In one chapter a girl takes the ferry to visit her grandmother after school. An `@Agent` checking the chapter against the timetable asks how she gets home. It's Wednesday, and on Wednesdays the last boat back leaves before school lets out.
 
-They write their first series. The `@<My Books Grove>` is renamed to `@<First Series Grove>`, and keeps the marketing, the background and the world-building of that series to itself.
+Martin moves the visit to Thursday.
 
-For what they write next, a new `@<Second Series Grove>` is planted from it, and starts fresh.
+As the book goes to press, Martin plants a `@<First Book Grove>` for the book's website. Alongside the links to the shops that sell the book, he puts up a copy of the map. Readers can enlarge it until they can make out the names of the smaller islands.
 
-They become a successful author, and create an `@<Author Bio Grove>`. It holds their home page, and helps with their events.
+The address of the site is printed in the back of the book. When Martin writes a sequel, that's where he wants readers to find it. He renames the `@<First Book Grove>` to `@<My Books Grove>` and adds the second book to the site.
+
+By the time Martin starts a second series, readers can click on any island on the map to see which books take place there and in what order to read them. He'd like to do the same for the towns along the river in his new books.
+
+He renames the `@<My Books Grove>` after the island series and plants a `@<Second Series Grove>` from it. On the new site he replaces the map of the islands with a map of the river and starts with a page for the town at its mouth.
+
+When Martin starts giving readings from both series, he sets up an `@<Author Bio Grove>` for his home page and a calendar of events.
 
 ### A Friend of the Writer
 
-A friend wants the `@<Creative Writing Grove>` for themselves. They download the `@Orchard`, and the `@Heirloom` comes with it. It is the same `@Heirloom` that everyone has, and only `@The Publisher` decides what goes into it.
+Ruth is writing a mystery.
 
-They plant their first `@Grove` from the one the writer shared. It is the only one they came for.
+Three witnesses give accounts of the same train journey. As she checks their stories against the railway timetable, Ruth remembers her friend Martin telling their writing group about the girl who couldn't get home on Wednesday.
 
-Later, they want a `@Grove` for something of their own. They are asked which `@Grove` to plant it from, and unless they choose another, it is the `@Heirloom`.
+She asks Martin if she can try his `@<Creative Writing Grove>`. He sends her a link.
+
+When Ruth sets up her `@Orchard`, her `@Agent` offers to plant her first `@Grove` from the `@Heirloom` that came with it. Ruth gives the `@Agent` Martin's link and asks to start from the one he shared.
+
+In her copy she can run the same check on her own manuscript. The witnesses tell their stories several chapters apart, so she adds a way to read all three passages side by side.
+
+Later, Ruth takes over arranging meetings for the writing group. She'd like a `@Grove` to keep track of who's coming and whose turn it is to send in a chapter. This time she starts from the `@Heirloom`.

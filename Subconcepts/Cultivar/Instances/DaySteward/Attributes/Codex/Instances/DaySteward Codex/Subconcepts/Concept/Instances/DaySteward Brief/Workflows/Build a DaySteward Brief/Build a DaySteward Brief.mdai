@@ -20,13 +20,13 @@ The sync of every source ends with a build, whether or not anything changed. `@T
 
 Once the finished Brief is in `@Artifact History`, `@Build a DaySteward Brief` fires one `@DaySteward Alert` through `@DaySteward Alert Py Script Wrapper`, whether or not anything changed. Its body says what stands out, in a line, from the counts `@Build a DaySteward Brief Py Script` answered with.
 
-Clicking the alert opens `@AI Chat` with this prompt.
+When the chosen `@Coding Agent Harness` offers an `@AI Chat - Link`, a click on the alert opens this prompt in the `@IDE`.
 
 ```
 `@Break it Down Skill` `@DaySteward Brief Artifact` from `@Artifact History Py Script Wrapper - Read Invocation` at <Artifact History commit>
 ```
 
-When the finished Brief cannot be saved, `@Build a DaySteward Brief` still fires the alert. Its body names the file that stopped the save, and its prompt opens the draft the build kept.
+When the finished Brief cannot be saved, `@Build a DaySteward Brief` still fires the alert. Its body names the file that stopped the save, and its prompt names the draft the build kept.
 
 ```
 `@Break it Down Skill` <draft path>

@@ -12,7 +12,7 @@ import grove_version_control_py_module
 
 ## commit_writeset
 
-`commit_writeset` gives the shared commit id alone. Use `## commit_writeset_result` when later work depends on the commit to `@Artifact History`.
+Submit a writeset to `@Commit a Writeset` from code that already knows its paths, such as a move of a whole folder.
 
 ### Use
 
@@ -49,52 +49,7 @@ str
 
 ### Returns
 
-`commit_writeset` returns the new commit id. When every path in `writeset` already matches the current commit or is an `@Artifact`, it returns the current id without making a new commit in the `@Grove`.
-
-#### Type
-
-str
-
-### Raises
-
-A failed `@Version Control` operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before touching the writeset. A path outside the `@Grove` `@Folder` raises `ValueError`.
-
----
-
-## commit_writeset_result
-
-Submit the same paths and message as `## commit_writeset` and return the full result of `## commit`. An error after acceptance goes to stderr and leaves the shared commit in place.
-
-### Use
-
-```
-commit_writeset_result(
-	<writeset>,
-	message=<message>
-)
-```
-
-### Arguments Table
-
-#### writeset
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[Path]
-
-#### message
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
+The same result as `## commit`. When every path in `writeset` already matches the current commit or is an `@Artifact`, `committed` is the current id and the `@Grove` gets no new commit. An error in `@Artifact History` after the shared commit goes to stderr as well and leaves the shared commit in place.
 
 #### Type
 
@@ -102,13 +57,13 @@ dict
 
 ### Raises
 
-`commit_writeset_result` raises the same exceptions as `## commit_writeset`.
+A failed `@Version Control` operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before touching the writeset. A path outside the `@Grove` `@Folder` raises `ValueError`.
 
 ---
 
 ## commit
 
-Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact` even when `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` gets no response.
+Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact`, and `@Artifact History` takes it.
 
 ### Use
 
@@ -147,7 +102,7 @@ list[str]
 
 ### Returns
 
-The result includes the sync report from `@Commit a Writeset Py Script Wrapper - Returns` after a new shared commit, `committed` with the author’s commit id and, for a writeset with `@Artifact` paths, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the `@Artifact` files committed checks `artifact_history.committed` before proceeding.
+The result holds `committed` with the author’s commit id and, for a writeset with `@Artifact` paths, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the `@Artifact` files committed checks `artifact_history.committed` before proceeding.
 
 #### Type
 
@@ -332,6 +287,74 @@ list[dict]
 ### Raises
 
 `landings` raises `RuntimeError` if `@Version Control` cannot read the range from `since` to `until`, as when either commit is missing from this `@Version Control Repository`.
+
+---
+
+## arriving
+
+What `commit` holds that `head` lacks.
+
+### Use
+
+```
+arriving(
+	<commit>,
+	head=<head>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Description
+
+The commit to bring in, by its id.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### head
+
+##### Description
+
+The commit of the folder that receives the work.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+Use the `@Folder` of the `@Grove - Primary` or a `@Work Grove`, defaulting to the folder where the code runs.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+`commit` is the incoming commit and `since` a most recent commit both sides share. `commits` counts the commits `head` lacks, and `landings` lists each `@Landing` among them as `## landings` gives it.
+
+If the two sides share no commit, `since` is null and the other fields are missing.
+
+#### Type
+
+dict
 
 ---
 
@@ -618,7 +641,7 @@ list[str]
 
 ## merge_turn
 
-`merge_turn` is a context manager that tries to acquire the folder's merge lock and yields whether it succeeded. All `@Workflow`s that merge in a folder, including `@Bring Staging In` and `@Sync a Grove`, share the lock so only one merge can run there at a time.
+`merge_turn` is a context manager that tries to acquire the folder's merge lock and yields whether it succeeded. All `@Workflow`s that merge in a folder, including `@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom`, share the lock so only one merge can run there at a time.
 
 The `@Operating System` locks a file in the local state of the `@Version Control Worktree`. Each `@Work Grove` has a lock separate from the `@Grove - Primary`. The lock is released as soon as the process exits. If `merge_turn` yields false, the caller changes nothing and returns `merge_busy`.
 
@@ -700,7 +723,7 @@ Merge `commit` into the current `@Version Control Branch` of the `@Grove` with t
 
 `merge_in` does nothing when the current `@Version Control Branch` already contains `commit`. If the current `@Version Control Branch` has no commits of its own, `merge_in` fast-forwards it.
 
-Before opening a merge, `merge_in` lists any work that the merge would include or overwrite through `@Version Control Merge Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
+Before opening a merge, `merge_in` lists any work in tracked files that the merge would include or overwrite through `@Version Control Merge Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
 
 A conflict in any file blocks the merge unless `open_merge` is set. `merge_in` concludes or aborts only a merge it opened itself.
 
@@ -750,7 +773,7 @@ str
 
 ##### Description
 
-The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. When `base` includes `head`, the local commit must still match it or the call raises `RuntimeError`. An advance replaces `head` with the new commit in the result.
+The keys to include in every result, such as the current `@Version Control Branch`. When `base` includes `head`, the local commit must still match it or the call raises `RuntimeError`. An advance replaces `head` with the new commit in the result.
 
 ##### Required
 
@@ -816,7 +839,9 @@ None
 
 ### Returns
 
-The result includes the keys from `base`, `ok`, `status` and the keys listed for that status in `@Bring Staging In Py Script Wrapper - Status Table`. The possible statuses are `current`, `brought_in`, `opened`, `blocked`, `in_the_way`, `conflict` and `merge_open`. On refusal, `ok` is false and `reason` explains why in one sentence to read aloud.
+The result includes the keys from `base`, `ok`, `status`, `head`, `commit` and the keys listed for that status in `@Bring Staging In Py Script Wrapper - Status Table`. The possible statuses are `current`, `brought_in`, `opened`, `blocked`, `in_the_way`, `conflict` and `merge_open`. On refusal, `ok` is false and `reason` explains why in one sentence to read aloud.
+
+Unless `status` is `current` or `merge_open`, the result also says what arrives, as `## arriving` gives it.
 
 #### Type
 
@@ -849,7 +874,7 @@ conclude_merge_in(
 
 ##### Description
 
-The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. If the `@Version Control Branch` advances, the new `head` takes precedence over any `head` in `base`.
+The keys to include in every result, such as the current `@Version Control Branch`. If the `@Version Control Branch` advances, the new `head` takes precedence over any `head` in `base`.
 
 ##### Required
 
@@ -873,7 +898,7 @@ None
 
 ### Returns
 
-`conclude_merge_in` returns a result in the same format as `merge_in`, with status `brought_in` or `unresolved`.
+`conclude_merge_in` returns a result in the same format as `merge_in`, with status `brought_in` or `unresolved`. What arrives is read from the open merge, so it stays right when the source has moved on.
 
 #### Type
 
@@ -904,7 +929,7 @@ abort_merge_in(
 
 ##### Description
 
-The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit.
+The keys to include in every result, such as the current `@Version Control Branch`.
 
 ##### Required
 
@@ -937,6 +962,72 @@ dict
 ### Raises
 
 `abort_merge_in` raises `RuntimeError` when no merge is open or `@Version Control` refuses the abort.
+
+---
+
+## brought_in
+
+Report an arrival that is already part of the current `@Version Control Branch`.
+
+### Use
+
+```
+brought_in(
+	<base>,
+	old_head=<old_head>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### base
+
+##### Description
+
+The keys to include in the result, with those from `## arriving`. The current commit replaces any `head` in `base`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### old_head
+
+##### Description
+
+The commit the folder held before.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+Use the `@Folder` of the `@Grove - Primary` or a `@Work Grove`, defaulting to the folder where the code runs.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+`base` with `ok` true and `status` `brought_in`. The folder held the commit `was` before and holds `head` now. `files` counts the files that changed in the folder between the two, and `stranded_artifacts` lists what `## stranded_artifacts` finds.
+
+#### Type
+
+dict
 
 ---
 

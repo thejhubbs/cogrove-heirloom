@@ -1,0 +1,40 @@
+# Investigate a Tension Skill Wrapper
+
+Take one pass at the stage named on a chosen card.
+
+---
+
+## Use
+
+```
+`@Investigate a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card to investigate, including a child at any depth.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on the stage taken up, what the reader learned and where the work stopped.
+
+---
+
+## `@Promise`
+
+Where the card names a stage, that stage will govern the pass. If the card is advanced, only its `Stage` section will be changed.

@@ -24,8 +24,6 @@ The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link 
 
 ## Steps
 
-Each step starts a new call under `@Py CLI - Starting a New Call`. The caller supplies the launcher. The new `@Grove` supplies the current commit and, once installed, its own Python.
-
 ### Clean Source
 
 Refuses while the source `@Grove` holds any `@Version Control - Uncommitted` work, untracked files included. Uncommitted work means `@The User` or an `@Agent` is mid-change, and a plant takes only what is committed. What it leaves behind reaches the new `@Grove` later, once it is committed in the source, through `@Sync a Grove`. There is no override: `@Commit a Writeset`, or let the work finish.
@@ -52,17 +50,9 @@ A plant from anything but the `@Heirloom` keeps the path or the link of its sour
 
 The plant carries none of its source's tags, and tags the commit it starts from `v0.0`. Its versions are then its own, and only a `@Landing` it makes itself is counted (`@Release - Versions - Where the Count Starts`).
 
-### Install
+### What Arrived
 
-`@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. The new `@Grove` already has a current commit when installation begins.
-
-### Move Test
-
-Rename the folder, start `@Prepare an Agent` there through the caller’s launcher, then rename it back.
-
-### Each Participating `@Concept`
-
-The new `@Grove` then runs the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
+The new `@Grove` runs `@Install What Arrived` as it does after an update. The caller supplies the launcher under `@Py CLI - Starting a New Call`. The new `@Grove` supplies the commit it starts from and, once installed, its own Python. A step that fails or is held back leaves the new `@Grove` in place, and the report gives the reason.
 
 ### What Comes Next
 

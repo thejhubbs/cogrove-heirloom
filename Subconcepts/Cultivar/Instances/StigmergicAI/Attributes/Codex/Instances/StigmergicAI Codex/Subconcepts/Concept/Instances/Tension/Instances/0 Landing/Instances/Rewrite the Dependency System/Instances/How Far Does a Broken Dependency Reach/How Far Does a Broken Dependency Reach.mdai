@@ -1,0 +1,155 @@
+# How Far Does a Broken Dependency Reach
+
+When one file declares a requirement we cannot read, which other work can still proceed?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced at `ce8cc7c1`. Repeated after the provider move in `1771b23d` and through the new command in `5eb6bc92` and `1087cff0`.
+
+### Understanding Status
+
+Each program needs all its declarations. An unreadable npm minimum rules out an npm verdict. It leaves Caddy available to check. `package.json` and `node modules` need the minimums of Node and npm, `.nvmrc` needs that of Node, and `.python-version` and `pyproject.toml` need that of Python. Only `venv` needs the Python packages.
+
+### Plan Status
+
+Repeat the cases below at `@0 Landing`.
+
+### Work Status
+
+Implemented on the `@Dev Branch`. `@CoGrove Gate` reads every declaration as an install does and names each faulty one on its line. `@Dependency - Inspection` keeps each independent finding. Installation stops before applying repairs when a read fails.
+
+### Status Holds Until
+
+Keep the cases for review at `@0 Landing`. Reopen the investigation if a missing input stops an independent check or a partial set of requests can give a passing verdict.
+
+---
+
+## Missing `@Promise`
+
+A failed read should stop the work that needs the missing answer. Report the failed read where the file asked for that work. Keep checking everything else whose inputs remain trustworthy.
+
+---
+
+## Truths
+
+### An install needs trustworthy declarations
+
+Under `@Install Dependencies - Before Writing`, the installer reads every requirement and ignore rule before it changes anything, and a resolution reads every request behind the files it writes. If the resolution missed an exclusion, a `.gitignore` built from the rest could expose a local file to shared history.
+
+### A caller needs the packages it uses
+
+`@GroveCron Status` needs the Python installation. In `@Py Gate Py Module`, the Python linter asks for Python alone and pytest asks for both Python and npm. `@Dependency Py Module Wrapper - PackageSet - using` checks each requested installation and keeps it in place for the call.
+
+---
+
+## The Collision
+
+### A missing fence around the database exclusions
+
+In a trial at `9931e584`, one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure in `Check a Grove`. Neither package verification ran.
+
+At `ce8cc7c1`, we removed just the fence around `*.db` and `*.db.tmp` in an in-memory copy of `@GroveDb Data`. `@GroveCron Status Py Module` stopped before reading the schedules. The full `@Quality Gate` attributed seven blocked checks to the two lockfiles. Both locks were unchanged.
+
+At that commit the former `Check a Grove` module and `using_packages` both called `collect_declarations` in `@Install Dependencies Py Module`. It read the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
+
+### Two ways to get the Vitest range wrong
+
+Starting again with the fence in place, we changed the Vitest range in `@Ts Gate` from `^5.0.3`. With `wrong`, the same seven checks were blocked and `@GroveCron Status` could not run. With `^5.1.0`, the declaration could be read but disagreed with the committed package choices. The Python linter and scheduler could proceed. The five checks requiring npm still stopped.
+
+With the readable range and the missing fence together, the fence error hid the disagreement about Vitest. What information about Python became unreliable when the fence went missing?
+
+---
+
+## Checks
+
+In `@Quality Gate Py Module`, use `checked_files` and vary only the shared bytes passed to `_run`. Count calls to `_run_check` with a stand-in. Keep the real package checks. Give `@GroveCron Status Py Module` the same files through `one_scan` in `@Heading Hook Py Module` and see whether `status` reaches a stand-in for `_gather`.
+
+| Trial at `ce8cc7c1` | Package verifications reached | Gate checks reached | Schedule reading reached |
+| --- | --- | --- | --- |
+| Unchanged | 2 | 12 of 12 | Yes |
+| Missing fence | 0 | 5 of 12 | No |
+| Invalid Vitest range | 0 | 5 of 12 | No |
+| Readable range outside the committed choices | 2 | 7 of 12 | Yes |
+| Readable change and missing fence together | 0 | 5 of 12 | No |
+
+These counts measure which checks could start. The trial skipped the bodies of the gate checks and the schedule read.
+
+### After the first repair
+
+At `969e8589`, `@Version Control` had its own read of the earlier exclusion hook. The installer asked for both reads in the same scan and reported errors from either before writing. Callers checking packages or commands asked only for Depends On. A `@Quality Gate - Check` of `@MachineAI` for the ignore files ran even when no package check could start.
+
+| Trial | Package verifications reached | Gate checks reached | Schedule reading reached |
+| --- | --- | --- | --- |
+| Unchanged | 2 | 13 of 13 | Yes |
+| Missing database fence | 2 | 13 of 13 | Yes |
+| Missing fence on `@Ts Language` beside the Node and npm declarations | 2 | 13 of 13 | Yes |
+| Invalid Vitest range | 0 | 6 of 13 | No |
+| Readable range outside the committed choices | 2 | 8 of 13 | Yes |
+| Readable change and missing database fence together | 2 | 8 of 13 | Yes |
+
+The repeat kept the package verifications and the new ignore check real. It counted entry to the other checks and stopped at the schedule read. The missing fence gave one finding at the heading on the declaring file. In a disposable copy with Caddy hidden, the combined trial also ran `Check a Grove`. It reported missing Caddy, the npm disagreement and the bad database exclusion together. The Python environment passed.
+
+---
+
+## Commands in the same section
+
+At `e5d634a0`, `@Ts Language` asked for TypeScript, Node and npm under one Depends On. Changing the TypeScript range to `wrong` stopped all eight shared command lookups. The name `type script` also stopped the connector and editor checks.
+
+At `0581196f`, the former `requirements_in` reader recognized the H3 before reading the names and values below it. The command check asked for Commands, `@Readme` for Commands and IDE Extensions together and the installer for all kinds. The declarations and their hook stayed in place.
+
+### The real checks in a disposable copy
+
+Hide Caddy and vary one line at a time in `@Ts Language`. The copy has only shared declarations. Each changed case stopped installation without changing any tracked files.
+
+| Change | Commands looked up | Missing Caddy reported | Python environment | npm installation |
+| --- | --- | --- | --- | --- |
+| None | 8 | Yes | Pass | Pass |
+| TypeScript range `wrong` | 8 | Yes | Blocked | Bad range |
+| TypeScript name `type script` | 8 | Yes | Blocked | Bad name |
+| TypeScript range `^6.0.0` | 8 | Yes | Pass | Manifest disagrees |
+| npm minimum `wrong` | 0 | No | Blocked | Bad minimum |
+| H3 `Nmp Packages` | 0 | No | Blocked | Unknown kind |
+
+The first two TypeScript errors still kept `@GroveCron Status` from reaching the schedules. A misspelled H3 leaves more in doubt. For example, treating `Commnds` as an empty group could give the machine a pass without checking the commands in it. With one section per provider, a misspelled H3 under Introduces Ts Dependencies reaches `node modules` alone. One under Introduces MachineAI Dependencies still reaches every check that reads that section, up to `node modules`.
+
+### One unreadable minimum
+
+With the npm minimum set to `wrong`, the reader still found all eight names. In memory, checking each name with all its declarations let seven lookups run, including Caddy. Only npm lacked a usable minimum. At `0581196f` the installed check still combined every command before the first lookup.
+
+### What package checks actually use
+
+In a separate in-memory trial, we narrowed the declarations given to package verification. Asking only for Python packages let `@GroveCron Status` reach the schedule read through either TypeScript error. npm needed more than the npm packages. Without the Node and npm minimums, the expected `engines` disappeared and even the unchanged `package.json` appeared stale.
+
+Giving npm every command let a bad Caddy minimum block npm. Giving it only the Node and npm minimums let it verify the installation. That exposed a second problem. On real fast `@Quality Gate` checks, changing the Caddy minimum to `bad` then produced four errors attributed to the two lockfiles. Narrowing package reads in memory let all nine checks pass despite the bad minimum. That trial left package verification unchanged.
+
+---
+
+## Two files ask for npm
+
+In memory we added `npm >=9` to the application's `@Promise Facet` as in `@What a Grove Can Carry Directly`. `@Ts Language` asked for `npm >=10`. A stand-in for npm answered `9.5` and Caddy was missing.
+
+With `wrong` in place of `>=10`, the installed checker looked up no programs. A trial that kept all requests for one name together reported both the bad minimum and the missing Caddy. It never accepted npm on the strength of the weaker request alone. Restoring `>=10` let the installed checker run all eight lookups, name both files for npm and report that `9.5` was too old.
+
+A second trial gave the `@Quality Gate` a direct read of the command declarations, without running the programs. With the package reads still narrowed in memory, the real fast checks then reported just one finding for the bad Caddy minimum at the Depends On heading in `@GroveHost Machine Entry Point`. These two trials preceded the implementation.
+
+---
+
+## Through the installed command
+
+`@Dependency Py Module Test` now repeats the two-file case through `pycli install_dependencies_py_script --check`. With `wrong` as the higher minimum, the same report names `@Ts Language` and missing Caddy. No lookup can accept the lower request alone. With `>=10` restored, npm `9.5` falls short and both paths appear in the finding.
+
+In a clean installed copy at `1087cff0`, we followed `@Remote Quality Gate - The Same Gate` through `@Stub Artifacts` and ran all eleven fast checks with a bad Caddy minimum. One finding appeared at the declaration in `@GroveHost Machine Entry Point`. Both package checks ran. Neither lock was reported as the cause.
+
+We then tried each change below on its own commit in that copy. This table counts the checks that changed from the original report.
+
+| Change | New failures | Python schedule read reached |
+| --- | --- | --- |
+| Missing database fence and invalid Vitest range | `ignore files` and `node modules` | Yes |
+| Missing database fence alone | `ignore files` | Yes |
+| Unreadable npm minimum | `commands` and `node modules` | Yes |
+
+Each ordinary installation stopped before writing. `@GroveCron Status` used its real Python verification and a stand-in for reading schedules. Restoring the declarations restored all twelve inspection results without reinstalling anything.

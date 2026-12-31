@@ -60,18 +60,22 @@ For a result from `@DaySteward Alert Py Script Wrapper`, give the reason in `why
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@GroveCron`
+#### `@AIC`
 
-### `@GroveDb`
+#### `@CoGrove`
 
-### `@MachineAI`
+#### `@GroveCron`
 
-### `@Mdai`
+#### `@GroveDb`
 
-### `@Py`
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`

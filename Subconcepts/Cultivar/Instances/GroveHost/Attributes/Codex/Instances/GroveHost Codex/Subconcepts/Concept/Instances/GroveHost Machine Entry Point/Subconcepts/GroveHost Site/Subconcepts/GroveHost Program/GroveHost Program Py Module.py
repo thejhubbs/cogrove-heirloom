@@ -12,7 +12,8 @@ from pathlib import Path
 import py_bootstrap
 
 import artifact_history_py_module
-import install_dependencies_py_module
+import py_cli_py_module
+import py_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
@@ -115,7 +116,7 @@ def service_kind(orchard: Path) -> operating_system_service_py_module.ServiceKin
 		name="grovehost-program",
 		title="GroveHost Program",
 		orchard=orchard,
-		command=(".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py"),
+		command=py_cli_py_module.LOCAL_PYCLI,
 	)
 
 
@@ -133,7 +134,8 @@ def service_words(grovehost_program: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 
 _START_SECONDS = 8
-_STOP_SECONDS = 10
+# An install waits longer than this for its turn, so one visitor cannot hold it up.
+STOP_SECONDS = 10
 _UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 
 
@@ -141,15 +143,10 @@ async def _start(
 	*, service: str, arguments: Sequence[str], commit: str, path: Path, versions: dict[str, str],
 ) -> asyncio.subprocess.Process:
 	# A working Grove can commit a new lock without going through a sync.
-	if await asyncio.to_thread(install_dependencies_py_module.python_versions, commit) != versions:
+	if await asyncio.to_thread(py_py_module.locked_versions, commit) != versions:
 		raise RuntimeError(f"{commit} needs different Python packages. Run pycli install_dependencies_py_script.")
-	# The request has already chosen. Under `@Py CLI - Before Installation`
-	# take that id through the launcher, entry, service and all its imports.
-	launcher = await asyncio.to_thread(version_control_py_module.file_bytes_at, "pycli_launcher.py", commit=commit)
-	if launcher.split(b"\n", 1)[0].rstrip(b"\r") != b"# Grove Python launcher 1":
-		raise RuntimeError(f"Unrecognized launcher in {commit}")
 	return await asyncio.create_subprocess_exec(
-		sys.executable, "-I", "-c", launcher, "--from-clone", commit, service, *arguments, "--socket", str(path),
+		*py_cli_py_module.command_line(service, args=[*arguments, "--socket", str(path)], commit=commit),
 		cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdin=asyncio.subprocess.DEVNULL, start_new_session=True,
 	)
 
@@ -184,7 +181,7 @@ class _Server:
 			if process.returncode is None:
 				process.terminate()
 				try:
-					await asyncio.wait_for(process.wait(), timeout=_STOP_SECONDS)
+					await asyncio.wait_for(process.wait(), timeout=STOP_SECONDS)
 				except TimeoutError:
 					# The launcher stops its whole call and removes the code.
 					process.send_signal(signal.SIGALRM)
@@ -232,7 +229,7 @@ class _Listener:
 		self.folder = folder
 		self.service = service
 		self.arguments = arguments
-		self._versions = install_dependencies_py_module.python_versions(py_lib_py_module.CommittedFiles().commit)
+		self._versions = py_py_module.locked_versions(py_lib_py_module.CommittedFiles().commit)
 		self._servers: dict[str, _Server] = {}
 		self._current: str | None = None
 		self._next = 0
@@ -328,14 +325,12 @@ async def _listen(*, service: str, arguments: Sequence[str], port: int, changing
 					await asyncio.wait_for(stop.wait(), timeout=0.2)
 		finally:
 			server.close()
-			if requests:
-				# An install can wait or give up. Only a stop from the
-				# operating system puts a deadline on an accepted request.
-				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS if stop.is_set() else None)
-				for task in left:
-					task.cancel()
-				await asyncio.gather(*left, return_exceptions=True)
-			await server.wait_closed()
+			# A connection counts until its visitor has read the whole reply.
+			with contextlib.suppress(TimeoutError):
+				await asyncio.wait_for(server.wait_closed(), timeout=STOP_SECONDS)
+			for task in requests:
+				task.cancel()
+			await asyncio.gather(*requests, return_exceptions=True)
 			await listener.close()
 
 
@@ -343,5 +338,5 @@ def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
 	_hold_to_declaration(service=service, arguments=arguments)
 	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
 		raise ValueError("Expected an assigned port of at least 1024")
-	with install_dependencies_py_module.using_packages(packages="python") as changing:
+	with py_py_module.PACKAGES.using() as changing:
 		asyncio.run(_listen(service=service, arguments=arguments, port=port, changing=changing))

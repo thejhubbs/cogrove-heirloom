@@ -30,16 +30,20 @@ Each rule of `@Mdai` asks more of Markdown, and none asks for anything Markdown 
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@LangAI`
+#### `@AIC`
 
-### `@MachineAI`
+#### `@CoGrove`
 
-### `@Py`
+#### `@LangAI`
 
-### `@Ts`
+#### `@MachineAI`
+
+#### `@Py`
+
+#### `@Ts`

@@ -48,16 +48,42 @@ The `@Coding Agent Harness` and an `@AI Chat` are enough. An `@Agent` started wi
 
 ---
 
-## Uses
+## Manages Dependencies
 
-### `@CoGrove`
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-### `@LangAI`
+Check whether the `@Coding Agent Harness` chosen for unattended work has connected each service under `## Connectors`.
 
-### `@MachineAI`
+---
 
-### `@Mdai`
+## Provides a `@Heading Hook`
 
-### `@Py`
+### Introduces `@AIC` Dependencies
 
-### `@StigmergicAI`
+Give an H3 named Connectors with one H4 per service, as `@AIC - Connectors` describes.
+
+---
+
+## Connectors
+
+Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. When the last file stops asking for a service, its account stays connected.
+
+---
+
+## Introduces `@CoGrove` Dependencies
+
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
+
+### `@Cultivar`s
+
+#### `@CoGrove`
+
+#### `@LangAI`
+
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`
+
+#### `@StigmergicAI`

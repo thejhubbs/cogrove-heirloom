@@ -10,169 +10,82 @@ import dependency_py_module
 
 ---
 
-## DEPENDS_ON
+## Need
 
-The `@Concept Reference` of `@Dependency - Provides a Heading Hook - Depends On`.
+One thing a provider keeps working. Every need has a `name` of its own. Keep the `name` when the need changes, so a caller can tell a new finding from an old one. A need leaves out every part it has no use for.
+
+`read()` judges the commit. `read` gives what the commit asks for and raises `## DeclarationError` where the commit cannot be read or does not fit itself. A need for files an author commits also has a `choice`, the word after `--resolve`, and `resolve(folder)`, which gives the whole text of each file by its path. Several needs can share a `choice`.
+
+`check(declared)` and `prepare(declared, folder)` judge this copy against what `read` gave. `check` gives a status of `ok`, `warn` or `fail` and a line of detail. An inspection reports an error from `read` or `check` as a `fail`. `prepare` gives the `## Repair` this copy needs, or `None`. `packages` holds the `## PackageSet` for a need that looks after installed packages.
+
+`folder` is a place to work until the call ends.
+
+---
+
+## Repair
+
+Puts what a `## Need` prepared in its place and returns the name of each file and folder it changed. An install makes the first repair once every repair is prepared. The repair of a need with `packages` runs while nobody uses the packages in this folder, and the installer has already set the previous ones aside.
 
 ### Type
 
-str
+Callable[[], list[str]]
 
 ---
 
-## read_declarations
+## PackageSet
 
-Use `@Heading Hook Py Module Wrapper - run` to read the required declarations of this `@Grove` before combining them. The caller supplies the work for one section of each kind.
+One set of installed packages. `folder` is where the packages stand under the `@Folder - Root`. `lockfile` is the committed file that records the versions the author chose. `problem(root)` says what an install would put right among the installed packages, or gives `None`. `problem` raises `## DependencyError` where a comparison is impossible, as with a `lockfile` that disagrees with the requests behind it.
 
-### Use
+### using
+
+Check the installed packages against the commit of this call and keep them in place, as a decorator or in a `with` block. Several calls can share them. A service calls the yielded `changing` to learn when to stop taking requests. See `@Dependency - While Packages Are in Use`.
+
+#### Use
 
 ```
-read_declarations(
-	<root>,
-	before=<before>,
-	combine=<combine>
+<packages>.using(
+	<root>
 )
 ```
 
-### Arguments Table
+#### Arguments Table
 
-#### root
+##### root
 
-##### Positional
+###### Description
 
-##### Required
+Defaults to the working folder when the call begins.
 
-##### Type
+###### Positional
 
-Path
+###### Type
 
-#### before
+Path | None
 
-##### Description
+###### Default
 
-The `@Heading Hook Py Module Wrapper - Hook` for each kind of declaration. Each one has `on_error="fail"` because the set must be complete.
+None
 
-##### Required
-
-##### Type
-
-list[heading_hook_py_module.Hook]
-
-#### combine
-
-##### Description
-
-Combine the values in the order of the hooks and the sections each one found.
-
-##### Required
+#### Returns
 
 ##### Type
 
-Callable[[list], Result]
+Iterator[Callable[[], bool]]
 
-### Returns
+#### Raises
 
-#### Type
-
-Result
-
-### Raises
-
-`ValueError` if the caller is in another `@Grove`, any search or section failed or the answers could not be combined. A failure before combining names each failed search or section.
+`## DependencyError` if the installation is changing or differs from what this commit chose. `OSError` if the folder cannot be locked.
 
 ---
 
-## section
+## changing_packages
 
-Read one answer from `@Heading Hook Py Module Wrapper - collect` as an `@Mdai Heading` under the name of the `@Heading Hook`.
+Use a `with` block to hold off new calls and wait for the last user of the installation in this folder. The block runs only once the caller has exclusive use.
 
 ### Use
 
 ```
-section(
-	<answer>,
-	hook=<hook>
-)
-```
-
-### Arguments Table
-
-#### answer
-
-##### Positional
-
-##### Required
-
-##### Type
-
-dict
-
-#### hook
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-MdaiHeadingNode
-
-### Raises
-
-`ValueError` if the section has the wrong name or cannot be read.
-
----
-
-## requirements_in
-
-Read the requirements from one answer to `@Dependency - Provides a Heading Hook - Depends On`. A malformed section raises `ValueError` naming its file.
-
-### Use
-
-```
-requirements_in(
-	<answer>
-)
-```
-
-### Arguments Table
-
-#### answer
-
-##### Positional
-
-##### Required
-
-##### Type
-
-dict
-
-### Returns
-
-#### Type
-
-list[Requirement]
-
----
-
-## Requirement
-
-The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Heading Hook - Depends On` with the `path` of the file that declares it. All four are strings. An empty body gives an empty `value`.
-
----
-
-## requirements
-
-Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `@Heading Hook Py Module Wrapper - collect` gives them.
-
-### Use
-
-```
-requirements(
+changing_packages(
 	<root>
 )
 ```
@@ -193,24 +106,529 @@ Path
 
 #### Type
 
-list[Requirement]
+Iterator[None]
 
 ### Raises
 
-`ValueError` from `## read_declarations` naming the failed search or each faulty file.
+`## DependencyError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
 
 ---
 
-## declared_names
+## DependencyError
 
-Read the H4 names of this kind from `## requirements`. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
+A `RuntimeError` for a requirement that cannot be met. Its message names what to change.
+
+---
+
+## DeclarationError
+
+A `## DependencyError` for a commit that cannot be read or does not fit itself. `problems` holds each `## Problem`, and the message gives all of them. A caller raises one error with every problem, so an author can settle all of them at once.
 
 ### Use
 
 ```
-declared_names(
+DeclarationError(
+	<problems>,
+	advice=<advice>
+)
+```
+
+### Arguments Table
+
+#### problems
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[Problem]
+
+#### advice
+
+##### Description
+
+What helps with every problem at once. The message ends with it, and `problems` leaves it out.
+
+##### Type
+
+str
+
+##### Default
+
+""
+
+---
+
+## unresolved
+
+Give the `## DeclarationError` for one committed file that an author has to write again. The message names what that takes out and ends with the `--resolve` command that writes the file.
+
+### Use
+
+```
+unresolved(
+	<file>,
+	problem=<problem>,
+	choice=<choice>,
+	taken_out=<taken_out>
+)
+```
+
+### Arguments Table
+
+#### file
+
+##### Description
+
+The path of the file under the `@Folder - Root`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### problem
+
+##### Description
+
+What is wrong, naming the file. The message adds the period.
+
+##### Required
+
+##### Type
+
+str
+
+#### choice
+
+##### Description
+
+The `choice` of the `## Need` that writes the file.
+
+##### Required
+
+##### Type
+
+str
+
+#### taken_out
+
+##### Description
+
+The name of each thing the file holds and no page asks for.
+
+##### Type
+
+Sequence[str]
+
+##### Default
+
+()
+
+### Returns
+
+#### Type
+
+DeclarationError
+
+---
+
+## Problem
+
+One thing wrong with a commit, as the path of a file, a line of that file and what is wrong there. A message puts the path and the line before the text, so the text leaves the file out. Where the line is `None`, the text names the file.
+
+### Type
+
+tuple[str, int | None, str]
+
+---
+
+## committed
+
+Read one shared file from this commit.
+
+### Use
+
+```
+committed(
+	<source>,
+	name=<name>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`## DeclarationError` with the file and the commit if the file is missing, or with the file if it cannot be read as UTF-8.
+
+---
+
+## shared_file
+
+Give the `## Need` for a shared file whose text follows from the declarations. Where the commit holds another text, reading the need raises what `## unresolved` gives. Resolving the need gives the text to commit.
+
+### Use
+
+```
+shared_file(
+	<source>,
+	file=<file>,
+	text=<text>,
+	choice=<choice>,
+	names=<names>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+#### file
+
+##### Description
+
+The path under the `@Folder - Root`, which is also the `name` of the need.
+
+##### Required
+
+##### Type
+
+str
+
+#### text
+
+##### Description
+
+Give the whole text of the file from what the file holds, or from an empty string where the file is missing or the saved file is not UTF-8. Keep the lines that belong to the author, as `pyproject.toml` has beside its number.
+
+##### Required
+
+##### Type
+
+Callable[[str], str]
+
+#### choice
+
+##### Description
+
+The word after `--resolve` that writes the file.
+
+##### Type
+
+str
+
+##### Default
+
+"files"
+
+#### names
+
+##### Description
+
+Give the name of each thing a text of the file holds, as a page would ask for it. The message for the author names whatever the new text leaves out. A file that holds one value, like `.nvmrc`, has nothing to name.
+
+##### Type
+
+Callable[[str], list[str]]
+
+##### Default
+
+lambda text: []
+
+### Returns
+
+#### Type
+
+Need
+
+---
+
+## kept_file
+
+Give the `## Need` for a file that each copy writes for itself and whose whole text a provider can give. The check warns where the file is missing or different, and the repair writes the file. Where the commit holds the file, the check and the repair leave the file to its author. A folder or a symbolic link in the way of a regular file raises `## DependencyError`.
+
+### Use
+
+```
+kept_file(
+	<source>,
+	file=<file>,
+	text=<text>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+#### file
+
+##### Description
+
+The path under the `@Folder - Root`, which is also the `name` of the need.
+
+##### Required
+
+##### Type
+
+str
+
+#### text
+
+##### Description
+
+Give the whole text of the file.
+
+##### Required
+
+##### Type
+
+Callable[[], str]
+
+### Returns
+
+#### Type
+
+Need
+
+---
+
+## needs
+
+Ask each `@Cultivar` that answers `@Dependency - Provides a Heading Hook - Manages Dependencies` for its needs. The list starts with a need for the requests, which cannot be read while one of them reaches nobody, and a need for the providers, which cannot be read while one of them gives no usable answer.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[Need]
+
+---
+
+## connected_needs
+
+Give the needs of the providers once every request has reached a provider and every provider has answered. Without that, a committed file can match every declaration that was read and still lack a line.
+
+### Use
+
+```
+connected_needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[Need]
+
+### Raises
+
+`## DeclarationError` where a request reaches nobody or a provider gives no usable answer.
+
+---
+
+## read_commit
+
+Read each of the `## connected_needs` and pair the need with what the commit asks for. `@Install Dependencies` prepares its repairs from the pairs, and `@CoGrove Gate` reports what stops the read.
+
+### Use
+
+```
+read_commit(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[tuple[Need, object]]
+
+### Raises
+
+`## DeclarationError` with every `## Problem` the needs find. Any other error stops the read at once.
+
+---
+
+## Requirement
+
+One H4 `name` and its `value` with the declaring file’s `path` and the `line` where the section starts. The first three are strings and the line is an integer. An empty body gives an empty `value`.
+
+---
+
+## group
+
+Give the H3 named `kind` from one answer to `hook`, or `None` where the answer leaves it out. Every H3 in the answer must be one of `kinds`.
+
+### Use
+
+```
+group(
+	<answer>,
+	hook=<hook>,
+	kinds=<kinds>,
+	kind=<kind>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Description
+
+One result of `@Heading Hook Py Module Wrapper - collect`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### hook
+
+##### Required
+
+##### Type
+
+str
+
+#### kinds
+
+##### Required
+
+##### Type
+
+tuple[str, ...]
+
+#### kind
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+MdaiHeadingNode | None
+
+### Raises
+
+`ValueError` for an unknown or repeated H3, a section under another name or a section that cannot be read. The message leaves the file out, as the text of a `## Problem` does.
+
+---
+
+## read_group
+
+Collect one H3 from every answer to `hook`. Check the group names against the provider’s `kinds`. Call `read` with each answer and its selected group and join the lists in order. Report every failed section together.
+
+### Use
+
+```
+read_group(
 	<root>,
-	section=<section>
+	hook=<hook>,
+	kinds=<kinds>,
+	kind=<kind>,
+	read=<read>
 )
 ```
 
@@ -226,7 +644,159 @@ declared_names(
 
 Path
 
-#### section
+#### hook
+
+##### Required
+
+##### Type
+
+str
+
+#### kinds
+
+##### Required
+
+##### Type
+
+tuple[str, ...]
+
+#### kind
+
+##### Required
+
+##### Type
+
+str
+
+#### read
+
+##### Description
+
+Give the entries of one section. For an entry that cannot be used, raise `ValueError` with what is wrong and leave the file out, as the text of a `## Problem` does.
+
+##### Required
+
+##### Type
+
+Callable[[dict, MdaiHeadingNode], list[Entry]]
+
+### Returns
+
+#### Type
+
+list[Entry]
+
+### Raises
+
+`## DeclarationError` for a failed read. `## DependencyError` for another `@Grove` or a hook that cannot be collected. `ValueError` for an unknown kind.
+
+---
+
+## entries
+
+Read a flat list of H4s under the selected H3. Reject duplicate names and nested entries. With `names_only` require an empty body.
+
+### Use
+
+```
+entries(
+	<answer>,
+	group=<group>,
+	names_only=<names_only>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### group
+
+##### Required
+
+##### Type
+
+MdaiHeadingNode
+
+#### names_only
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+### Returns
+
+#### Type
+
+list[Requirement]
+
+### Raises
+
+`ValueError` for a group without entries, a nested entry, a repeated name or a body under `names_only`. The message leaves the file out, as the text of a `## Problem` does.
+
+---
+
+## named_paths
+
+Keep the first spelling of each name and every declaring path once. Match and sort without case.
+
+### Use
+
+```
+named_paths(
+	<items>
+)
+```
+
+### Arguments Table
+
+#### items
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[Requirement]
+
+### Returns
+
+#### Type
+
+dict[str, list[str]]
+
+---
+
+## cultivar_answers
+
+Pair the `@Promise Facet` of each `@Cultivar` with its answer to `hook`, or with `None` where it gives none. An answer on another file and a second answer on the same one each give a `## Problem`.
+
+### Use
+
+```
+cultivar_answers(
+	<hook>
+)
+```
+
+### Arguments Table
+
+#### hook
+
+##### Positional
 
 ##### Required
 
@@ -236,6 +806,66 @@ str
 
 ### Returns
 
+The pairs, then the problems.
+
 #### Type
 
-dict[str, list[str]]
+tuple[list[tuple[dict, dict | None]], list[Problem]]
+
+---
+
+## inspect
+
+Read this `@Grove` without installing anything. Return the `root`, the list of `checks` and `ok`, true when no check failed. Each check gives the `name` of its `## Need` with a `status` and a `detail`.
+
+### Use
+
+```
+inspect()
+```
+
+### Returns
+
+#### Type
+
+dict
+
+---
+
+## findings
+
+Read the warnings and failures from a completed inspection. A failed check still gives a finding.
+
+### Use
+
+```
+findings(
+	<report>
+)
+```
+
+### Arguments Table
+
+#### report
+
+##### Description
+
+The report from `## inspect`, including `ok` and the full list of `checks`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+list[dict]
+
+### Raises
+
+`ValueError` for missing checks, duplicate names, invalid results or a verdict that disagrees with the results.

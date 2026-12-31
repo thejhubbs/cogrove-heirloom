@@ -42,9 +42,9 @@ A `@Visitor` must enter the `## Password` to open a restricted `@GroveHost Site`
 
 ---
 
-## Depends On
+## Introduces `@Py` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Py - Provides a Heading Hook - Introduces Py Dependencies`
 
 ### Python Packages
 

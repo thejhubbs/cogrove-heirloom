@@ -65,7 +65,9 @@ def test_a_titled_merge_includes_the_version_it_brought_in(grove: Path) -> None:
 	)
 	assert version_control_py_module.is_ancestor(ancestor=work, descendant=merged)
 	assert version_control_py_module.commits(since=merged, until=work) == []
-	assert version_control_py_module.commits(since=first, until=merged, integrations_only=True) == [(merged, "both")]
+	assert version_control_py_module.commits(since=first, until=merged, integrations_only=True) == [
+		{"commit": merged, "title": "both"},
+	]
 
 
 # ---------------------------------------------------------------------------

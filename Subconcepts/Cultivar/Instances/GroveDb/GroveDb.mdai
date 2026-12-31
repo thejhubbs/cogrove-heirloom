@@ -30,16 +30,20 @@ The data in a `@Database Table` belongs to `@The User` and stays with the copy o
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@GroveCron`
+#### `@AIC`
 
-### `@MachineAI`
+#### `@CoGrove`
 
-### `@Mdai`
+#### `@GroveCron`
 
-### `@Py`
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`

@@ -54,7 +54,7 @@ When many tests change their own copies of the same scenario, a module fixture c
 
 ## Installed Packages
 
-A test of work that uses packages can ask for `installed_packages` when its staged folder has no installation of its own. The test uses the packages of the running test process. The fixture stands in for collecting and checking the versions. The locks of `@Install Dependencies - While Packages Are in Use` still apply.
+A test of work that uses packages can ask for `installed_packages` when its staged folder has no installation of its own. The test uses the packages of the running test process. The fixture stands in for collecting and checking the versions. The locks of `@Dependency - While Packages Are in Use` still apply.
 
 ---
 

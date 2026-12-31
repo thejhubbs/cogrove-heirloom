@@ -1,6 +1,6 @@
 # Operating System Py Script Wrapper
 
-File the `@Artifact` of each `@Operating System` detected here and leave stubs for the rest of the supported family.
+Name the `@Operating System` of this `@Machine` and each of its parents.
 
 ---
 
@@ -14,7 +14,9 @@ pycli operating_system_py_script
 
 ## Returns
 
-JSON from `@Operating System Py Module Wrapper - file_artifacts` with exit 0, or `{"error": "<message>"}` with exit 1 where detection, reading, writing or committing failed.
+Exit 0 gives `{"detected": ["WSL OS", "Ubuntu OS", "Unix OS"]}` on `@WSL OS`. The most specific match comes first, followed by each parent in turn.
+
+Exit 1 gives `{"error": "<message>"}` if no single most specific match can be found.
 
 ---
 

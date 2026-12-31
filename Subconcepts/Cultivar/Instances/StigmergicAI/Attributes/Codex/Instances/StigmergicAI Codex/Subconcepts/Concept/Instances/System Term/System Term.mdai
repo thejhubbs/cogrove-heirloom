@@ -8,7 +8,7 @@ A `@System Term` lets a writer start with the English words that come to mind an
 
 When writers need help deciding what they mean by a familiar expression, `@StigmergicAI` holds one `@Instance` of `@System Term` for the idea. The writer names the entry under `@System Term Standard - Naming Convention` and brings together the uses from every `@Cultivar`.
 
-When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`.
+When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Introduces CoGrove Dependencies - Cultivars`.
 
 A writer can consult `@System Term Digest` while drafting. When `@The User` asks for advice on a passage, `@Review System Terms in Prose Skill Wrapper` covers the writing they chose. When they ask to follow one idea throughout the `@Grove`, `@Review a System Term Skill Wrapper` covers all its uses.
 

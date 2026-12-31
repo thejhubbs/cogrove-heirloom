@@ -1,13 +1,17 @@
 import json
 from collections.abc import Iterable
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import py_bootstrap
+
+import dependency_py_module
 import py_lib_py_module
 
 
-def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
+PATH_MAP = ".cache/tsconfig.paths.json"
+
+
+def tsconfig_paths(paths: Iterable[str]) -> str:
 	# The caller chooses the files. A saved move can change the editor's
 	# list while a check still needs the names of its own commit.
 	modules: dict[str, str] = {}
@@ -16,18 +20,13 @@ def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
 			continue
 		name = py_lib_py_module.identifier_from_concept(Path(rel).stem)
 		if name in modules:
-			raise RuntimeError(f"duplicate Programmatic Name {name!r}: {modules[name]} and {rel}")
+			why = f"duplicate Programmatic Name {name!r}: {modules[name]} and {rel}"
+			raise dependency_py_module.DeclarationError([(rel, None, why)])
 		modules[name] = rel
 
-	path = root / ".cache/tsconfig.paths.json"
 	aliases = {name: ["../" + modules[name]] for name in sorted(modules)}
-	data = (json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n").encode("utf-8")
-	if path.is_file() and path.read_bytes() == data:
-		return
+	return json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n"
 
-	# The editor can read the map during a refresh. Replace it in one step.
-	path.parent.mkdir(parents=True, exist_ok=True)
-	with TemporaryDirectory(dir=path.parent) as folder:
-		ready = Path(folder) / path.name
-		ready.write_bytes(data)
-		ready.replace(path)
+
+def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
+	py_lib_py_module.write_whole(root / PATH_MAP, text=tsconfig_paths(paths))

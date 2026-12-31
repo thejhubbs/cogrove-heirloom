@@ -6,9 +6,9 @@
 
 A long `@Promise Facet` can give a reader a reason to look. Two passages that give different answers to the same question give the next reader something to check.
 
-In `@Tension Narrative - A Review of the City Library - Evaluating Work - Drop`, the barcodes settle the question of the two loans. Suppose every reviewer still mistakes the shelf number for a copy number. What would they need to see on the pickup list?
+In `@Tension Narrative - A Bug on the Order Form - Monday Without the Card`, a customer who asks for Monday at ten gets a message promising a call. Suppose three reviewers point out that the form offers Monday. Now suppose three customers turn up at ten, each with that message in hand. What have we learned in each case?
 
-Agreement to investigate a problem leaves the remedy open. In the same review, a closer look at a book left in the bin leads all the way back to the returns desk.
+Agreement to investigate a problem leaves the remedy open. In `@Tension Narrative - An Hour Late - One Investigation Becomes Several`, does anyone need to record the minute the doors open to know how many cakes the bakery sold that week?
 
 ---
 
@@ -69,6 +69,10 @@ By `@Tension Narrative - An Hour Late - The Click`, that line is still true. A r
 ## Missing `@Promise`
 
 Who would be committed if we wrote this into the `@Promise Facet`? In `@Tension Narrative - A Bug on the Order Form - The Birthday Order, Placed Online` the customer chooses ten on Monday. On the old form she has asked for ten. On the proposed form the bakery owes her a cake at ten. Who can make that `@Promise` on the owner’s behalf?
+
+### One Answer
+
+Which instructions should an `@Agent` follow when the author has saved a draft? Which version of a page should a visitor see? Under `@The System - Promises - When a Change Takes Effect`, the last commit answers both. A reader can still spend many passes finding out where the work falls short.
 
 ### Choices
 

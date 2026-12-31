@@ -42,18 +42,22 @@ If the switch is on, check job results with `@GroveCron Status Py Script Wrapper
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@GroveDb`
+#### `@AIC`
 
-### `@LangAI`
+#### `@CoGrove`
 
-### `@MachineAI`
+#### `@GroveDb`
 
-### `@Mdai`
+#### `@LangAI`
 
-### `@Py`
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`

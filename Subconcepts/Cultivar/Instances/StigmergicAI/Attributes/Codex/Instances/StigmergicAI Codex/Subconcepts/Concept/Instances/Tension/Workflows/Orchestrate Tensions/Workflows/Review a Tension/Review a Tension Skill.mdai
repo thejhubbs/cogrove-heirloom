@@ -1,0 +1,66 @@
+# Review a Tension Skill
+
+---
+
+## Use
+
+```
+`@Review a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card chosen for this pass.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Goal
+
+Give this `@Tension` one pass on what it needs now. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
+
+---
+
+## Preparation
+
+Read `@Tension`, `@Tension Standard` and the chosen card. Check what the card says against the work as it stands.
+
+---
+
+## The Steps
+
+### Take One Pass
+
+Choose one kind of work and stop with its result. `@Review a Tension Digest` shows what one pass can leave behind.
+
+Where a finding needs a home, use `@Create a Tension Skill`. The finding can add to this card or belong on one of its own.
+
+To pursue an open question, use `@Investigate a Tension Skill` at the stage named on this card. That includes finding out how much a change settled.
+
+Where the concern appears settled and the question is whether the card can go, use `@Close a Tension Skill`.
+
+---
+
+## Completeness Condition
+
+A reader who missed the pass can check what changed and judge whether to pursue the same question, take up another or let the matter rest.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Say what you took up, which stage you investigated if any, and where you stopped.

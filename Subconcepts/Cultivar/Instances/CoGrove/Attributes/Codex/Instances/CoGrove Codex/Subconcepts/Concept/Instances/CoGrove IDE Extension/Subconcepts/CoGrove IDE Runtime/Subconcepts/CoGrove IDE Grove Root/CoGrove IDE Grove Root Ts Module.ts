@@ -1,6 +1,8 @@
 import * as path from "path";
 import * as vscode from "vscode";
-import { discoverCultivar, findGroveFolderRoot, isInCultivarTree, type CultivarDiscovery } from "cultivar_ts_module";
+import {
+	CULTIVAR_INSTANCES_REL, discoverCultivar, findGroveFolderRoot, isInCultivarTree, type CultivarDiscovery,
+} from "cultivar_ts_module";
 import type { IdeExtensionLogger } from "cogrove_ide_logger_ts_module";
 import { BuildLifecycle } from "cogrove_ide_build_lifecycle_ts_module";
 import { ConceptIndex } from "cogrove_ide_index_ts_module";
@@ -399,8 +401,8 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 // the watch of a `@Work Grove` is served from the window's own folder watch and opens
 // no watch of its own inside that `@Work Grove`, which on Windows could hold the
 // folder open against its removal.
-function watchPattern({ groveFolderRoot, instancesRelative }: CultivarDiscovery): vscode.RelativePattern {
-	const watchGlob = `{*.mdai,* *.json,Artifacts/**,${instancesRelative}/**}`;
+function watchPattern({ groveFolderRoot }: CultivarDiscovery): vscode.RelativePattern {
+	const watchGlob = `{*.mdai,* *.json,Artifacts/**,${CULTIVAR_INSTANCES_REL}/**}`;
 	const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(groveFolderRoot));
 	if (folder === undefined) {
 		return new vscode.RelativePattern(vscode.Uri.file(groveFolderRoot), watchGlob);

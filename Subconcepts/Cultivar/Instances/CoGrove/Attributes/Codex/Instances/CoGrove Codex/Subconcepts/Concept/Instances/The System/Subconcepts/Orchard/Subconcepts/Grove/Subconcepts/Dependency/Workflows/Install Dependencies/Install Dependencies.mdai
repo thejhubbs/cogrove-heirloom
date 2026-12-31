@@ -1,215 +1,31 @@
 # Install Dependencies
 
-Install the Python and npm versions chosen in this commit. The author makes those choices under `## Choosing Versions`.
+Put in place what the commit of this `@Grove` asks for and leave every `@Version Control - Tracked` file as it is. An install that finds the chosen versions in place leaves them there. For a read-only report use `@Dependency - Inspection`. An author writes the files that follow from the declarations under `## What the Author Commits`.
 
 ---
 
-## Whatever Changed
+## What the Author Commits
 
-One `@Grove` keeps one `.venv` and one `node_modules/`. A change to a page needs no new packages. An install that finds the chosen versions in place leaves them there.
+Some shared files follow from the declarations, so a commit that changes a declaration also carries the files that follow from it. Save the declaration and run `pycli install_dependencies_py_script --resolve` with the word for those files.
 
----
+`python` writes the `@Py - Lockfile` and `npm` writes the `@Ts - Lockfile`. `files` writes every other shared file that a provider takes from the declarations, such as the `@Version Control - Ignore Files` and the files that carry the `@Py - Python Minimum`.
 
-## While Packages Are in Use
+The declarations come from the saved shared files and the current commit of `@Artifact History`. A declaration that another author has saved counts as well. Where the result holds something of theirs, commit after that author. The program that writes the files still runs from its commit.
 
-A caller of `@Install Dependencies Py Module Wrapper - using_packages` checks the installed versions against its commit before using them. Calls can share that installation until the last one finishes.
+The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` say which versions pip and npm can choose. The files under `@Py - Lockfile` and `@Ts - Lockfile` tell every `@Grove` which versions the author chose. Review the versions of packages needed by other packages as well.
 
-Before replacing either set of packages, the installer asks services to finish their current requests and holds off new calls. If the installation is still in use after 30 seconds, the installer leaves it in place. Try again when the calls finish.
+Use `@Commit a Writeset` to commit the declarations, the files and their tests together. Then run `@Install Dependencies`.
 
-The locks belong to the working folder. Closing the files releases them, even if a process stops unexpectedly. A second `@Grove` has its own installation and can keep working.
+Resolution leaves the working installation alone. A saved declaration that reaches no provider stops every resolution, since a lost ignore rule could put a private path into shared history. A saved or staged draft of a lockfile stops the resolution that writes the lockfile, because an author may have picked a version there. A `@Py - Python Minimum` above the Python of this call stops the resolution that writes it, since no command would start here once a commit holds that number. Any other file is written over where it differs from the declarations, so a line someone added by hand belongs on the file that asks for it. Nothing is written unless every provider of the named files succeeds.
 
----
-
-## Choosing Versions
-
-The ranges under `@Dependency - Provides a Heading Hook - Depends On` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
-
-Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for `requirements.lock`, `--resolve npm` for `package.json` and `package-lock.json`, or `--resolve both` for all three. Resolution takes place in a temporary folder. pip starts with an empty environment. npm starts with the committed lock when there is one, so a change to one requirement can keep the other choices. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
-
-Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and `@Check a Grove`.
-
-Resolution leaves the working installation alone. It refuses to replace a draft of a selected file. If either choice fails, neither is written.
-
----
-
-## Lockfile
-
-`requirements.lock` starts with `# declared:` and the sorted pip names and ranges from `@Dependency - Python Packages`. The rest comes from `pip freeze` in a fresh environment. Each line names one package at one exact version, including the packages those declarations need in turn.
-
-The install and `@Check a Grove` read that file from the commit of this call. A missing lock, a changed range or a missing direct choice needs the author. If a chosen version is unavailable, the install stops and keeps the choice.
-
-The install gives pip the exact versions with `--no-deps`. Every installed distribution apart from the pip supplied with the environment must have its version in the lock. Otherwise a previous install could hide a missing choice. pip checks both the declared ranges and the requirements of the installed packages.
-
----
-
-## Virtualenv
-
-The install creates `.venv` with the Python running the install. It rebuilds an environment whose Python will not start, whose `pyvenv.cfg` points to a missing home or whose packages differ from this commit. A call running inside that environment starts again under the base Python named in `pyvenv.cfg`.
-
-Launchers in `.venv` hold their full paths. The installer moves the previous environment aside, builds at the final path and puts the previous environment back if the install fails.
-
-Each install puts a copy of `pycli_launcher.py` from this call’s commit in `.venv/bin/`, including when the environment is reused or rebuilt. The copy can start a new `@Py CLI - Command` after the call that set it up is gone. See `@Py CLI - Starting a New Call`.
-
----
-
-## Relies on the Name
-
-`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
-
-Launchers such as `.venv/bin/pip` keep the full path to Python. After a move, `.venv/bin/python` can still run while `.venv/bin/pip` looks for Python in the old folder.
-
-### Before the Rename
-
-Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay. Note where you find one.
-
-### After the Rename
-
-Once `@Version Control` can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
-
----
-
-## Provides a `@Heading Hook`
-
-### Keeps Files Out of Version Control
-
-On the shared file that needs them, give a fenced block of gitignore lines. Add an H3 titled Keep Searchable with a fence holding any of those lines that search should still reach, written without a `!`.
-
-Each run reads these sections alongside `@Dependency - Provides a Heading Hook - Depends On` before combining the declarations. An `@Artifact` cannot supply one. A failed search or a section the run cannot read stops the install before it writes anything. Errors in one set of sections leave the other set free to report.
-
-Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
-
-An exclusion that only `@The User` needs belongs where `@Git - Configuration` says to put it.
-
----
-
-## Git Ignore
-
-Outside an `@Heirloom` each run writes `.gitignore` and `.ignore` whole from `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, grouping each set of lines under the plain name of the `@Concept` that declares it. Each line of Keep Searchable goes into `.ignore` with a `!` before it so ripgrep and the `@IDE` still search those paths.
+An `@Heirloom` refuses `--resolve`, because the files an author commits reach the `@Heirloom` through `@Sync Heirloom`.
 
 ---
 
 ## Before Writing
 
-Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore lines first. Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
+The installer reads what the commit asks for before it changes anything, and a problem in the commit stops the install. A committed file that disagrees with the declarations of the same commit is such a problem, and the message gives the command under `## What the Author Commits` that writes the file. A section that reaches no provider is a problem as well, since the file that asked would go without what it needs.
 
----
+The installer then prepares every repair and only after that replaces anything. An install that stops leaves the installed packages as they were.
 
-## Recommended Extensions
-
-Each copy of a `@Grove` keeps `@IDE - Recommended Extensions` outside shared history. The installer builds the list from `@Dependency - IDE Extensions` in the shared files and the `@Artifact`s of that copy. Each ID appears once, sorted without regard to case. Removing the last declaration drops the recommendation at the next install and leaves the installed extension alone.
-
-If the shared commit holds a file at the same path, the installer leaves that file untouched.
-
----
-
-## Floors
-
-The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
-
-`.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
-
-Commit a change to the Python minimum with the matching `.python-version` and `pyproject.toml`. Both `@Py CLI - Grove Resolution` and `@Py CLI - Install` need the minimum before the installer can write it.
-
-In `pyproject.toml` the installer changes only the version number in `project.requires-python`. The author keeps the explanation beside the number. A requirement with another condition needs the author's judgment.
-
-When the committed minimum already agrees with the declarations, the installer leaves a draft of `pyproject.toml` alone. When a correction would replace a draft, the installer stops before writing the version files. Once the author finishes the draft, run `@Install Dependencies` again.
-
-npm runs with `--engine-strict`, so a node or npm below `engines` stops the install. When the packages are already in place, `npm ci --dry-run` checks those floors offline.
-
----
-
-## Node Packages
-
-`package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
-
-The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. For `npm ls`, the temporary folder also holds the installed `package.json` files at their own paths, including nested copies. Both calls compare the version at each path with its lock. A tool cache or the hidden lock inside `node_modules` has no say in the result. npm can leave out optional packages for another `@Operating System`.
-
-Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `node_modules/` replaces the previous one. A saved change to either package file stays in place and has no say in the install.
-
----
-
-## In an `@Heirloom`
-
-An `@Heirloom` takes the same committed versions as any other `@Grove`. It refuses `--resolve`.
-
-Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
-
----
-
-## Stdlib
-
-`@Install Dependencies` and everything it imports take nothing from outside the `@Grove` but the standard library. It runs before the packages it installs exist.
-
----
-
-## Assets Table
-
-### Requirements Lock
-
-#### Path
-
-`/requirements.lock`
-
-#### Description
-
-The `## Lockfile`.
-
-### Gitignore
-
-#### Path
-
-`/.gitignore`
-
-#### Description
-
-Written whole by `## Git Ignore`.
-
-### Ignore
-
-#### Path
-
-`/.ignore`
-
-#### Description
-
-Written whole by `## Git Ignore`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.
-
-### Node Version
-
-#### Path
-
-`/.nvmrc`
-
-#### Description
-
-Written whole by `## Floors`.
-
-### Python Version
-
-#### Path
-
-`/.python-version`
-
-#### Description
-
-Written whole by `## Floors`.
-
-### Package.json
-
-#### Path
-
-`/package.json`
-
-#### Description
-
-Written whole under `## Choosing Versions`. See `## Node Packages`.
-
-### Package-lock.json
-
-#### Path
-
-`/package-lock.json`
-
-#### Description
-
-Resolved from `package.json` under `## Choosing Versions`.
+The installer takes every shared file from the commit, so a saved change to one has no say and stays where it is. When a commit with other versions arrives during the install, the previous packages stay in place, and the next install takes those versions.

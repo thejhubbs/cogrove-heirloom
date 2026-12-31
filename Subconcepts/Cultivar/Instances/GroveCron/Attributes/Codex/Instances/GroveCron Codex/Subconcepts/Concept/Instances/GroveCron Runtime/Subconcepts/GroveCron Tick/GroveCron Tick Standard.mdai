@@ -10,7 +10,7 @@ A `@Cron Schedule` is due when an instant its cron expression matches has come s
 
 ### Timeout
 
-A job still running after an hour is killed, and written as an `error`.
+A job still running after an hour is stopped, and written as an `error`.
 
 A job whose tick stopped before noting how it went is written as an abandoned `error` once the timeout and a grace period have passed since it fired. The instant it was fired for is not fired again.
 
@@ -19,6 +19,8 @@ A job whose tick stopped before noting how it went is written as an abandoned `e
 ## Job Environment
 
 Each job starts a new call under `@Py CLI - Starting a New Call`. A commit made since the tick began can supply the code of the next job. The tick finishes on its original version.
+
+A tick holds the Python packages under `@Dependency - While Packages Are in Use` until its last job has ended. If it let go sooner, an install could take away `.venv` just as a job starts, and that job would fail and wait for its next instant.
 
 A job runs with the `PATH` of the login shell of `@The User`, read each time it fires. When the login shell gives no `PATH`, a job keeps the `PATH` of its tick.
 

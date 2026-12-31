@@ -10,69 +10,27 @@ import operating_system_py_module
 
 ---
 
-## SystemRecord
+## system_names
 
-Frozen `name`, `detection` (its `@Operating System Standard - Detection` tests, each a `@Mdai File Py Module Wrapper - MdaiKeyLine`), `parent` (the name of the `@Instance` it is a `@Variant` of, or `None`), and `text`, for one `@Operating System` `@Instance`.
-
----
-
-## system_records
-
-Every `@Operating System` `@Instance` in the last commit, as a `SystemRecord`.
+The name of every `@Operating System` `@Instance` in the last commit.
 
 ### Use
 
 ```
-system_records()
+system_names()
 ```
 
 ### Returns
 
 #### Type
 
-list[SystemRecord]
+set[str]
 
 ---
 
-## release_fields
+## HOW_TO_INSTALL
 
-Each field of the release file of the `@Operating System`, `/etc/os-release`, with its value unquoted. Empty on an `@Operating System` that has no such file.
-
-### Use
-
-```
-release_fields()
-```
-
-### Returns
-
-#### Type
-
-dict[str, str]
-
----
-
-## kernel_release
-
-The kernel's release, as `uname -r` prints it.
-
-### Use
-
-```
-kernel_release()
-```
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## NO_SYSTEM_DETECTED
-
-The warning `resolve_systems` returns when no `@Operating System` `@Instance` matches.
+Words that follow “install” in a message, pointing to the `@Operating System - Package Manager` of this `@Machine`.
 
 ### Type
 
@@ -101,6 +59,28 @@ this_system()
 #### Type
 
 str
+
+### Raises
+
+`OperatingSystemError` when the process cannot identify one most specific system.
+
+---
+
+## detected_systems
+
+The name from `## this_system` followed by each parent in turn. The process checks this `@Machine` against the detection tests in the last commit.
+
+### Use
+
+```
+detected_systems()
+```
+
+### Returns
+
+#### Type
+
+list[str]
 
 ### Raises
 
@@ -158,127 +138,3 @@ Way
 ### Raises
 
 `OperatingSystemError` where the family or system is unclear, the system falls outside the family, or `ways` gives no way for that system.
-
----
-
-## resolve_systems
-
-Each `@Operating System` `@Instance` a process is on, and the warnings: each `@Instance` whose tests all hold, followed by each parent above it in turn, with none repeated. An `@Instance` with no test is reached only through a `@Variant` of it. On Linux, `@Unix OS - Detection` matches even when the distribution has no entry of its own. No match is a warning, and so is a test of an unknown kind, which leaves its `@Instance` unmatched.
-
-### Use
-
-```
-resolve_systems(
-	<records>,
-	environ=<environ>,
-	platform=<platform>,
-	release=<release>,
-	kernel=<kernel>
-)
-```
-
-### Arguments Table
-
-#### records
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[SystemRecord]
-
-#### environ
-
-##### Description
-
-Where each `env` test is read from.
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
-
-#### platform
-
-##### Description
-
-What each `platform` test is compared to: Python's `sys.platform`.
-
-##### Required
-
-##### Type
-
-str
-
-#### release
-
-##### Description
-
-Where each `release` test is read from: `release_fields()`.
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
-
-#### kernel
-
-##### Description
-
-What each `kernel` test is searched in: `kernel_release()`.
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-tuple[list[SystemRecord], list[str]]
-
----
-
-## file_artifacts
-
-Use the declarations and templates in the last commit to file each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing. A `@Work Grove` can resume with the copies it wrote while keeping its original snapshot.
-
-### Use
-
-```
-file_artifacts()
-```
-
-### Returns
-
-#### Type
-
-dict
-
-### Raises
-
-`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An uncommitted change to the destination blocks the write. A failure to commit the `@Operating System - Machine Requirements` stops the run and names the files to retry.
-
----
-
-## install
-
-Run `## file_artifacts` when work arrives. Return one `@Install What Arrived Py Module Wrapper - step` with the result, in state `done` where files changed and `not_needed` otherwise.
-
-### Use
-
-```
-install()
-```
-
-### Returns
-
-#### Type
-
-list[dict]

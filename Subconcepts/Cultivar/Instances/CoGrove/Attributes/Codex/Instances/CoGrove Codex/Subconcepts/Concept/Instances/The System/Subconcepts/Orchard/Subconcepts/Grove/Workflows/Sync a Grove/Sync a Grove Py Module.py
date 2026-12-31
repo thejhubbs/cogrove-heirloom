@@ -1,5 +1,3 @@
-import re
-from collections.abc import Callable
 from pathlib import Path
 
 import py_bootstrap
@@ -21,9 +19,6 @@ import version_control_worktree_py_module
 
 _REMOTE = version_control_remote_py_module.REMOTE_NAME
 _UPSTREAM = version_control_remote_py_module.UPSTREAM_NAME
-# What `@Create a Grove` wrote as a plant's first commit, before a plant kept
-# its source's history: the plant's name, its source's, and the source's commit.
-_PLANTED = re.compile(r"^Plant .+ from .+ at (\S+)$")
 
 
 def sync_a_grove(
@@ -32,7 +27,6 @@ def sync_a_grove(
 	source: str | None = None,
 	open_merge: bool = False,
 	reviewed: tuple[str, str] | None = None,
-	run_in_grove: Callable[..., dict] | None = None,
 ) -> dict:
 	found = _find(folder, source=source)
 	if isinstance(found, dict):
@@ -41,9 +35,12 @@ def sync_a_grove(
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source({**base, **_folder_base(root)}, address=address, root=root)
-		if reviewed is not None and reviewed != (base["head"], base["commit"]):
-			return _refused(
+		# The folder first, so a commit made while the source is read stops the merge.
+		base = {**base, **_folder_base(root)}
+		commit = version_control_remote_py_module.source_commit(address, root=root)
+		base["commit"] = commit
+		if reviewed is not None and reviewed != (base["head"], commit):
+			return py_lib_py_module.refused(
 				base,
 				status="preview_changed",
 				reason=(
@@ -51,21 +48,18 @@ def sync_a_grove(
 					"Run `@Sync a Grove Py Script Wrapper` with `--preview` again."
 				),
 			)
-		if _holds(base, root=root):
-			return {**base, "ok": True, "status": "current"}
-		since = _shared(base, root=root)
-		if since is None:
-			return _no_shared_history(base, root=root)
+		if version_control_py_module.common_commit(left=base["head"], right=commit, root=root) is None:
+			return _no_shared_history(base)
 		into = f" into {base['version_control_branch']}" if base["version_control_branch"] else ""
 		merged = grove_version_control_py_module.merge_in(
-			base["commit"],
+			commit,
 			label=f"the commit of {_name(base)}",
-			base={**base, **_arriving(base, since=since, root=root)},
+			base=base,
 			open_merge=open_merge,
-			message=f"Merge {_name(base)} at {base['commit'][:8]}{into}",
+			message=f"Merge {_name(base)} at {commit[:8]}{into}",
 			root=root,
 		)
-		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)
+		return install_what_arrived_py_module.install_after_merge(merged, root=root)
 
 
 def preview_sync(*, folder: Path | None = None, source: str | None = None) -> dict:
@@ -73,117 +67,34 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	if isinstance(found, dict):
 		return found
 	root, base, address = found
-	base = _read_source(base, address=address, root=root)
-	if _holds(base, root=root):
-		return {**base, "ok": True, "status": "current"}
-	since = _shared(base, root=root)
+	head, commit = base["head"], version_control_remote_py_module.source_commit(address, root=root)
+	# A sync that was cut off never said what it brought in, so the next one does.
+	was = install_what_arrived_py_module.unfinished_since(until=head, root=root) or head
+	arriving = grove_version_control_py_module.arriving(commit, head=was, root=root)
+	base, since = {**base, "commit": commit}, arriving["since"]
 	if since is None:
-		return _no_shared_history(base, root=root)
-	head, commit = base["head"], base["commit"]
-	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
-	conflicts: list[str] = []
-	if not fast_forward:
-		_, conflicts = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
+		return _no_shared_history(base)
+	if since == commit:
+		return {**base, "ok": True, "status": "current"}
+	_, conflicts = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 	return {
 		**base,
-		**_arriving(base, since=since, root=root),
+		**arriving,
 		"ok": True,
 		"status": "behind",
-		"fast_forward": fast_forward,
 		"conflicts": conflicts,
 		"deleted_cultivars": _deleted_cultivars(base, since=since, root=root),
 	}
 
 
-def join_histories(planted_from: str, *, folder: Path | None = None, source: str | None = None) -> dict:
-	found = _find(folder, source=source)
-	if isinstance(found, dict):
-		return found
-	root, base, address = found
-	with grove_version_control_py_module.merge_turn(root=root) as mine:
-		if not mine:
-			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source(base, address=address, root=root)
-		head, commit = base["head"], base["commit"]
-		if version_control_py_module.merge_in_progress(root=root):
-			return _refused(
-				base,
-				status="merge_open",
-				reason="A merge is already open in this folder. Conclude or abort it first.",
-			)
-		since = _shared(base, root=root)
-		if since is not None:
-			return _refused(
-				base,
-				status="shares_history",
-				reason=(
-					f"This folder already shares its history with {_name(base)}, up to {since[:8]}, so "
-					"there is nothing to join and nothing changed. Run "
-					"`@Sync a Grove Py Script Wrapper` without `--planted-from`."
-				),
-				since=since,
-			)
-		planted = version_control_py_module.commit_of(planted_from, root=root)
-		if planted is None or not version_control_py_module.is_ancestor(
-			ancestor=planted, descendant=commit, root=root
-		):
-			return _refused(
-				base,
-				status="not_planted_from",
-				reason=(
-					f"The history behind the commit {_name(base)} holds has no commit `{planted_from}`, "
-					"so the `@Grove` cannot have been planted from it there. Nothing was joined."
-				),
-			)
-		if not any(
-			version_control_py_module.same_files(left=first, right=planted, root=root)
-			for first, _ in version_control_py_module.first_commits(head, root=root)
-		):
-			return _refused(
-				base,
-				status="not_planted_from",
-				reason=(
-					f"No first commit of the `@Version Control Branch` the `@Grove` is on holds the same files as {planted[:8]}, "
-					"so that commit is not taken for the one the `@Grove` was planted from, and "
-					"nothing was joined. A plant's first commit holds exactly the files of the commit it "
-					"was planted from."
-				),
-			)
-		name = py_lib_py_module.primary_grove_folder(root=root).name
-		joined = version_control_py_module.join_history(
-			planted,
-			expected=head,
-			message=(
-				f"Join {name} to {_name(base)} at {planted}\n\n"
-				f"{name} was planted from that commit before a plant kept its source's history. "
-				"This commit changes no file. It names where the two parted."
-			),
-			root=root,
-		)
-		return {
-			**base,
-			"ok": True,
-			"status": "joined",
-			"was": head,
-			"head": joined,
-			"planted_from": planted,
-			"changed": version_control_py_module.changed_paths(old=head, new=joined, root=root),
-		}
-
-
-def conclude_sync(
-	*, folder: Path | None = None, run_in_grove: Callable[..., dict] | None = None
-) -> dict:
+def conclude_sync(*, folder: Path | None = None) -> dict:
 	root = _folder(folder)
 	base = _folder_base(root)
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		merged = grove_version_control_py_module.conclude_merge_in(
-			base={**base, **_merging(base, root=root)},
-			root=root,
-		)
-		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)
+		merged = grove_version_control_py_module.conclude_merge_in(base=base, root=root)
+		return install_what_arrived_py_module.install_after_merge(merged, root=root)
 
 
 def abort_sync(*, folder: Path | None = None) -> dict:
@@ -223,7 +134,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	grove = py_lib_py_module.primary_grove_folder(root=root)
 	place, orchard = orchard_py_module.orchard_place(root=root)
 	if place == orchard_py_module.HEIRLOOM_GROVE:
-		return _refused(
+		return py_lib_py_module.refused(
 			{"folder": str(root)},
 			status="heirloom",
 			reason=(
@@ -237,11 +148,11 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	else:
 		source = version_control_remote_py_module.remote_address(_UPSTREAM, root=root)
 	if source is None and orchard is None:
-		return _refused(
+		return py_lib_py_module.refused(
 			{"folder": str(root)},
 			status="no_orchard",
 			reason=(
-				f"{grove} sits in no `@Orchard`, so there is no `@Heirloom` beside it to read, and its `@Version Control Repository` "
+				f"{grove} sits in no `@Orchard` (`@Orchard - Place`), so there is no `@Heirloom` beside it to read, and its `@Version Control Repository` "
 				f"names no `{_UPSTREAM}`. Nothing changed."
 			),
 		)
@@ -255,7 +166,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	own = version_control_remote_py_module.remote_address(_REMOTE, root=root)
 	official = version_control_remote_py_module.remote_address(_REMOTE, root=heirloom)
 	if own is not None and official is not None and version_control_remote_py_module.same_repository(own, right=official):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="cloned",
 			reason=(
@@ -275,40 +186,15 @@ def _name(base: dict) -> str:
 	return version_control_remote_py_module.repository_name(base["source"])
 
 
-def _read_source(base: dict, *, address: str, root: Path) -> dict:
-	return {**base, "commit": version_control_remote_py_module.source_commit(address, root=root)}
-
-
-def _holds(base: dict, *, root: Path) -> bool:
-	return version_control_py_module.is_ancestor(
-		ancestor=base["commit"], descendant=base["head"], root=root
+def _no_shared_history(base: dict) -> dict:
+	return py_lib_py_module.refused(
+		base,
+		status="no_shared_history",
+		reason=(
+			f"The `@Version Control Branch` the `@Grove` is on shares no commit with {_name(base)}, so "
+			"`@Version Control` cannot tell where the two parted. Nothing was merged."
+		),
 	)
-
-
-def _shared(base: dict, *, root: Path) -> str | None:
-	return version_control_py_module.common_commit(left=base["head"], right=base["commit"], root=root)
-
-
-def _arriving(base: dict, *, since: str, root: Path) -> dict:
-	commit = base["commit"]
-	return {
-		"since": since,
-		"commits": version_control_py_module.commit_count(since=since, until=commit, root=root),
-		"files": len(version_control_py_module.changed_paths(old=since, new=commit, root=root)),
-		"landings": grove_version_control_py_module.landings(since=since, until=commit, root=root),
-	}
-
-
-def _merging(base: dict, *, root: Path) -> dict:
-	# What the open merge brings in, read from the merge itself, so a run that
-	# concludes reports what arrived as the run that opened it did.
-	commit = version_control_py_module.merging_commit(root=root)
-	if commit is None:
-		return {}
-	since = _shared({**base, "commit": commit}, root=root)
-	if since is None:
-		return {"commit": commit}
-	return {"commit": commit, **_arriving({**base, "commit": commit}, since=since, root=root)}
 
 
 def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
@@ -316,76 +202,7 @@ def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
 	# source still holds, and the `@Version Control Branch` the `@Grove` is on no
 	# longer does.
 	was, theirs, own = (
-		set(_cultivars(commit, root=root)) for commit in (since, base["commit"], base["head"])
+		set(version_control_py_module.folders_at(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=root) or ())
+		for commit in (since, base["commit"], base["head"])
 	)
 	return sorted((was & theirs) - own)
-
-
-def _cultivars(commit: str, *, root: Path) -> list[str]:
-	# The common ancestor, the source and the application can span a move of
-	# the packages. Compare their names under the path each commit held.
-	for instances in (py_bootstrap.CULTIVAR_INSTANCES, "Cultivar/Instances"):
-		listed = version_control_py_module.folders_at(instances, commit=commit, root=root)
-		if listed is not None:
-			return listed
-	return []
-
-
-# ---------------------------------------------------------------------------
-# No Shared History
-# ---------------------------------------------------------------------------
-
-def _no_shared_history(base: dict, *, root: Path) -> dict:
-	head, commit = base["head"], base["commit"]
-	titles = dict(version_control_py_module.first_commits(head, root=root))
-	named = [
-		(first, match[1]) for first, title in titles.items()
-		if (match := _PLANTED.match(title)) and version_control_py_module.valid_commit_id(match[1])
-	]
-	offered = next(
-		(
-			planted
-			for first, name in named
-			if (planted := version_control_py_module.commit_of(name, id_only=True, root=root)) is not None
-			and version_control_py_module.is_ancestor(ancestor=planted, descendant=commit, root=root)
-			and version_control_py_module.same_files(left=first, right=planted, root=root)
-		),
-		None,
-	)
-	opening = (
-		f"The `@Version Control Branch` the `@Grove` is on shares no commit with {_name(base)}, so `@Version Control` cannot tell where the "
-		"two parted, and nothing was merged."
-	)
-	if offered is not None:
-		told = (
-			f"Its first commit says it was planted from {_name(base)} at {offered}. The history of "
-			f"{_name(base)} holds that commit, and the two hold the same files. Run again with "
-			f"`--planted-from {offered}` to join the two histories there. The join is one commit "
-			"that changes no file."
-		)
-	elif named:
-		told = (
-			f"Its first commit names {named[0][1]}, which the history of {_name(base)} does not hold "
-			"with the same files, so no commit is offered. If the `@Grove` was planted from "
-			"there, give the commit it was planted from with `--planted-from <commit>`."
-		)
-	else:
-		told = (
-			"Its first commit names no commit it was planted from. If the `@Grove` was planted "
-			"from there, give the commit it was planted from with `--planted-from <commit>`."
-		)
-	return _refused(
-		base,
-		status="no_shared_history",
-		reason=f"{opening} {told}",
-		first_commits=[{"commit": first, "name": title} for first, title in titles.items()],
-		planted_from=offered,
-	)
-
-
-# ---------------------------------------------------------------------------
-# Reading and Saying
-# ---------------------------------------------------------------------------
-
-def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}

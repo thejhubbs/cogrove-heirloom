@@ -265,16 +265,16 @@ def test_both_reads_needed_to_land_are_checked(grove: Path, monkeypatch: pytest.
 # The author signs in after seeing a warning.
 def test_a_grove_with_a_remote_checks_its_login(grove: Path, login: Mock) -> None:
 	login.side_effect = [False, True]
-	status, detail = remote_repository_py_module.check_grove(root=grove, environ={})
+	status, detail = remote_repository_py_module.check_sign_in(grove)
 	assert status == "warn"
 	assert detail.startswith("Sign in to land or release") and detail.endswith(forge_authentication_py_module.LOGIN_LINE)
-	assert remote_repository_py_module.check_grove(root=grove, environ={}) == ("ok", "signed in to the forge")
+	assert remote_repository_py_module.check_sign_in(grove) == ("ok", "signed in to the forge")
 
 
 # There is no matching host for this address.
 def test_an_unrecognized_address_is_not_reported_as_signed_in(grove: Path, login: Mock) -> None:
 	_git("remote", "set-url", "origin", "https://other.invalid/t/grove", root=grove)
-	status, detail = remote_repository_py_module.check_grove(root=grove, environ={})
+	status, detail = remote_repository_py_module.check_sign_in(grove)
 	assert status == "warn" and "address" in detail
 	login.assert_not_called()
 
@@ -282,7 +282,7 @@ def test_an_unrecognized_address_is_not_reported_as_signed_in(grove: Path, login
 
 def test_a_grove_without_a_remote_needs_no_login(grove: Path, login: Mock) -> None:
 	_git("remote", "remove", "origin", root=grove)
-	assert remote_repository_py_module.check_grove(root=grove, environ={}) == (
+	assert remote_repository_py_module.check_sign_in(grove) == (
 		"ok", "no `@Remote Repository`, so nothing signs in to one",
 	)
 	login.assert_not_called()
@@ -293,7 +293,7 @@ def test_an_heirloom_needs_no_login_even_with_a_remote(grove: Path, login: Mock,
 	heirloom = orchard_py_module.heirloom_folder(orchard)
 	_git("init", "-q", root=heirloom)
 	_git("remote", "add", "origin", _ADDRESS, root=heirloom)
-	assert remote_repository_py_module.check_grove(root=heirloom, environ={}) == (
+	assert remote_repository_py_module.check_sign_in(heirloom) == (
 		"ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`",
 	)
 	login.assert_not_called()

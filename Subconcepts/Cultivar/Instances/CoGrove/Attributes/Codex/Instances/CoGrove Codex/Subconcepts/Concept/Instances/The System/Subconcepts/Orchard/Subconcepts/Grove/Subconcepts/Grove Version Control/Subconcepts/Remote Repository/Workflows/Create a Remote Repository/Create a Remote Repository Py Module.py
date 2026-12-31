@@ -79,8 +79,8 @@ def create_a_remote_repository(*, name: str | None = None) -> dict:
 	grove = py_lib_py_module.primary_grove_folder()
 	base: dict = {"grove": grove.name}
 	asked = (name or "").strip() or None
-	if orchard_py_module.orchard_place()[0] == orchard_py_module.HEIRLOOM_GROVE:
-		return _refused(
+	if orchard_py_module.is_heirloom():
+		return py_lib_py_module.refused(
 			base,
 			status="heirloom",
 			reason=(
@@ -90,7 +90,7 @@ def create_a_remote_repository(*, name: str | None = None) -> dict:
 		)
 	made = version_control_repository_py_module.local_setting(_PENDING_REMOTE)
 	if made is None and version_control_remote_py_module.has_remote():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="has_remote",
 			reason=(
@@ -101,7 +101,7 @@ def create_a_remote_repository(*, name: str | None = None) -> dict:
 	missing = [version_control_branch for version_control_branch in (_MAIN_BRANCH, _STAGING_BRANCH) if version_control_branch_py_module.branch_commit(version_control_branch) is None]
 	if missing:
 		named = " and no ".join(_VERSION_CONTROL_BRANCHES[version_control_branch] for version_control_branch in missing)
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="version_control_branch_missing",
 			reason=(
@@ -119,7 +119,7 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 	name = asked or py_lib_py_module.url_name_from_concept(grove)
 	problem = forge_repository_py_module.name_problem(name)
 	if problem is not None:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="bad_name",
 			reason=f"{problem} Give another name with `--name`. Nothing was made.",
@@ -127,7 +127,7 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 	try:
 		remote = forge_repository_py_module.create_repository(name=name)
 	except version_control_forge_py_module.SignInRequired as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="no_token",
 			reason=(
@@ -136,7 +136,7 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 			),
 		)
 	except version_control_forge_py_module.NameTaken as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="name_taken",
 			reason=(
@@ -145,7 +145,7 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 			),
 		)
 	except version_control_forge_py_module.Refused as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="forge_refused",
 			reason=f"The `@Grove` was given no remote, and nothing was pushed. {exc}",
@@ -158,7 +158,7 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 	try:
 		version_control_repository_py_module.set_local_setting(_PENDING_REMOTE, value=remote.address)
 	except RuntimeError as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			result,
 			status="unfinished",
 			reason=(
@@ -182,7 +182,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 	if not version_control_remote_py_module.has_remote():
 		added = _add_origin(made)
 		if added is not None:
-			return _refused(
+			return py_lib_py_module.refused(
 				base,
 				status="unfinished",
 				reason=(
@@ -196,7 +196,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 	try:
 		remote = remote_repository_py_module.open_remote()
 	except version_control_forge_py_module.SignInRequired as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="no_token",
 			reason=(
@@ -207,7 +207,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 	except version_control_forge_py_module.UnsupportedHost:
 		remote = None
 	if remote is None or remote.address.lower() != made.lower():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="has_remote",
 			reason=(
@@ -218,7 +218,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 		)
 	result = {**base, **_named(remote)}
 	if asked is not None and asked != remote.repo:
-		return _refused(
+		return py_lib_py_module.refused(
 			result,
 			status="bad_name",
 			reason=(
@@ -332,7 +332,7 @@ def _unfinished(result: dict, *, run: _Run, step: str, halted: _Halted) -> dict:
 	failed = next(entry for entry in steps if entry["step"] == step)
 	failed["reason"] = str(halted)
 	failed["permission"] = halted.permission
-	return _refused(
+	return py_lib_py_module.refused(
 		result,
 		status="unfinished",
 		reason=(
@@ -365,7 +365,3 @@ def _add_origin(address: str) -> str | None:
 	except RuntimeError as exc:
 		return str(exc)
 	return None
-
-
-def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}

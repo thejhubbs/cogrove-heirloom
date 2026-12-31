@@ -1,0 +1,23 @@
+# Narrative Digest
+
+---
+
+## How a Case Arises
+
+A reviewer can make almost any failure sound likely by starting the story a moment before it happens. An `@Agent` can even put together two things that never happen at the same time. Go back far enough to see what would bring the circumstances together. How often would someone going about their work get that far?
+
+Two `@Grove`s can run their backups at the same time every night. What would bring two `@Agent`s to change the timers on the same account at once? A story about waking up to a missing backup can make the loss painfully clear and still leave that question open.
+
+### `@Example Block`
+
+The `@<Binding Procedure>` describes a book before it has a cover. `@<Shelve a Book>` says to look on the cover for the call number.
+
+#### Bad
+
+Do not take those two lines as a reason to invent `@<Find a Call Number from a Title>` for a librarian trying to shelve a book without a cover.
+
+#### Good
+
+Follow the book through the bindery. By the time the librarian receives the book, the cover is on. Leave `@<Shelve a Book>` alone.
+
+What if a borrowed book comes back with its cover torn off? Follow that book from the returns desk. Where does the librarian take it next?

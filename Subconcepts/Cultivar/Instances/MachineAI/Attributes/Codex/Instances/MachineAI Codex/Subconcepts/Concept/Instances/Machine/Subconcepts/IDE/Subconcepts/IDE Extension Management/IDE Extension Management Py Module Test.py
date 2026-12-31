@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 from unittest.mock import Mock
@@ -6,11 +7,11 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
+import dependency_py_module
 import ide_extension_management_py_module as extensions
 import ide_py_module
-
-
-pytestmark = pytest.mark.usefixtures("dependency_sections")
+import machineai_py_module
+import py_lib_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -72,23 +73,15 @@ def test_a_missing_or_silent_editor_is_reported(editor, failure) -> None:
 
 # A copied path or option would make the editor do something else.
 @pytest.mark.parametrize("name", ["", "speller", "a/b.c", "publisher.name extra", "--other.option", "a.b.c"])
-def test_a_bad_id_never_reaches_the_editor_or_the_workspace(editor, tmp_path, name) -> None:
-	with pytest.raises(ValueError):
-		extensions.install_command(name)
+def test_a_bad_id_never_reaches_the_editor(editor, name) -> None:
 	with pytest.raises(ValueError):
 		extensions.install(name)
 	with pytest.raises(ValueError):
 		extensions.uninstall(name)
-	with pytest.raises(ValueError):
-		extensions.recommend(tmp_path, extension_ids=[name])
-	assert not list(tmp_path.iterdir())
 	editor.assert_not_called()
 
 
-# One person wants the instructions, another asks for the installation.
-def test_showing_the_installation_is_separate_from_carrying_it_out(editor) -> None:
-	assert extensions.install_command("Publisher.Speller") == "pad --add Publisher.Speller"
-	editor.assert_not_called()
+def test_an_installation_is_confirmed_by_the_list(editor) -> None:
 	editor.side_effect = [_reply("installed"), _reply("publisher.speller\n")]
 	extensions.install("Publisher.Speller")
 	assert [call.args[0] for call in editor.call_args_list] == [["pad", "--add", "Publisher.Speller"], ["pad", "--show"]]
@@ -118,69 +111,43 @@ def test_a_successful_exit_does_not_prove_a_change(editor) -> None:
 		extensions.uninstall("publisher.speller")
 
 
-# The team checks what would change before writing its recommendations.
-def test_recommendations_replace_the_whole_set_without_installing_anything(editor, tmp_path, monkeypatch) -> None:
-	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
-	names = ["team.other", "Publisher.Speller", "publisher.speller"]
-	file = extensions.recommend(tmp_path, extension_ids=names, check_only=True)
-	assert file == ".pad/wanted.json"
-	assert not (tmp_path / ".pad").exists()
-	assert extensions.recommend(tmp_path, extension_ids=names) == file
-	path = tmp_path / file
-	expected = '{\n\t"wanted": [\n\t\t"Publisher.Speller",\n\t\t"team.other"\n\t]\n}\n'
-	assert path.read_text(encoding="utf-8") == expected
-	assert extensions.recommend(tmp_path, extension_ids=names) is None
-	assert extensions.recommend(tmp_path, extension_ids=[], check_only=True) == file
-	assert path.read_text(encoding="utf-8") == expected
-	assert extensions.recommend(tmp_path, extension_ids=[]) == file
-	assert path.read_text(encoding="utf-8") == '{\n\t"wanted": []\n}\n'
-	editor.assert_not_called()
+# The team built its own dictionary. No catalog holds it, so the file that asks for it gives the line.
+def test_a_missing_extension_comes_with_the_line_that_installs_it(editor) -> None:
+	assert extensions.check_extensions([]) == ("ok", "nothing declared under `@MachineAI - IDE Extensions`")
+	requests = [
+		_request("Publisher.Speller", path="Desk.mdai"),
+		_request("team.dictionary", path="Desk.mdai"),
+		_request("publisher.speller", path="Page.mdai"),
+		_request("Team.Dictionary", path="Page.mdai", value="`make dictionary`"),
+	]
+	editor.return_value = _reply("publisher.speller\nteam.dictionary\nother.one\n")
+	assert extensions.check_extensions(requests) == ("ok", "Publisher.Speller, team.dictionary")
+	editor.return_value = _reply("other.one\n")
+	assert extensions.check_extensions(requests) == ("fail", (
+		"Missing extensions: Publisher.Speller (Desk.mdai, Page.mdai): `pad --add Publisher.Speller`; "
+		"team.dictionary (Desk.mdai, Page.mdai): `make dictionary`"
+	))
 
 
-def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = extensions.check_grove(root=tmp_path, environ={})
-	assert result == (
-		"ok",
-		"nothing declared under `@Dependency - IDE Extensions`",
-	)
-	_declare_ide_extensions(tmp_path, concept="Beta", extensions=["local.cogrove-ide", "pub.tool"])
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["Pub.Tool"])
-	monkeypatch.setattr(extensions, "_extension_id", lambda: "local.cogrove-ide")
-	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
-	monkeypatch.setattr(extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
-	result = extensions.check_grove(root=tmp_path, environ={})
-	assert result == ("ok", "local.cogrove-ide, Pub.Tool")
-	monkeypatch.setattr(extensions, "installed", lambda: {"other.one"})
-	result = extensions.check_grove(root=tmp_path, environ={})
-	assert result[0] == "fail"
-	assert result[1] == (
-		"Missing extensions: local.cogrove-ide (Beta.mdai): run install_a_cogrove_ide_extension_py_script; "
-		"Pub.Tool (Alpha.mdai, Beta.mdai): `pad --add Pub.Tool`"
-	)
+# This `@Grove` packages an extension of its own.
+def test_the_extension_packaged_here_is_asked_for_by_the_id_of_its_package() -> None:
+	source = py_lib_py_module.CommittedFiles()
+	package = json.loads(source.read_text(source.named("CoGrove IDE Extension.mdai").with_name("package.json")))
+	requests = {item.name: item.value for item in machineai_py_module.declared_extensions(source.root)}
+	assert "install_a_cogrove_ide_extension_py_script" in requests[f"{package['publisher']}.{package['name']}"]
 
 
-def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
-
+def test_an_editor_without_a_session_cannot_report_every_extension_missing(monkeypatch) -> None:
 	def _decline(argv, **options):
 		return subprocess.CompletedProcess(
 			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
 		)
 
 	monkeypatch.setattr(ide_py_module, "_run", _decline)
-	result = extensions.check_grove(root=tmp_path, environ={})
+	result = extensions.check_extensions([_request("pub.tool", path="Desk.mdai")])
 	assert result[0] == "warn"
 	assert "no session" in result[1]
 	assert "pub.tool" not in result[1]
-	assert "install_a_cogrove_ide_extension_py_script" not in result[1]
-
-
-def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["--bad.id"])
-	status, detail = extensions.check_grove(root=tmp_path, environ={})
-	assert status == "fail"
-	assert "Alpha.mdai" in detail and "--bad.id" in detail
 
 
 # ---------------------------------------------------------------------------
@@ -216,6 +183,10 @@ def test_install_and_remove_round_trip_through_the_cli(tmp_path, monkeypatch) ->
 # Staging
 # ---------------------------------------------------------------------------
 
+def _request(name: str, *, path: str, value: str = "") -> dependency_py_module.Requirement:
+	return dependency_py_module.Requirement(name=name, value=value, path=path, line=1)
+
+
 def _reply(text: str):
 	return subprocess.CompletedProcess([], 0, text, "")
 
@@ -232,10 +203,3 @@ def editor(monkeypatch):
 	run = Mock(return_value=_reply(""))
 	monkeypatch.setattr(ide_py_module, "_run", run)
 	return run
-
-
-def _declare_ide_extensions(root: Path, *, concept: str, extensions: list[str]) -> None:
-	lines = [f"# {concept}", "", "---", "", "## Depends On", "", "### IDE Extensions", ""]
-	for extension in extensions:
-		lines.extend([f"#### {extension}", ""])
-	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,10 +12,8 @@ import version_control_py_module
 
 
 _HISTORY_FOLDER = "artifacts"
-
-
-class NotHere(ValueError):
-	pass
+# Holds the commit a snapshot was taken from.
+_MARKER = ".commit"
 
 
 class NoSnapshot(RuntimeError):
@@ -28,6 +26,24 @@ class NoSnapshot(RuntimeError):
 
 def history_folder(*, root: Path | None = None) -> Path:
 	return version_control_repository_py_module.private_history_folder(_HISTORY_FOLDER, root=root)
+
+
+# ---------------------------------------------------------------------------
+# The working files
+# ---------------------------------------------------------------------------
+
+def artifact_files(folder: Path) -> list[str]:
+	return sorted(version_control_py_module.ignored_paths(
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=py_lib_py_module.ARTIFACTS_COLLECTOR, root=folder
+	))
+
+
+def artifact_of(path: str) -> tuple[str, str]:
+	# The `@Concept - Folder` holds the collector; the `@Artifact` is the
+	# collector's child the file sits in.
+	parts = path.split("/")
+	at = parts.index(py_lib_py_module.ARTIFACTS_COLLECTOR)
+	return "/".join(parts[:at]) or ".", "/".join(parts[: at + 2])
 
 
 # ---------------------------------------------------------------------------
@@ -68,10 +84,9 @@ def snapshot_folder(*, root: Path | None = None) -> Path:
 
 
 def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
-	marker = folder / ".commit"
+	marker = folder / _MARKER
 	if not folder.exists():
-		# A `@Work Grove` planted before it kept a snapshot. Reading it as
-		# empty would make every setting look unfilled.
+		# Reading a missing snapshot as empty would make every setting look unfilled.
 		raise NoSnapshot(
 			"This `@Work Grove` has no `@Artifact` snapshot, so its committed settings cannot be read. "
 			"Run `@Plant a Work Grove` again with its name to take one from the current commit. "
@@ -135,10 +150,130 @@ def snapshot(*, root: Path | None = None, commit: str | None = None) -> Artifact
 	return view
 
 
-def records(*, include_text: bool = False) -> list[dict]:
-	import system_probe_py_module
+# ---------------------------------------------------------------------------
+# The snapshot of a `@Work Grove`
+# ---------------------------------------------------------------------------
 
-	return system_probe_py_module.scan_system_probe_records(include_text=include_text)
+def _held_concepts(source: Path, *, commit: str) -> set[str]:
+	return {".", *version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source)}
+
+
+def _left_behind(view: ArtifactSnapshot, *, held: set[str]) -> list[str]:
+	return sorted({artifact for concept, artifact in map(artifact_of, view.paths()) if concept not in held})
+
+
+def _stage_snapshot(stage: Path, *, source: Path, commit: str) -> tuple[ArtifactSnapshot, list[str]]:
+	held = _held_concepts(source, commit=commit)
+	view = snapshot(root=source)
+	staged = {path: data for path, data in view._files.items() if artifact_of(path)[0] in held}
+	stage.mkdir()
+	for path, data in staged.items():
+		target = _file(stage, rel=path)
+		target.parent.mkdir(parents=True, exist_ok=True)
+		py_lib_py_module.write_closed(target, content=data)
+	(stage / _MARKER).write_text(view.commit or "", encoding="ascii")
+	return ArtifactSnapshot(view.commit, staged), _left_behind(view, held=held)
+
+
+def take_snapshot(folder: Path, *, source: Path, commit: str) -> dict:
+	# Publish the whole snapshot before making the first editable copy. A
+	# second run after an interruption fills gaps from that same snapshot.
+	cache = snapshot_folder(root=folder)
+	if not cache.exists():
+		cache.parent.mkdir(parents=True, exist_ok=True)
+		with TemporaryDirectory(dir=cache.parent) as temporary:
+			stage = Path(temporary) / "snapshot"
+			view, left_behind = _stage_snapshot(stage, source=source, commit=commit)
+			stage.rename(cache)
+	else:
+		# A rerun reports what the first run left behind: the source at the
+		# version the snapshot holds, against the same starting commit.
+		view = snapshot(root=folder)
+		try:
+			taken = snapshot(root=source, commit=view.commit) if view.commit is not None else view
+		except ValueError:
+			# A `@Work Grove` used as the source of a trial may have refreshed
+			# its own snapshot since. Its current one is the nearest account.
+			taken = snapshot(root=source)
+		left_behind = _left_behind(taken, held=_held_concepts(source, commit=commit))
+	copies = [
+		py_lib_py_module.copy_missing(_file(cache, rel=path), target=_file(folder, rel=path)) for path in view.paths()
+	]
+	return {"copied": len({artifact_of(path)[1] for path in view.paths()}), "files": sum(copies), "left_behind": left_behind}
+
+
+def _publish_refresh(stage: Path, *, cache: Path) -> None:
+	# A reader checks the marker before and after reading. Keep the folder
+	# in place so an interrupted refresh cannot look like an empty snapshot.
+	previous = stage.parent / "previous"
+	previous.mkdir()
+	moves = [
+		(cache / _MARKER, previous / _MARKER),
+		*((path, previous / path.name) for path in cache.iterdir() if path.name != _MARKER),
+		*((path, cache / path.name) for path in stage.iterdir() if path.name != _MARKER),
+		(stage / _MARKER, cache / _MARKER),
+	]
+	try:
+		for source, target in moves:
+			source.rename(target)
+	except BaseException:
+		# Even an interrupt puts the old snapshot back before the temporary
+		# folder that holds it is removed. Judge each step by what is on disk,
+		# since the interrupt can fall between a rename and the next line.
+		for source, target in reversed(moves):
+			if not source.exists() and target.exists():
+				target.rename(source)
+		raise
+
+
+def _refresh_copy(source: Path, *, target: Path, ready: Path, old: bytes | None, new: bytes | None) -> bool:
+	if old is None:
+		return py_lib_py_module.copy_missing(source, target=target)
+	if not target.is_file() or target.read_bytes() != old:
+		return False
+	if new is None:
+		target.unlink()
+	else:
+		py_lib_py_module.write_closed(ready, content=new)
+		if not target.is_file() or target.read_bytes() != old:
+			return False
+		ready.replace(target)
+	return True
+
+
+def refresh_snapshot(folder: Path, *, source: Path) -> dict:
+	before = snapshot(root=folder)
+	cache = snapshot_folder(root=folder)
+	commit = version_control_py_module.current_commit(root=folder)
+	refreshed = []
+	kept = []
+	with TemporaryDirectory(dir=cache.parent) as temporary:
+		stage = Path(temporary) / "snapshot"
+		ready = Path(temporary) / "copy"
+		after, _ = _stage_snapshot(stage, source=source, commit=commit)
+		# Keep the old snapshot until every untouched copy is ready. On a
+		# retry, files that reached their destination already need no work.
+		for path in sorted({*before.paths(), *after.paths()}):
+			old, new = before.read_bytes(path), after.read_bytes(path)
+			if old == new:
+				continue
+			target = _file(folder, rel=path)
+			if _refresh_copy(stage / path, target=target, ready=ready, old=old, new=new):
+				refreshed.append(path)
+			elif (target.read_bytes() if target.is_file() else None) != new:
+				kept.append(path)
+		try:
+			_publish_refresh(stage, cache=cache)
+		except BaseException:
+			# Publication restored the old snapshot. Restore only the copies
+			# we changed that still match our writes.
+			for path in refreshed:
+				_refresh_copy(
+					cache / path, target=_file(folder, rel=path), ready=ready,
+					old=after.read_bytes(path), new=before.read_bytes(path),
+				)
+			raise
+	return {"commit": after.commit, "refreshed": refreshed, "kept": kept}
 
 
 # ---------------------------------------------------------------------------
@@ -323,32 +458,22 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 		if py_lib_py_module.is_work_grove():
 			return {
 				"paths": private,
-				"not_kept": "A `@Work Grove` keeps its own copies. `@Retire a Work Grove` settles the changes in the `@Grove - Primary`.",
+				"not_kept": (
+					"A `@Work Grove` keeps its own copies, and its tools go on reading its snapshot of the committed settings. "
+					"`@Retire a Work Grove` settles this change in the `@Grove - Primary`. To use it here sooner, make and commit "
+					"the same change there and follow `@Plant a Work Grove Py Script Wrapper - Refresh Invocation`. "
+					"In a `@Trial Work Grove`, the change ends with the trial."
+				),
 			}
 		head = commit_paths(private, message=message)
 		if head is None and any((py_bootstrap.GROVE_FOLDER_ROOT / p).exists() for p in private):
 			raise RuntimeError("`@Artifact History` returned no commit")
 		return {"paths": private, "committed": head}
 	except Exception as exc:
-		reason = str(exc) or type(exc).__name__
 		return {
 			"paths": private,
-			"error": f"`@Artifact History` did not commit {', '.join(private)}: {reason}. Retry these paths with `@Commit a Writeset`.",
+			"error": f"`@Artifact History` did not commit {', '.join(private)}: {py_lib_py_module.said(exc)}. Retry these paths with `@Commit a Writeset`.",
 		}
-
-
-@contextmanager
-def _unstaged_on_failure(history: version_control_repository_py_module.PrivateHistory, *, paths: list[str]) -> Iterator[None]:
-	# The commit stages each path before it commits. When it fails, return the
-	# entries it staged, so no path looks like someone's staged change. A
-	# change staged before this call stays.
-	earlier = set(history.staged_paths())
-	try:
-		yield
-	except BaseException:
-		with suppress(OSError, RuntimeError):
-			history.unstage([path for path in paths if path not in earlier])
-		raise
 
 
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str | None:
@@ -377,8 +502,7 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	chosen = present + gone
 	expected = _expected.get()
 	if not expected:
-		with _unstaged_on_failure(history, paths=chosen):
-			return history.commit_paths(chosen, message=message)
+		return history.commit_paths(chosen, message=message)
 	# A missing file might have vanished between the write and this call.
 	protected = set(asked + chosen) & expected.keys()
 	for rel in protected:
@@ -397,10 +521,9 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 		for rel in history.staged_paths():
 			if rel in protected:
 				raise RuntimeError(f"{rel} has a staged change. Leave it for its author.")
-		with _unstaged_on_failure(history, paths=chosen):
-			result = version_control_repository_py_module.PrivateHistory(
-				folder=Path(temp), location=history.location
-			).commit_paths(chosen, message=message)
+		result = version_control_repository_py_module.PrivateHistory(
+			folder=Path(temp), location=history.location
+		).commit_paths(chosen, message=message)
 	for rel in set(chosen) & expected.keys():
 		_check_file(_file(folder, rel=rel), expected=expected[rel])
 	return result
@@ -412,7 +535,7 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 
 def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory:
 	if py_lib_py_module.is_work_grove(root=root):
-		raise NotHere(
+		raise ValueError(
 			"`@Artifact History` is kept in the `@Grove - Primary` alone; "
 			"run this from there"
 		)
@@ -421,11 +544,7 @@ def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_
 
 def log(path: str, *, root: Path | None = None) -> list[dict]:
 	rel = _artifact_path(path)
-	history = _opened_for_a_reader(root=root)
-	return [
-		{"commit": commit, "date": date, "message": subject}
-		for commit, date, subject in history.log([rel, rel.removeprefix("Subconcepts/")])
-	]
+	return _opened_for_a_reader(root=root).log([rel, rel.removeprefix("Subconcepts/")])
 
 
 def restore(path: str, *, commit: str, root: Path | None = None) -> str:

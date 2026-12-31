@@ -1,0 +1,47 @@
+# Two Groves Changing Their Timers
+
+Two `@Grove`s turn on their schedules at once. Both report success and only one timer remains.
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced with an in-memory crontab
+
+### Understanding Status
+
+Known cause, frequency unknown
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Captured
+
+### Status Holds Until
+
+Check how two `@Agent`s setting up separate `@Grove`s under one account can tell that both switches took effect.
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### Each Switch Controls One Copy
+
+Under `@GroveCron Switch` and `@Operating System Timer - Promises - Leaves the Rest Alone`, turning on one timer leaves the other running.
+
+---
+
+## The Collision
+
+We called `set_switch` in `@GroveCron Switch Py Module` once for each of two folders. Both calls read the same table. The first wrote its entry and read it back. The second then wrote its entry using the table it had already read. Both returned `on`. Only the second entry remained alongside the original jobs.
+
+`@Operating System Timer Py Module` replaces the whole table for the account. Who else can change it between the read and the write?
