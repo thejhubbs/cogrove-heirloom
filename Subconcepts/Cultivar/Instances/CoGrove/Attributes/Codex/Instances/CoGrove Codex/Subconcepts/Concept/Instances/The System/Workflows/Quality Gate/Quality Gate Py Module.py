@@ -179,7 +179,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	# Check each installation once and keep it through the last check.
 	# A problem with one tool leaves independent checks free to run.
 	unavailable: dict[dependency_py_module.PackageSet, Finding] = {}
-	with heading_hook_py_module.one_scan(shared_files=files.shared):
+	with heading_hook_py_module.one_scan(system_probe_records=files.records):
 		for packages in dict.fromkeys(held for _, check in planned for held in check.packages):
 			try:
 				using.enter_context(packages.using())
