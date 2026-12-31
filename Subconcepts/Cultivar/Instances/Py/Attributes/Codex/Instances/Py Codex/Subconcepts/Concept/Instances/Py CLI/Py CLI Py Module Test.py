@@ -509,6 +509,14 @@ def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove:
 	assert "Python 91.1" in json.loads(refusal)["error"]
 
 
+# A fresh clone will not install until one of its files is corrected.
+def test_a_correction_can_be_committed_before_the_first_install(test_grove: Path) -> None:
+	(test_grove / "note.txt").write_text("corrected\n", encoding="utf-8")
+	said = _launch(test_grove, "commit_a_writeset_py_script", "--message", "Correct the note", "--paths", '["note.txt"]')
+	assert json.loads(said) == {"committed": version_control_py_module.current_commit()}
+	assert not (test_grove / ".venv").exists() and not version_control_py_module.uncommitted_paths()
+
+
 def test_a_work_grove_keeps_its_interpreter_and_directory_after_a_saved_deletion(test_grove: Path) -> None:
 	pocket = test_grove / ".worktrees/pocket"
 	version_control_worktree_py_module.open_worktree(

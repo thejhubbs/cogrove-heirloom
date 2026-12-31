@@ -154,7 +154,9 @@ def _runs_before_install(argv: list[str]) -> bool:
 		return False
 	if argv[0] == "install_what_arrived_py_script":
 		return len(argv) == 1
-	return argv[0] in ("install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script")
+	return argv[0] in (
+		"commit_a_writeset_py_script", "install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
+	)
 
 
 def venv_python(root: Path) -> Path | None:
