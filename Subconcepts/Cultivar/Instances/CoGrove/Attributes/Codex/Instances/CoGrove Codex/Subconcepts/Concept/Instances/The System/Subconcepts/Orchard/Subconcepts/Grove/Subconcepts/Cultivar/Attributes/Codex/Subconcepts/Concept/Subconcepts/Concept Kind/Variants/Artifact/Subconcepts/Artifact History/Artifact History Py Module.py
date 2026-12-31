@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -471,20 +471,6 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 		}
 
 
-@contextmanager
-def _unstaged_on_failure(history: version_control_repository_py_module.PrivateHistory, *, paths: list[str]) -> Iterator[None]:
-	# The commit stages each path before it commits. When it fails, return the
-	# entries it staged, so no path looks like someone's staged change. A
-	# change staged before this call stays.
-	earlier = set(history.staged_paths())
-	try:
-		yield
-	except BaseException:
-		with suppress(OSError, RuntimeError):
-			history.unstage([path for path in paths if path not in earlier])
-		raise
-
-
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str | None:
 	if py_lib_py_module.is_work_grove(root=root):
 		return None
@@ -511,8 +497,7 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	chosen = present + gone
 	expected = _expected.get()
 	if not expected:
-		with _unstaged_on_failure(history, paths=chosen):
-			return history.commit_paths(chosen, message=message)
+		return history.commit_paths(chosen, message=message)
 	# A missing file might have vanished between the write and this call.
 	protected = set(asked + chosen) & expected.keys()
 	for rel in protected:
@@ -531,10 +516,9 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 		for rel in history.staged_paths():
 			if rel in protected:
 				raise RuntimeError(f"{rel} has a staged change. Leave it for its author.")
-		with _unstaged_on_failure(history, paths=chosen):
-			result = version_control_repository_py_module.PrivateHistory(
-				folder=Path(temp), location=history.location
-			).commit_paths(chosen, message=message)
+		result = version_control_repository_py_module.PrivateHistory(
+			folder=Path(temp), location=history.location
+		).commit_paths(chosen, message=message)
 	for rel in set(chosen) & expected.keys():
 		_check_file(_file(folder, rel=rel), expected=expected[rel])
 	return result

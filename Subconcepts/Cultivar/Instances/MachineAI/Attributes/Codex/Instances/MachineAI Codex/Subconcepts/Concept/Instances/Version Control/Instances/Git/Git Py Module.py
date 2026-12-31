@@ -3,7 +3,7 @@ import re
 import signal
 import subprocess
 from collections.abc import Iterator
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, suppress
 from pathlib import Path, PurePosixPath
 
 import py_bootstrap
@@ -175,26 +175,37 @@ def commit_paths(
 	if not asked:
 		return head
 	present = [path for path in asked if (folder / path).exists()]
-	if present:
-		# A separate history can track files ignored by the main repository.
-		force = ["--force"] if history is not None else []
-		git("add", *force, inputs=present)
-	selected = set(present)
-	# A move may have removed a path this repository never held.
-	if head and len(present) != len(asked):
-		for path in asked:
-			if path not in selected and git("ls-tree", "-z", "--name-only", head, "--", path):
-				selected.add(path)
-	if not selected:
-		return head
-	if head:
-		changed = git("diff", "--name-only", "--no-renames", "-z", head, "--").split("\0")
-		if not any(
-			path in selected or any(parent.as_posix() in selected for parent in PurePosixPath(path).parents)
-			for path in changed if path
-		):
+	# What was staged before stays. A moved file would be listed at both of its
+	# paths if the index lost the move.
+	earlier = set(git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0"))
+	try:
+		if present:
+			# A separate history can track files ignored by the main repository.
+			force = ["--force"] if history is not None else []
+			git("add", *force, inputs=present)
+		selected = set(present)
+		# A move may have removed a path this repository never held.
+		if head and len(present) != len(asked):
+			for path in asked:
+				if path not in selected and git("ls-tree", "-z", "--name-only", head, "--", path):
+					selected.add(path)
+		if not selected:
 			return head
-	# The index can hold work outside this request. --only leaves it there.
-	command = ["commit"] if history is None else ["-c", "commit.gpgsign=false", "commit", "--no-verify"]
-	git(*command, "--only", "-q", "-m", message, inputs=[path for path in asked if path in selected])
+		if head:
+			changed = git("diff", "--name-only", "--no-renames", "-z", head, "--").split("\0")
+			if not any(
+				path in selected or any(parent.as_posix() in selected for parent in PurePosixPath(path).parents)
+				for path in changed if path
+			):
+				return head
+		# The index can hold work outside this request. --only leaves it there.
+		command = ["commit"] if history is None else ["-c", "commit.gpgsign=false", "commit", "--no-verify"]
+		git(*command, "--only", "-q", "-m", message, inputs=[path for path in asked if path in selected])
+	except BaseException:
+		# What this call staged would hold up the next merge.
+		with suppress(OSError, RuntimeError):
+			# With no path named, `git` would take everything out of the index.
+			if own := [path for path in present if path not in earlier]:
+				git("reset", "-q", inputs=own)
+		raise
 	return current()

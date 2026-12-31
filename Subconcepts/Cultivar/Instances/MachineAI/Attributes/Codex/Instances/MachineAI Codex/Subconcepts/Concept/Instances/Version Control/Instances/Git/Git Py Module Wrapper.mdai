@@ -509,7 +509,7 @@ list[str]
 
 ## commit_paths
 
-Commit the changes at the named paths alone. Whatever else waits in the index stays there.
+Commit the changes at the named paths alone. Whatever else waits in the index stays there. A commit that fails or is stopped takes back what it staged, unless another `git` holds the index at that moment.
 
 ### Use
 

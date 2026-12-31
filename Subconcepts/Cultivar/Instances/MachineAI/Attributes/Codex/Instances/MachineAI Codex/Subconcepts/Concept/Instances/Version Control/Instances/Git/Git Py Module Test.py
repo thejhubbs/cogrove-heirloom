@@ -56,11 +56,8 @@ def test_a_stop_waits_for_git_but_not_for_a_remote(grove: Path, stop: str, secon
 @pytest.mark.parametrize("stop", ["SIGINT", "SIGTERM", "SIGHUP"])
 def test_a_stop_ends_a_commit_that_waits_for_its_hook(grove: Path, stop: str) -> None:
 	os.mkfifo(grove / "letter")
-	hook = grove / ".git/hooks/pre-commit"
-	hook.parent.mkdir(exist_ok=True)
 	# A shell would let a stop reach the program it waits for.
-	hook.write_text("#!/bin/sh\nexec cat letter\n", encoding="utf-8")
-	hook.chmod(0o755)
+	_before_a_commit(grove, script="exec cat letter")
 	(grove / "note").write_text("Come by on Sunday.\n", encoding="utf-8")
 	before = version_control_py_module.current_commit()
 	with _calling("commit_paths(['note'], message='Leave a note')", root=grove) as call:
@@ -69,6 +66,30 @@ def test_a_stop_ends_a_commit_that_waits_for_its_hook(grove: Path, stop: str) ->
 			assert call.wait(timeout=20)
 	assert version_control_py_module.current_commit() == before
 	assert not (grove / ".git/index.lock").exists()
+	assert git_py_module.prepared_paths() == []
+
+
+# A note becomes a letter, and the list that names it follows. A hook turns down the move, alone and
+# with the list. The index still holds the move, which was there first, and the list leaves it again.
+def test_a_refused_commit_takes_back_what_it_staged(grove: Path) -> None:
+	for name in ("list", "note"):
+		(grove / name).write_text("note\n", encoding="utf-8")
+	git_py_module.commit_paths(["list", "note"], message="Leave a note")
+	_before_a_commit(grove, script="exit 1")
+	version_control_py_module.move_path("note", destination="letter")
+	(grove / "list").write_text("letter\n", encoding="utf-8")
+	for asked in (["letter", "note"], ["letter", "list", "note"]):
+		with pytest.raises(RuntimeError):
+			git_py_module.commit_paths(asked, message="Make it a letter")
+		assert git_py_module.prepared_paths() == ["letter", "note"]
+	assert (grove / "list").read_text(encoding="utf-8") == "letter\n"
+
+
+def _before_a_commit(grove: Path, *, script: str) -> None:
+	hook = grove / ".git/hooks/pre-commit"
+	hook.parent.mkdir(exist_ok=True)
+	hook.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+	hook.chmod(0o755)
 
 
 _CALLS_GIT = """
