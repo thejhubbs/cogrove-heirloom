@@ -91,6 +91,23 @@ def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orch
 	assert orchard.arrived_in == [orchard.grove]
 
 
+# The sync that brought the page was cut off. Since then a `@Landing` has changed a line that
+# `@The User` changed as well.
+def test_a_conflict_after_a_sync_was_cut_off_names_what_both_bring(orchard: _Orchard) -> None:
+	_write(orchard.grove / ".cache/installed-commit", text=_head(orchard.grove))
+	_commit(orchard.grove, files={"README.md": "one\nMINE\nthree\n"}, message="My own words")
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	_git("pull", "-q", "--no-rebase", str(orchard.heirloom), "HEAD", root=orchard.grove)
+	orchard.land("a-new-readme", files={"README.md": "one\nTHEIRS\nthree\n"})
+	preview = sync_a_grove_py_module.preview_sync(folder=orchard.grove)
+	assert [landing["title"] for landing in preview["landings"]] == ["a-new-readme", "a-new-page"]
+	assert preview["conflicts"] == ["README.md"]
+	stopped = orchard.sync()
+	assert stopped["status"] == "conflict"
+	told = ("since", "commits", "files", "landings", "conflicts")
+	assert {key: preview[key] for key in told}.items() <= stopped.items()
+
+
 # The `@Dev Branch` holds the `@Landing`, and `@The User` is on a branch of their own that
 # took in other work instead.
 def test_a_preview_answers_for_the_branch_that_is_open(orchard: _Orchard) -> None:

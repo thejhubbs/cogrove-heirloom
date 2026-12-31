@@ -101,13 +101,14 @@ def test_nothing_new_is_a_clean_result_and_runs_nothing(orchard: _Orchard) -> No
 	assert orchard.machine.ran == []
 
 
-# The last sync was cut off after the files arrived. What arrived needs an oven, and
-# nobody has heard of either yet, whether or not another page has landed since.
+# The last sync was cut off after the files of a `@Release` arrived. What arrived needs an oven,
+# and nobody has heard of either yet, whether or not another page has landed since.
 @pytest.mark.parametrize("since", [[], ["a-second-page"]])
 def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orchard, since: list[str]) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	was = orchard.sync()["head"]
 	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
+	orchard.release("v0.1")
 	oven = _finding("commands", detail="oven is not on PATH")
 	orchard.machine.before = orchard.machine.after = [oven]
 	orchard.machine.cut_off_at = _ARRIVED
@@ -122,7 +123,7 @@ def test_a_sync_finishes_what_one_that_was_cut_off_had_brought_in(orchard: _Orch
 	assert (result["ok"], result["status"], result["was"]) == (True, "brought_in", was)
 	assert [landing["title"] for landing in result["landings"]] == [*since, "a-newer-package"]
 	assert _states(result) == {"dependencies": "done", "oven": "done", "check": "done"}
-	assert result["findings"] == [oven]
+	assert (result["versions"], result["findings"]) == (["v0.1"], [oven])
 	assert orchard.machine.ran == [*(_CHECK for _ in since), _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert orchard.sync()["status"] == "current"
 

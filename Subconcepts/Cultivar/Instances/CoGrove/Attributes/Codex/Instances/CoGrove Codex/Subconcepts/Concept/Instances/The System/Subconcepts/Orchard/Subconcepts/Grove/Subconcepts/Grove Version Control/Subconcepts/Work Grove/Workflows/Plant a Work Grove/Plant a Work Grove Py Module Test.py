@@ -285,7 +285,7 @@ def test_a_name_holds_one_kind_of_work_grove(grove: Path, steps: list) -> None:
 	assert steps == []
 
 
-# The folder with its settings cannot reach the registry of another folder.
+# A refresh changes the folder it runs in, so the name of any other folder stops it.
 def test_a_refresh_runs_inside_the_work_grove_it_names(grove: Path, steps: list) -> None:
 	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
 	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
