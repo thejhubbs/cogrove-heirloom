@@ -8,7 +8,7 @@ from mdai_file_py_module import MdaiError
 CONCEPT = "Sync DaySteward RegisterBooks"
 TIER = "Assistant"
 # Under the hour a tick gives a job, so a sync that runs long ends as a failed
-# dispatch, which still alerts, and not as a job the tick killed.
+# dispatch, which still alerts, and not as a job the tick stopped.
 TIMEOUT_SECONDS = 50 * 60
 _WHY_LIMIT = 200
 _NO_SOURCE = "No source is set up, so there is nothing to sync."

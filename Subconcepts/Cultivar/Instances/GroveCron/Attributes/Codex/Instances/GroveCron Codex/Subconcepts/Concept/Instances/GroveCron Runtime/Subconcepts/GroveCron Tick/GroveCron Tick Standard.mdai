@@ -10,7 +10,7 @@ A `@Cron Schedule` is due when an instant its cron expression matches has come s
 
 ### Timeout
 
-A job still running after an hour is killed, and written as an `error`.
+A job still running after an hour is stopped, and written as an `error`.
 
 A job whose tick stopped before noting how it went is written as an abandoned `error` once the timeout and a grace period have passed since it fired. The instant it was fired for is not fired again.
 

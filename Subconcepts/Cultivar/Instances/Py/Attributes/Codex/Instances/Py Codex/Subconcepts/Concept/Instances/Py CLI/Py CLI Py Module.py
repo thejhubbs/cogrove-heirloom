@@ -22,6 +22,9 @@ LAUNCHER = "pycli_launcher.py"
 LOCAL_LAUNCHER = f".venv/bin/{LAUNCHER}"
 LOCAL_PYCLI = (".venv/bin/python", "-I", LOCAL_LAUNCHER)
 
+# What a command gets to put things back once its time is up.
+_STOP_SECONDS = 10
+
 _PY_SCRIPT_FACET = "Py Script"
 _SERVICE_FACET = "Py Service"
 
@@ -128,11 +131,20 @@ def run_command(
 		try:
 			out, err = running.communicate(timeout=timeout)
 		except subprocess.TimeoutExpired:
-			# Killing the launcher alone would leave the command running.
 			if os.name == "posix":
-				running.send_signal(signal.SIGALRM)
+				# Killing the launcher alone would leave the command running.
+				# Each launcher passes a signal on, also to a call inside this one.
+				running.terminate()
+				try:
+					running.communicate(timeout=_STOP_SECONDS)
+				except subprocess.TimeoutExpired:
+					running.send_signal(signal.SIGALRM)
 			else:
 				running.kill()
+			raise
+		except KeyboardInterrupt:
+			# The stop reached that call as well, and it puts things back first.
+			running.communicate()
 			raise
 	return subprocess.CompletedProcess(command, running.returncode, stdout=out, stderr=err)
 

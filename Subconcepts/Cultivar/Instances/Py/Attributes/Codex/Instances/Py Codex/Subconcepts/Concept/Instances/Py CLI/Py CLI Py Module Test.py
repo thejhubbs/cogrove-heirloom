@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import venv
 from pathlib import Path
 
@@ -610,33 +611,50 @@ def test_a_service_can_still_import_its_version_while_stopping(test_grove: Path)
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
-@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
-def test_a_timeout_stops_the_command_and_removes_its_copy(test_grove: Path, monkeypatch) -> None:
-	_install_python(test_grove)
-	service = _scratch_service(
-		test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py",
-		text=(
-			"import os, signal, time\n"
-			"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
-			"print(os.getpid(), flush=True)\n"
-			"time.sleep(30)\n"
-		),
-	)
-	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
-	# Let the command itself start before the clock runs out, even on a slow machine.
-	communicate = subprocess.Popen.communicate
-	started = []
-
-	def expire(running, *, timeout):
-		started.append(int(running.stdout.readline()))
-		return communicate(running, timeout=timeout)
-
-	monkeypatch.setattr(subprocess.Popen, "communicate", expire)
-	with pytest.raises(subprocess.TimeoutExpired):
-		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, timeout=0.01)
-	with pytest.raises(ProcessLookupError):
-		os.kill(started[0], 0)
+# The command moved a file for as long as it runs.
+@pytest.mark.skipif(os.name != "posix", reason="A command is asked to stop on Unix")
+def test_a_command_can_put_things_back_when_its_time_is_up(test_grove: Path, monkeypatch) -> None:
+	_run_out_of_time(test_grove, monkeypatch=monkeypatch, text=(
+		"import pathlib, signal, sys, time\n"
+		"signal.signal(signal.SIGTERM, lambda *_: sys.exit())\n"
+		"desk, away = pathlib.Path('letter.txt'), pathlib.Path('away.txt')\n"
+		"away.write_text('Dear reader')\n"
+		"try:\n"
+		"	pathlib.Path('ready').touch()\n"
+		"	time.sleep(30)\n"
+		"finally:\n"
+		"	away.rename(desk)\n"
+	))
+	assert (test_grove / "letter.txt").read_text(encoding="utf-8") == "Dear reader"
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+# The command waits for another one, which does not listen when it is asked to stop.
+@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
+def test_a_timeout_ends_the_command_and_the_call_inside_it(test_grove: Path, monkeypatch) -> None:
+	# Longer than an interrupted Python waits for its programs by itself.
+	monkeypatch.setattr(py_cli_py_module, "_STOP_SECONDS", 0.5)
+	_run_out_of_time(test_grove, monkeypatch=monkeypatch, text=(
+		"import os, pathlib, signal, sys, time\n"
+		"import py_bootstrap, py_cli_py_module, py_lib_py_module\n"
+		"def wait():\n"
+		"	py_cli_py_module.run_command('scratch_tool_py_service', root=pathlib.Path.cwd(), args=['inner'])\n"
+		"if not sys.argv[1:]:\n"
+		"	sys.exit(py_lib_py_module.run_main(wait))\n"
+		"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+		"pathlib.Path('inner').write_text(str(os.getpid()))\n"
+		"pathlib.Path('ready').touch()\n"
+		"time.sleep(30)\n"
+		"pathlib.Path('finished.txt').touch()\n"
+	))
+	# The launcher of the call inside removes its own copy.
+	deadline = time.monotonic() + 20
+	while any((test_grove / ".cache/pycli").iterdir()) and time.monotonic() < deadline:
+		time.sleep(0.02)
+	assert not any((test_grove / ".cache/pycli").iterdir())
+	with pytest.raises(ProcessLookupError):
+		os.kill(int((test_grove / "inner").read_text()), 0)
+	assert not (test_grove / "finished.txt").exists()
 
 
 def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
@@ -750,6 +768,23 @@ def _scratch_service(cultivar: Path, *, text: str) -> Path:
 	service = folder / "Scratch Tool Py Service.py"
 	service.write_text(text, encoding="utf-8")
 	return service
+
+
+def _run_out_of_time(root: Path, *, text: str, monkeypatch) -> None:
+	_install_python(root)
+	service = _scratch_service(root / py_bootstrap.CULTIVAR_INSTANCES / "Py", text=text)
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
+	# Let the command itself start before the clock runs out, even on a slow machine.
+	communicate = subprocess.Popen.communicate
+
+	def expire(running, *, timeout):
+		while not (root / "ready").exists() and running.poll() is None:
+			time.sleep(0.01)
+		return communicate(running, timeout=timeout)
+
+	with monkeypatch.context() as patch, pytest.raises(subprocess.TimeoutExpired):
+		patch.setattr(subprocess.Popen, "communicate", expire)
+		py_cli_py_module.run_command("scratch_tool_py_service", root=root, timeout=0.01)
 
 
 def _install_launcher(*options: str, root: Path, commit: str) -> int:

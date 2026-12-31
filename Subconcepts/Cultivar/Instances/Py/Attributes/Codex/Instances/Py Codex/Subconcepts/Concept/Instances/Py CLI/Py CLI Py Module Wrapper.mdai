@@ -108,7 +108,7 @@ list[str]
 
 ## run_command
 
-Start another `@Py CLI - Command` with `## command_line` and wait for it. The caller keeps its own code meanwhile. Return the exit status and both output streams as text, even on failure. The new call has closed stdin. It takes its own Python under `@Py CLI - Grove Resolution`.
+Start another `@Py CLI - Command` with `## command_line` and wait for it. The caller keeps its own code meanwhile. A stop reaches both calls, and the caller waits until the new one has put things back. Return the exit status and both output streams as text, even on failure. The new call has closed stdin. It takes its own Python under `@Py CLI - Grove Resolution`.
 
 ### Use
 
@@ -200,7 +200,7 @@ subprocess.CompletedProcess[str]
 
 ### Raises
 
-`OSError` when the launcher process cannot start. `subprocess.TimeoutExpired` when the time runs out. On Unix the caller sends `SIGALRM` so the launcher can kill the child’s process group and remove its copy before returning.
+`OSError` when the launcher process cannot start. `subprocess.TimeoutExpired` when the time runs out. On Unix `SIGTERM` first asks the command and each call inside it to stop. After ten seconds each call still running gets `SIGALRM`, which ends Python at once. Each launcher removes its copy.
 
 ---
 

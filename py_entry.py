@@ -93,9 +93,9 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		if child is None:
 			raise SystemExit(128 + signum)
 		try:
-			# A new call that runs past its deadline has no time left to
-			# shut down. Kill its group and let the launcher remove the copy.
-			os.killpg(child.pid, signal.SIGKILL if signum == signal.SIGALRM else signum)
+			# SIGALRM, for a command that did not stop when asked, ends Python at
+			# once. The launcher of a call inside the group passes it on as well.
+			os.killpg(child.pid, signum)
 		except ProcessLookupError:
 			pass
 

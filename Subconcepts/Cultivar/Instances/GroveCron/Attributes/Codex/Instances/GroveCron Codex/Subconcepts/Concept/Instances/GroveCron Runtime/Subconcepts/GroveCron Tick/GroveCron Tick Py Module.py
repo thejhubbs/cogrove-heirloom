@@ -34,7 +34,7 @@ STATUS_RUNNING = "running"
 
 JOB_TIMEOUT_SECONDS = 3600
 _LOGIN_PATH_TIMEOUT_SECONDS = 10
-# The owning tick kills its job at the timeout and writes the outcome, so a
+# The owning tick stops its job at the timeout and writes the outcome, so a
 # `running` row older than timeout + grace has no owner left.
 _STALE_GRACE_SECONDS = 300
 _ERROR_TAIL_CHARS = 2000
