@@ -1,4 +1,5 @@
 import asyncio
+import fcntl
 import hashlib
 import json
 import mimetypes
@@ -441,8 +442,6 @@ def serve() -> None:
 
 
 async def _read_pages(orchard: Path, *, changing: Callable[[], bool]) -> None:
-	import fcntl
-
 	import uvicorn
 
 	entry = grovehost_machine_entry_point_py_module

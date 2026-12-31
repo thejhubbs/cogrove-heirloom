@@ -1,4 +1,5 @@
 import ast
+import graphlib
 import importlib.util
 import sys
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 import py_bootstrap
 
 import linter_py_module
+import py_lib_py_module
 from quality_gate_py_module import CheckedFiles, Finding, checked_files
 
 
@@ -34,6 +36,8 @@ def lint(files: CheckedFiles | None = None) -> list[Finding]:
 	if any(finding.code in ("tool-missing", "tool-unread") for finding in findings):
 		return findings
 	unparsed = {finding.path for finding in findings if finding.code == "invalid-syntax"}
+	sources: dict[str, str] = {}
+	imports: dict[str, set[str]] = {}
 	for relative in files.paths:
 		path = files.root / relative
 		if path.suffix != ".py" or relative in unparsed:
@@ -48,6 +52,14 @@ def lint(files: CheckedFiles | None = None) -> list[Finding]:
 			Finding(path=relative, start_line=line, end_line=line, code="named-arguments", message=message)
 			for line, message in _positional_overflow(tree, is_test=is_test)
 		)
+		module = py_lib_py_module.identifier_from_concept(path.stem)
+		sources[module] = relative
+		# An import inside a function counts like one at the top of the file.
+		imports[module] = {name.partition(".")[0] for name in _imported_names(tree).values()}
+	circle = _circle(imports)
+	if circle:
+		message = f"{' -> '.join(circle)} is a circle of imports; `@Executable Module - Dependency Direction` says how to cut it"
+		findings.append(Finding(path=sources[circle[0]], code="dependency-direction", message=message))
 	return findings
 
 
@@ -148,6 +160,15 @@ def _positional_overflow(tree: ast.Module, *, is_test: bool) -> list[tuple[int, 
 				)
 			)
 	return sorted(findings)
+
+
+def _circle(imports: dict[str, set[str]]) -> list[str]:
+	try:
+		graphlib.TopologicalSorter(imports).prepare()
+	except graphlib.CycleError as exc:
+		# graphlib gives each file before the one that imports it.
+		return exc.args[1][::-1]
+	return []
 
 
 def _imported_names(tree: ast.Module) -> dict[str, str]:
