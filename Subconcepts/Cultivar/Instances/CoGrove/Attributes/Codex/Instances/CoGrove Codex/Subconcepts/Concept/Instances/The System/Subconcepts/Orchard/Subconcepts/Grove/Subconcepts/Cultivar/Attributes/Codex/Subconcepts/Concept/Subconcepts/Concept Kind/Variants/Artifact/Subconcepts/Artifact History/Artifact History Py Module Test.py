@@ -396,6 +396,22 @@ def test_a_work_grove_is_filled_again_from_its_first_snapshot(grove: Path, work:
 	assert artifact_history_py_module.snapshot(root=work) == first
 
 
+# The disk is full before the folder has every setting. Opened again, it gets them all.
+def test_a_snapshot_that_was_cut_off_is_taken_by_the_next_run(grove: Path, work: Path, monkeypatch) -> None:
+	shutil.rmtree(artifact_history_py_module.snapshot_folder(root=work))
+	write = py_lib_py_module.write_closed
+
+	def full(path: Path, *, content: bytes) -> None:
+		if path.name == "Other.mdai":
+			raise OSError("No space left")
+		write(path, content=content)
+
+	with monkeypatch.context() as patch, pytest.raises(OSError, match="No space left"):
+		patch.setattr(py_lib_py_module, "write_closed", full)
+		_open(work, source=grove)
+	assert _open(work, source=grove)["copied"] == 3
+
+
 # A second folder is opened from the first. Neither change made since is in it.
 def test_a_folder_opened_from_a_work_grove_starts_with_its_snapshot(grove: Path, work: Path) -> None:
 	_write(work, rel=_NOTE, text="reworded")
@@ -440,10 +456,21 @@ def test_a_refresh_takes_what_was_committed_and_leaves_each_edit(grove: Path, wo
 	assert artifact_history_py_module.snapshot(root=work).read_text(_NOTE) == "two"
 
 
+# The shop drops the note that the assistant has reworded.
+def test_a_refresh_leaves_an_edited_copy_of_what_was_dropped(grove: Path, work: Path) -> None:
+	_write(work, rel=_NOTE, text="reworded")
+	artifact_history_py_module.save_changes({_NOTE: None}, message="Drop the note")
+	assert artifact_history_py_module.refresh_snapshot(work, source=grove)["kept"] == [_NOTE]
+	assert (work / _NOTE).read_text() == "reworded"
+
+
 # The disk fills up halfway, and the assistant writes on before the next attempt.
 def test_a_refresh_that_failed_finishes_only_the_copies_nobody_edited(grove: Path, work: Path, monkeypatch) -> None:
 	before = artifact_history_py_module.snapshot(root=work)
-	head = artifact_history_py_module.save_changes({_HOUSE: b"two", _NOTE: b"two", _OTHER: b"full"}, message="Update the settings")
+	added = _NOTE.replace("Note", "Added")
+	head = artifact_history_py_module.save_changes(
+		{_HOUSE: None, added: b"two", _NOTE: b"two", _OTHER: b"full"}, message="Update the settings"
+	)
 	write = py_lib_py_module.write_closed
 
 	def full(path: Path, *, content: bytes) -> None:
@@ -455,7 +482,8 @@ def test_a_refresh_that_failed_finishes_only_the_copies_nobody_edited(grove: Pat
 		patch.setattr(py_lib_py_module, "write_closed", full)
 		artifact_history_py_module.refresh_snapshot(work, source=grove)
 	assert artifact_history_py_module.snapshot(root=work) == before
-	assert [(work / rel).read_text() for rel in (_HOUSE, _NOTE, _OTHER)] == ["two", "two", "one"]
+	assert [(work / rel).read_text() for rel in (added, _NOTE, _OTHER)] == ["two", "two", "one"]
+	assert not (work / _HOUSE).exists()
 	_write(work, rel=_NOTE, text="reworded")
 	refreshed = artifact_history_py_module.refresh_snapshot(work, source=grove)
 	assert refreshed == {"commit": head, "refreshed": [_OTHER], "kept": [_NOTE]}

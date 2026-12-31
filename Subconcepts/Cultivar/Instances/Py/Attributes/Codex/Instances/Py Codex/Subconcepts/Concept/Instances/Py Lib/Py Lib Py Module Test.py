@@ -339,8 +339,8 @@ sys.exit(run_main(main))
 
 
 # The dough is out when the baker is called away. A shutdown reaches a call
-# directly and through its launcher, and somebody who pressed Ctrl-C can close
-# the terminal too. The second signal finds the baker clearing.
+# directly and through its launcher, and somebody who pressed Ctrl-C can press it
+# again or close the terminal. Every later signal finds the baker clearing.
 @pytest.mark.skipif(os.name != "posix", reason="These signals exist on Unix")
 @pytest.mark.parametrize("name", ["SIGINT", "SIGTERM", "SIGHUP"])
 def test_a_stopped_call_undoes_what_is_underway(tmp_path: Path, name: str) -> None:
@@ -349,9 +349,11 @@ def test_a_stopped_call_undoes_what_is_underway(tmp_path: Path, name: str) -> No
 		[sys.executable, "bake.py"], cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(py_bootstrap.CODE_FOLDER)},
 		stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
 	) as call:
-		for said, stop in (("baking", signal.Signals[name]), ("clearing", signal.SIGTERM)):
-			assert call.stdout.readline().strip() == said
-			call.send_signal(stop)
+		assert call.stdout.readline().strip() == "baking"
+		call.send_signal(signal.Signals[name])
+		assert call.stdout.readline().strip() == "clearing"
+		for later in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+			call.send_signal(later)
 		assert call.wait(timeout=20)
 	assert not (tmp_path / "dough").exists()
 

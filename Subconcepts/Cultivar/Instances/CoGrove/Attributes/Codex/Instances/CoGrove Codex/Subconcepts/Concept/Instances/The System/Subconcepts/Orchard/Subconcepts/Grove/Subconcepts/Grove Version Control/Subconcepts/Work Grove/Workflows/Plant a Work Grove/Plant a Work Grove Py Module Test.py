@@ -143,6 +143,7 @@ def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
 	assert "npm install failed" in left["error"]
 
 	work_grove = grove / ".worktrees/alpha"
+	_write(work_grove / ".env", text="EDITED=1\n")
 	(work_grove / f"{_KEPT}/Artifacts/Note/Note.mdai").write_text("# Note\n\nEdited.\n", encoding="utf-8")
 	card = f"{_DEEP}/Artifacts/Card/Card.mdai"
 	(work_grove / card).unlink()
@@ -153,6 +154,7 @@ def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
 	assert planted["resumed"] is True
 	assert planted["started_from"] == _git("rev-parse", "staging", root=grove)
 	assert planted["artifacts"]["files"] == 1
+	assert (work_grove / ".env").read_text(encoding="utf-8") == "EDITED=1\n"
 	assert "Edited." in (work_grove / f"{_KEPT}/Artifacts/Note/Note.mdai").read_text(encoding="utf-8")
 	assert (work_grove / card).read_text() == "# Card\n"
 
