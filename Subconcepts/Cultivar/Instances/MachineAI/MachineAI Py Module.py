@@ -85,6 +85,10 @@ def _fenced_lines(text: str) -> tuple[str, ...]:
 	return tuple(collected)
 
 
+def _ignore_lines(text: str) -> list[str]:
+	return [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
+
+
 def _read(root: Path, *, kind: str, read) -> list:
 	return dependency_py_module.read_group(root, hook=_HOOK, kinds=_KINDS, kind=kind, read=read)
 
@@ -99,6 +103,7 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 	def ignore_file(file: str) -> dependency_py_module.Need:
 		return dependency_py_module.shared_file(
 			source, file=file, text=lambda _: version_control_py_module.ignore_files(declared_ignores(root))[file],
+			names=_ignore_lines,
 		)
 
 	return [

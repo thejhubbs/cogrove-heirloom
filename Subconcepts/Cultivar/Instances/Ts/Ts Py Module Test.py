@@ -238,6 +238,17 @@ def test_a_package_file_behind_its_requests_goes_back_to_its_author(tmp_path: Pa
 	assert _need("node modules", root=tmp_path).read().pins == {}
 
 
+# But somebody ran npm install by hand, and the page asks for a newer range of its own package.
+def test_a_package_no_page_asks_for_is_named_before_it_is_lost(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_keep(tmp_path)
+	manifest = tmp_path / "package.json"
+	manifest.write_text(manifest.read_text().replace('"vitest": "^5.0.3"', '"left-pad": "^1.3.0",\n    "vitest": "^4.0.0"'))
+	version_control_py_module.commit_paths([manifest.name], message="Pad to the left", root=tmp_path)
+	with pytest.raises(dependency_py_module.DependencyError, match="takes out left-pad, so first ask on a page"):
+		_need("package.json", root=tmp_path).read()
+
+
 # But the commit holds a lock chosen for something else, or one nobody can use, whatever the saved file says.
 @pytest.mark.parametrize(("old", "new"), [
 	('"^5.0.3"', '"^4.0.0"'), ('">=20"', '">=18"'), ('"grove"', '"shop"'), ('"version"', '"release"'), ('{"packages"', '"packages"'),

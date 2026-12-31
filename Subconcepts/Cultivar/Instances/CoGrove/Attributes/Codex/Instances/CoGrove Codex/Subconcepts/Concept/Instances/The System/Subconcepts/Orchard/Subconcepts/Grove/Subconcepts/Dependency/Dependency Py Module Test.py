@@ -502,6 +502,17 @@ def test_a_committed_file_is_judged_by_its_commit_and_goes_back_to_its_author(tm
 		assert need.resolve(tmp_path) == {file: written}
 
 
+# But somebody added rye to the list by hand, and bread has a new price. Writing the list again would lose only the rye.
+def test_what_no_page_asks_for_is_named_before_it_is_lost(tmp_path: Path) -> None:
+	(tmp_path / "prices").write_text("bread 3\nrye 4\n")
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	version_control_py_module.commit_paths(["prices"], message="Set the prices", root=tmp_path)
+	need = _shared(tmp_path, file="prices", text=lambda held: "bread 5\n", names=lambda text: [line.split()[0] for line in text.splitlines()])
+	# A long message keeps its end, so the command stands last.
+	with pytest.raises(dependency.DependencyError, match="takes out rye, so first ask .*--resolve files and commit .* ask for it[.]$"):
+		need.read()
+
+
 # But the author saved the list in an encoding of another system.
 def test_a_committed_file_nobody_can_read_is_named(tmp_path: Path) -> None:
 	(tmp_path / "prices").write_text("bread 3\n", encoding="utf-16")
@@ -750,8 +761,8 @@ def _providers(monkeypatch, *, offering: dict) -> None:
 		monkeypatch.setitem(sys.modules, f"{name.casefold()}_py_module", module)
 
 
-def _shared(shop: Path, *, file: str, text: Callable[[str], str]) -> dependency.Need:
-	return dependency.shared_file(py_lib_py_module.CommittedFiles(root=shop), file=file, text=text)
+def _shared(shop: Path, *, file: str, text: Callable[[str], str], **more) -> dependency.Need:
+	return dependency.shared_file(py_lib_py_module.CommittedFiles(root=shop), file=file, text=text, **more)
 
 
 def _kept(shop: Path, *, file: str, text: str, committed: tuple[str, ...] = ()) -> dependency.Need:

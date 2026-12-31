@@ -122,7 +122,7 @@ def _node_pins(lock: str, *, manifest: str) -> dict:
 		packages = json.loads(lock)["packages"]
 		entry, asked = packages.pop(""), json.loads(manifest)
 		if any(entry.get(key, {}) != asked[key] for key in ("name", "devDependencies", "engines")):
-			raise DependencyError(f"{_NODE_LOCKFILE_NAME} does not match the declarations")
+			raise DependencyError(f"{_NODE_LOCKFILE_NAME} is out of step with the declarations")
 		if any(not isinstance(item, dict) or not item.get("version") for item in packages.values()):
 			raise DependencyError(f"{_NODE_LOCKFILE_NAME} needs a version for every package")
 	except (KeyError, TypeError, AttributeError, ValueError) as exc:
@@ -297,6 +297,8 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 		),
 		dependency_py_module.shared_file(
 			source, file=_NODE_PACKAGE_FILE_NAME, text=lambda _: _package_json(root), choice=_NPM,
+			# By a pattern, since somebody can have broken the JSON by hand.
+			names=lambda text: re.findall(r'"([^"]+)": "', text),
 		),
 		dependency_py_module.kept_file(
 			source, file=ts_module_py_module.PATH_MAP, text=lambda: ts_module_py_module.tsconfig_paths(source.paths),

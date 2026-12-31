@@ -122,9 +122,7 @@ def _declared_tokens(text: str) -> list[str] | None:
 
 def _python_pins(text: str, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	if _declared_tokens(text) != _requirement_tokens(declarations):
-		raise DependencyError(
-			f"{_LOCKFILE_NAME} does not match the declarations. Required here: {_describe_declarations(declarations)}"
-		)
+		raise DependencyError(f"{_LOCKFILE_NAME} is out of step with the declarations")
 	pins = _pinned_versions(text)
 	missing = {distribution_name(item.name) for item in declarations} - pins.keys()
 	if missing:
@@ -415,10 +413,16 @@ def _with_minimum(held: str, *, minimum: str) -> str:
 
 def _locked(source: py_lib_py_module.CommittedFiles) -> _Locked:
 	declarations = _declared_packages(source.root)
+	lock = ""
 	try:
-		pins = _python_pins(committed(source, name=_LOCKFILE_NAME), declarations=declarations)
+		lock = committed(source, name=_LOCKFILE_NAME)
+		pins = _python_pins(lock, declarations=declarations)
 	except DependencyError as exc:
-		raise dependency_py_module.unresolved(_LOCKFILE_NAME, problem=str(exc), choice=_PYTHON) from exc
+		asked = {distribution_name(item.name) for item in declarations}
+		held = [re.split("[<>=!~]", token)[0] for token in _declared_tokens(lock) or ()]
+		raise dependency_py_module.unresolved(
+			_LOCKFILE_NAME, problem=str(exc), choice=_PYTHON, taken_out=[name for name in held if name not in asked],
+		) from exc
 	return _Locked(declarations=declarations, pins=pins)
 
 

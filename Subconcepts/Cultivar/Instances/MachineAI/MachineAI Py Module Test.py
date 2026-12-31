@@ -14,6 +14,7 @@ import ide_py_module
 import machineai_py_module
 import py_lib_py_module
 import version_control_py_module
+import version_control_repository_py_module
 from version_control_py_module import IgnoreGroup
 
 
@@ -48,6 +49,17 @@ def test_an_extension_is_read_once_with_each_file_that_asks(tmp_path: Path) -> N
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
+
+# But somebody typed a line of their own into the ignore file, and the papers it keeps private would show up without it.
+def test_a_line_no_page_asks_for_is_named_before_it_is_lost(tmp_path: Path) -> None:
+	_declare(tmp_path, concept="Desk", text="### Version Control\n\n#### Ignores\n\n```\n*.draft\n```")
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	(tmp_path / ".gitignore").write_text("# Desk\n*.draft\n\n# Mine\n/Tax Papers/\n")
+	version_control_py_module.commit_paths(["."], message="Keep my papers to myself", root=tmp_path)
+	need, = (need for need in machineai_py_module.needs(py_lib_py_module.CommittedFiles(root=tmp_path)) if need.name == ".gitignore")
+	with pytest.raises(dependency_py_module.DependencyError, match="takes out /Tax Papers/, so first ask on a page"):
+		need.read()
+
 
 # But the desk pasted an option in place of an ID.
 def test_an_invalid_extension_names_the_file_that_asks(tmp_path: Path) -> None:

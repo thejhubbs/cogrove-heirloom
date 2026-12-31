@@ -256,6 +256,14 @@ def test_a_lock_that_is_not_one_exact_answer_goes_back_to_its_author(
 		_need("venv", root=tmp_path).read()
 
 
+# But the desk that asked for a second package is gone, and the press asks for a newer range of its own.
+def test_a_package_no_page_asks_for_is_named_before_it_is_lost(tmp_path: Path) -> None:
+	_ask(tmp_path, file="Press", packages={"Cron_iter": ">=2,<3"})
+	_keep(tmp_path, lock="# declared: cron-iter>=1,<2 tabulate>=0.9\ncron-iter==1.0\ntabulate==0.9\n")
+	with pytest.raises(dependency_py_module.DependencyError, match="takes out tabulate, so first ask on a page"):
+		_need("venv", root=tmp_path).read()
+
+
 # But the install was started by the very Python it would replace.
 def test_the_environment_cannot_be_built_from_inside_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	_ask(tmp_path, file="Press", packages={"croniter": ">=1,<2"})

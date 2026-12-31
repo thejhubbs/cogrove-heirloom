@@ -163,7 +163,7 @@ str
 
 ## unresolved
 
-Give the `## DeclarationError` for one committed file that an author has to write again. The message ends with the `--resolve` command that writes the file.
+Give the `## DeclarationError` for one committed file that an author has to write again. The message names what that takes out and ends with the `--resolve` command that writes the file.
 
 ### Use
 
@@ -171,7 +171,8 @@ Give the `## DeclarationError` for one committed file that an author has to writ
 unresolved(
 	<file>,
 	problem=<problem>,
-	choice=<choice>
+	choice=<choice>,
+	taken_out=<taken_out>
 )
 ```
 
@@ -214,6 +215,20 @@ The `choice` of the `## Need` that writes the file.
 ##### Type
 
 str
+
+#### taken_out
+
+##### Description
+
+The name of each thing the file holds and no page asks for.
+
+##### Type
+
+Sequence[str]
+
+##### Default
+
+()
 
 ### Returns
 
@@ -289,7 +304,8 @@ shared_file(
 	<source>,
 	file=<file>,
 	text=<text>,
-	choice=<choice>
+	choice=<choice>,
+	names=<names>
 )
 ```
 
@@ -342,6 +358,20 @@ str
 ##### Default
 
 "files"
+
+#### names
+
+##### Description
+
+Give the name of each thing a text of the file holds, as a page would ask for it. The message for the author names whatever the new text leaves out. A file that holds one value, like `.nvmrc`, has nothing to name.
+
+##### Type
+
+Callable[[str], list[str]]
+
+##### Default
+
+lambda text: []
 
 ### Returns
 

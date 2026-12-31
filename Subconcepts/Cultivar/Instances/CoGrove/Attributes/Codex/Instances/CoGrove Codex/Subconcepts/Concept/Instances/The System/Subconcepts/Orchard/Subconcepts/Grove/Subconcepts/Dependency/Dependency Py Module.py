@@ -1,6 +1,6 @@
 import fcntl
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,9 +32,11 @@ class DeclarationError(DependencyError):
 		super().__init__(f"{said}. {advice}" if advice else said)
 
 
-def unresolved(file: str, *, problem: str, choice: str) -> DeclarationError:
+def unresolved(file: str, *, problem: str, choice: str, taken_out: Sequence[str] = ()) -> DeclarationError:
+	# What no page asks for can still be in use, like the line that keeps a private file out of a commit.
+	lost = f"Writing it again takes out {', '.join(taken_out)}, so first ask on a page for whatever is still needed. " if taken_out else ""
 	return DeclarationError([(
-		file, None, f"{problem}. Have the author run pycli install_dependencies_py_script --resolve {choice} "
+		file, None, f"{problem}. {lost}Have the author run pycli install_dependencies_py_script --resolve {choice} "
 		"and commit what it writes with the pages that ask for it.",
 	)])
 
@@ -147,12 +149,17 @@ def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
 
 def shared_file(
 	source: py_lib_py_module.CommittedFiles, *, file: str, text: Callable[[str], str], choice: str = "files",
+	names: Callable[[str], list[str]] = lambda text: [],
 ) -> Need:
 	# `text` is given what the file holds, because lines beside the declared ones can be its author's own.
 	def read() -> None:
 		held = committed(source, name=file) if file in source.paths else ""
-		if text(held) != held:
-			raise unresolved(file, problem=f"{file} is out of step with the declarations", choice=choice)
+		if (asked := text(held)) != held:
+			kept = names(asked)
+			raise unresolved(
+				file, problem=f"{file} is out of step with the declarations", choice=choice,
+				taken_out=[name for name in names(held) if name not in kept],
+			)
 
 	def resolve(_: Path) -> dict[str, str]:
 		try:
