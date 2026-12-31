@@ -184,7 +184,6 @@ def plant(
 		_require_clean(folder)
 		source = folder
 	destination = destination.resolve()
-	name = destination.name
 
 	destination.mkdir(parents=True, exist_ok=True)
 	commit = _start_from_source(source=source, destination=destination)
@@ -193,19 +192,17 @@ def plant(
 			version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
 		)
 
-	dependencies = py_cli_py_module.run_py_script("install_dependencies_py_script", root=destination)
+	py_cli_py_module.run_py_script("install_dependencies_py_script", root=destination)
 	_commit_what_the_install_wrote(destination=destination)
-	moved = _move_test(destination=destination) if run_move_test else {"skipped": True}
-	# Last, once the folder is back under its own name.
-	arrived = install_what_arrived_py_module.install_in_updated_grove(root=destination)
-
-	return {
-		"name": name,
+	planted = {
+		"ok": True,
+		"status": "planted",
+		"name": destination.name,
 		"destination": str(destination),
 		"source": version_control_remote_py_module.display_address(str(source), abbreviate=False),
-		"install_dependencies": dependencies,
 		"commit": commit,
-		"move_test": moved,
-		"install_what_arrived": arrived,
+		"move_test": _move_test(destination=destination) if run_move_test else {"skipped": True},
 		"next": _NEXT,
 	}
+	# Last, once the folder is back under its own name.
+	return install_what_arrived_py_module.install_in_updated_grove(planted, root=destination)

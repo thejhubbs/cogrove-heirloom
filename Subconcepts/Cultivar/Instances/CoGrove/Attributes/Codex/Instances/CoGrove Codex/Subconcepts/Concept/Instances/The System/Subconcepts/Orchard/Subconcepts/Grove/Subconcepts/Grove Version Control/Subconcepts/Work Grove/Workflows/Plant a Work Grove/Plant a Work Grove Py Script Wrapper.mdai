@@ -55,15 +55,17 @@ bool
 
 With `--refresh-artifacts`, exit 0 gives the `commit` of `@Artifact History`, the paths `refreshed` and the paths `kept` because of local edits. Exit 1 gives the `error`, which says when the `@Work Grove` has no snapshot to refresh. An interrupted refresh leaves the earlier snapshot in place.
 
-When planting, progress goes to stderr. On exit 0, the JSON result includes `name`, `work_grove_branch`, the paths `work_grove` and `primary_grove_folder`, `seconds` and the fields below.
+When planting, progress goes to stderr. On exit 0, `status` is `planted` and the JSON result includes `name`, `work_grove_branch`, the paths `work_grove` and `primary_grove_folder` and the fields below.
 
 The `source` field identifies the `@Folder` of the `@Grove` that supplied the files, and `started_from` identifies the starting commit. The `resumed` field says whether this run continued an earlier one. `dev_branch_ahead_of_staging_branch` counts commits on the `@Dev Branch` that the `@Staging Branch` lacks, or is `null` if either is missing.
 
 `env` says whether `source` has a `.env` to copy. Under `artifacts`, `copied` counts distinct `@Artifact`s eligible for copying and `files` counts files copied on this run. `left_behind` lists each `@Artifact` whose `@Concept` has no `@Folder` in `started_from`.
 
-`steps` and `findings` come from `@Install What Arrived Py Script Wrapper - Returns`, as the `@Work Grove` itself gave them.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
-On exit 1, the result is `{ "error": "<message>" }`. A refusal writes nothing. If a step fails after the `@Work Grove` exists, the message explains how to finish by repeating the same `@Py CLI - Command - Line`.
+On exit 1, the result is `{ "error": "<message>" }` alone, unless a step of `@Install What Arrived` is left. A refusal writes nothing. If copying the settings fails after the `@Work Grove` exists, the message explains how to finish by repeating the same `@Py CLI - Command - Line`.
+
+When a step of `@Install What Arrived` is left, `status` is `unfinished` and the exit code is 1. The result holds the same fields as on exit 0, and `error` has the same value as `reason`, which lists each remaining step. Finish in the `@Work Grove` as `@Install What Arrived - What Is Left Is Said` describes.
 
 ---
 

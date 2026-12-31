@@ -102,7 +102,7 @@ Once planted, replace the source's `@Promise Facet` with the draft under the new
 
 Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
 
-Where `install_what_arrived` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
+On `unfinished`, the new `@Grove` is in place and `reason` says what is left. Finish there as `@Install What Arrived - What Is Left Is Said` describes.
 
 ### Finish in the New Application
 
@@ -116,7 +116,7 @@ If they wanted just the plant or setup has to pause, give an `@AI Chat - Hand Of
 
 `@The User` knows which folder to open in its own editor window, where their work will land and how to start or resume there. A clone keeps its application, repository and work in progress. `@The Publisher` can tell the working window from the serving copy, whose channel and commit are unchanged.
 
-A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Check what any address from `install_what_arrived` actually opens before describing it. The owner knows what they can do next and what, if anything, remains to set up.
+A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Before describing an address of the new `@Grove`, check what the address actually opens. The owner knows what they can do next and what, if anything, remains to set up.
 
 ---
 

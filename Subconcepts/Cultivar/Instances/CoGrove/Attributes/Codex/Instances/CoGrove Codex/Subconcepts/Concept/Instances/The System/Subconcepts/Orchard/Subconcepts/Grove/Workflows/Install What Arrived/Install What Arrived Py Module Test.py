@@ -84,7 +84,7 @@ def test_losing_the_report_is_a_failed_step(bakery: _Grove, report: dict) -> Non
 	result = install_what_arrived_py_module.install_what_arrived()
 	assert not result["ok"] and result["check"] is None
 	assert result["steps"][-1]["state"] == "failed"
-	assert f"retry `pycli {_ARRIVED}`" in result["reason"]
+	assert f'retry `pycli -C "{py_bootstrap.GROVE_FOLDER_ROOT}" {_ARRIVED}`' in result["reason"]
 
 
 # The packages are in place, and only the oven is left to heat.
@@ -306,8 +306,8 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 ])
 def test_an_incomplete_report_names_the_installation_to_retry(bakery: _Grove, report: dict) -> None:
 	bakery.gives[_ARRIVED] = report
-	result = install_what_arrived_py_module.install_in_updated_grove()
-	assert not result["ok"] and result["findings"] == []
+	result = install_what_arrived_py_module.install_in_updated_grove({"ok": True, "status": "planted"})
+	assert (result["ok"], result["status"], result["findings"]) == (False, "unfinished", [])
 	assert result["steps"][0]["state"] == "failed"
 	assert f"`pycli {_ARRIVED}`" in result["reason"] and "incomplete report" in result["reason"]
 

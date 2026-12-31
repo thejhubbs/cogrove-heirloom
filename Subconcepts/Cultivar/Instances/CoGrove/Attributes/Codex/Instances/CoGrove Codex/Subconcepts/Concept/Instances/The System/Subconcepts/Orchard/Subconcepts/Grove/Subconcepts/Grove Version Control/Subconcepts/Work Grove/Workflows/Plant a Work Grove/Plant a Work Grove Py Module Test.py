@@ -1,10 +1,15 @@
+import json
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+import py_bootstrap
+
 import artifact_history_py_module
 import plant_a_work_grove_py_module
+import plant_a_work_grove_py_script
 import py_cli_py_module
 import version_control_branch_py_module
 import version_control_py_module
@@ -90,7 +95,7 @@ def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, ste
 	planted = plant_a_work_grove_py_module.plant("alpha", root=grove)
 	work_grove = grove.resolve() / ".worktrees/alpha"
 
-	assert planted["work_grove"] == str(work_grove)
+	assert (planted["ok"], planted["status"], planted["work_grove"]) == (True, "planted", str(work_grove))
 	assert planted["work_grove_branch"] == "work/alpha"
 	assert planted["source"] == str(grove.resolve())
 	assert planted["started_from"] == _git("rev-parse", "staging", root=grove)
@@ -126,13 +131,17 @@ def test_plant_from_inside_a_work_grove_plants_beside_it(grove: Path, steps: lis
 	assert planted["artifacts"]["copied"] == 2
 
 
+# The copies are made and the install cannot reach npm, which is said as after an update.
 def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
-	grove: Path, steps: list, monkeypatch: pytest.MonkeyPatch
+	grove: Path, steps: list, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
 	with monkeypatch.context() as patch:
 		_install_fails(patch)
-		with pytest.raises(RuntimeError, match="half planted.*again finishes it"):
-			plant_a_work_grove_py_module.plant("alpha", root=grove)
+		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
+		assert plant_a_work_grove_py_script.main(["alpha"]) == 1
+	left = json.loads(capsys.readouterr().out)
+	assert (left["status"], left["work_grove"]) == ("unfinished", str(grove.resolve() / ".worktrees/alpha"))
+	assert "npm install failed" in left["error"]
 
 	work_grove = grove / ".worktrees/alpha"
 	(work_grove / f"{_KEPT}/Artifacts/Note/Note.mdai").write_text("# Note\n\nEdited.\n", encoding="utf-8")
@@ -350,14 +359,19 @@ def test_a_failed_refresh_leaves_the_first_snapshot_in_place(grove: Path, steps:
 	assert (work / card).read_text() == "concurrent edit"
 
 
+# The disk was full before each setting had its copy.
 def test_a_rerun_finishes_a_half_planted_trial_where_it_started(
 	grove: Path, steps: list, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+	def full(source: Path, target: Path) -> None:
+		raise OSError("No space left on device")
+
 	started = _git("rev-parse", "dev", root=grove)
 	with monkeypatch.context() as patch:
-		_install_fails(patch)
-		with pytest.raises(RuntimeError, match="half planted.*alpha --trial again finishes it"):
+		patch.setattr(shutil, "copy2", full)
+		with pytest.raises(RuntimeError, match="(?s)No space left.*half planted.*alpha --trial again finishes it"):
 			plant_a_work_grove_py_module.plant("alpha", trial=True, root=grove)
+	assert steps == []
 
 	_write(grove / f"{_KEPT}/Later.mdai", text="# Later\n")
 	_git("add", f"{_KEPT}/Later.mdai", root=grove)
@@ -393,8 +407,7 @@ def test_a_name_holds_one_kind_of_work_grove(grove: Path, steps: list) -> None:
 def test_a_rerun_reports_what_the_first_run_left_behind(grove: Path, steps: list, monkeypatch) -> None:
 	with monkeypatch.context() as patch:
 		_install_fails(patch)
-		with pytest.raises(RuntimeError, match="half planted"):
-			plant_a_work_grove_py_module.plant("alpha", root=grove)
+		assert plant_a_work_grove_py_module.plant("alpha", root=grove)["status"] == "unfinished"
 	# A later private commit adds nothing to the account of the first run.
 	_write(grove / f"{_FRESH}/Artifacts/Later/Later.mdai", text="# Later\n")
 	artifact_history_py_module.commit_paths([f"{_FRESH}/Artifacts/Later"], message="Add a later note", root=grove)

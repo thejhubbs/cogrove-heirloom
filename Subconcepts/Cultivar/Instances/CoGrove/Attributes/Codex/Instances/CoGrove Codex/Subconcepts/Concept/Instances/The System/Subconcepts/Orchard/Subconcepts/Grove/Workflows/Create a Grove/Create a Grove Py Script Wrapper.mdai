@@ -54,7 +54,19 @@ bool
 
 ## Returns
 
-JSON. Exit 0: `name`, `destination`, `source`, `install_dependencies`, `commit` (the commit the new `@Grove` starts from, which is the one its source held), `move_test` (`ok`, `command_line`, and `error` on failure; or `skipped`), `install_what_arrived` (as `@Install What Arrived Py Script Wrapper - Returns` gives it), and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. Exit 1: `{ "error": "<message>" }`. Progress goes to stderr.
+Progress goes to stderr.
+
+### Exit 0
+
+`status` is `planted`. `name` and `destination` say where the new `@Grove` is, and `source` says what it was planted from. `commit` is the commit the new `@Grove` starts from, which is the one its source held. `move_test` holds `ok` and `command_line`, with an `error` on failure, or only `skipped` where `--no-move-test` was given. `next` names `@Install a Grove`, then `@Set Up a Grove`.
+
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+
+### Exit 1
+
+When a step of `@Install What Arrived` is left, `status` is `unfinished`. The new `@Grove` stays in place, the result holds the same fields as on exit 0, and `error` has the same value as `reason`, which lists each remaining step.
+
+Any other failure returns `{ "error": "<message>" }` alone.
 
 ---
 

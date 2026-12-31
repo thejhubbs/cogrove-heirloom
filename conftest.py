@@ -135,7 +135,7 @@ def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
 	import install_what_arrived_py_module
 
 	monkeypatch.setattr(
-		install_what_arrived_py_module, "install_in_updated_grove", lambda *, root: {"ok": True, "steps": [], "findings": []}
+		install_what_arrived_py_module, "install_in_updated_grove", lambda result, *, root: {**result, "steps": [], "findings": []}
 	)
 
 

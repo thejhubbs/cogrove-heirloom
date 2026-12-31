@@ -164,7 +164,7 @@ The current `@Version Control Branch` now contains the `@Heirloom` commit and no
 
 #### Keys
 
-The result describes what arrived under `### The Report`. The fields `was`, `files` and `stranded_artifacts` follow `@Grove Version Control Py Module Wrapper - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+The result describes what arrived under `### The Report`. The fields `was`, `files` and `stranded_artifacts` follow `@Grove Version Control Py Module Wrapper - brought_in`. `@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
 ### unfinished
 

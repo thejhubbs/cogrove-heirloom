@@ -31,7 +31,7 @@ _INSTALLED_COMMIT = ".cache/installed-commit"
 # usually ends with its cause, so a cut keeps more of the end than the start.
 _REASON = 400
 _REASON_START = _REASON // 3
-# What the result of an update takes over from the installer's report.
+# What the result of an update or a planting takes over from the installer's report.
 _TAKEN_OVER = ("steps", "findings", "artifacts_wanted", "artifacts_error")
 
 
@@ -141,7 +141,8 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 		**_artifacts_wanted(root),
 	}
 	if not report["ok"]:
-		report["reason"] += f". After clearing the cause, retry `pycli {_PY_SCRIPT}` so this commit chooses the steps."
+		# The caller may stand in another folder.
+		report["reason"] += f'. After clearing the cause, retry `pycli -C "{root}" {_PY_SCRIPT}` so this commit chooses the steps.'
 	# Last, since an update cut off before its report has more to say.
 	if all(taken["state"] != FAILED for taken in steps):
 		py_lib_py_module.write_whole(root / _INSTALLED_COMMIT, text=commit)
@@ -181,13 +182,22 @@ def _usable_report(report: dict) -> bool:
 
 # The earlier commit knows how to start the installation, even when the
 # commit that arrived changed its steps or the arguments they take.
-def install_in_updated_grove(*, root: Path | None = None) -> dict:
+def install_in_updated_grove(result: dict, *, root: Path | None = None) -> dict:
+	before = set(version_control_py_module.uncommitted_paths(root=root))
 	report, attempt = _run("installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
-	if report is not None and _usable_report(report):
-		return report
-	if attempt["state"] == DONE:
-		attempt.update(state=FAILED, reason="the installer returned an incomplete report")
-	return {**verdict([attempt]), "findings": []}
+	if report is None or not _usable_report(report):
+		if attempt["state"] == DONE:
+			attempt.update(state=FAILED, reason="the installer returned an incomplete report")
+		report = {**verdict([attempt]), "findings": []}
+	result = {
+		**result,
+		**{key: report[key] for key in _TAKEN_OVER if key in report},
+		# Leave out unfinished work already in the folder when the step started.
+		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
+	}
+	if report["ok"]:
+		return result
+	return {**result, "ok": False, "status": "unfinished", "reason": report["reason"]}
 
 
 # An update moves the files before it installs. A merge after the noted commit
@@ -215,14 +225,4 @@ def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
 		result = grove_version_control_py_module.brought_in({**result, **arriving}, old_head=since, root=root)
 	if result["status"] == "current":
 		return result
-	before = set(version_control_py_module.uncommitted_paths(root=root))
-	arrived = install_in_updated_grove(root=root)
-	report = {
-		**result,
-		**{key: arrived[key] for key in _TAKEN_OVER if key in arrived},
-		# Leave out unfinished work already in the folder when the step started.
-		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
-	}
-	if arrived["ok"]:
-		return report
-	return {**report, "ok": False, "status": "unfinished", "reason": arrived["reason"]}
+	return install_in_updated_grove(result, root=root)

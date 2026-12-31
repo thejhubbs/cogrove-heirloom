@@ -196,23 +196,42 @@ dict
 
 ## install_in_updated_grove
 
-Start `pycli install_what_arrived_py_script` without options in `root`. The updated `@Grove` chooses the steps.
+Start `pycli install_what_arrived_py_script` without options in `root`, where the updated or new `@Grove` chooses the steps, and add its report to `result`.
+
+`steps`, `findings` and `artifacts_wanted` are as `@Install What Arrived Py Script Wrapper - Returns` gives them. `left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
+
+If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. If the call fails or its report is incomplete, the one step names the installation to retry and `findings` is empty.
 
 ### Use
 
 ```
 install_in_updated_grove(
+	<result>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
+#### result
+
+##### Description
+
+What the caller already reports of its update or planting, with `ok` and `status`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
 #### root
 
 ##### Description
 
-A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is running.
+As `install_what_arrived` takes it.
 
 ##### Type
 
@@ -223,8 +242,6 @@ Path | None
 None
 
 ### Returns
-
-The report under `@Install What Arrived Py Script Wrapper - Returns`. If the call fails or the report is incomplete, `ok` is false. The one step names the installation to retry and `findings` is empty.
 
 #### Type
 
@@ -319,9 +336,7 @@ str | None
 
 Install what an update brought in. If an earlier update was left unfinished under `@Install What Arrived - After an Update Was Cut Off`, the result becomes `brought_in` and says what arrived since the noted commit, even when this update itself was `current`.
 
-When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result with `left_changed` added, and with `steps`, `findings` and `artifacts_wanted` as `@Install What Arrived Py Script Wrapper - Returns` gives them. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other result as it is.
-
-`left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
+When `status` is `brought_in`, pass the result through `## install_in_updated_grove`. Return any other result as it is.
 
 ### Use
 

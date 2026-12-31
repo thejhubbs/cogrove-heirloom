@@ -8,6 +8,8 @@ import pytest
 import py_bootstrap
 
 import create_a_grove_py_module
+import create_a_grove_py_script
+import install_what_arrived_py_module
 import orchard_py_module
 import py_cli_py_module
 import version_control_remote_py_module
@@ -45,7 +47,8 @@ def _commit(message: str, *, root: Path) -> str:
 def _plant(source: Path | str, *, sandbox: Path, monkeypatch, run_py_script=None) -> dict:
 	if isinstance(source, Path):
 		(source / "untracked.txt").unlink(missing_ok=True)
-	monkeypatch.setattr(py_cli_py_module, "run_py_script", run_py_script or (lambda *args, **kwargs: {}))
+	installed = {"ok": True, "steps": [], "findings": []}
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", run_py_script or (lambda *args, **kwargs: installed))
 	return create_a_grove_py_module.plant(sandbox, source=source, run_move_test=False)
 
 
@@ -154,7 +157,7 @@ def test_plant_starts_from_the_commit_its_source_holds(tmp_path: Path, monkeypat
 	head = _commit("later", root=source)
 	sandbox = tmp_path / "Sandbox"
 	planted = _plant(source, sandbox=sandbox, monkeypatch=monkeypatch)
-	assert planted["commit"] == head
+	assert (planted["ok"], planted["status"], planted["commit"]) == (True, "planted", head)
 	assert "Continue in this `@AI Chat`" in planted["next"]
 	assert "`@Set Up a Grove`" in planted["next"]
 	assert "copied" not in planted
@@ -395,6 +398,18 @@ def test_plant_commits_nothing_when_the_install_changed_no_tracked_file(tmp_path
 	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch, run_py_script=fake_run_py_script)
 	assert "commit_a_writeset_py_script" not in names
 	assert _read("rev-parse", "dev", root=sandbox) == head
+
+
+def test_a_step_that_is_left_keeps_the_new_grove_and_is_said_as_after_an_update(tmp_path: Path, monkeypatch, capsys) -> None:
+	source = _make_committed_grove(tmp_path / "Base")
+	(source / "untracked.txt").unlink()
+	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="held", reason="no flour")
+	report = {**install_what_arrived_py_module.verdict([oven]), "findings": []}
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", lambda *args, **kwargs: report)
+	assert create_a_grove_py_script.main([str(tmp_path / "Sandbox"), "--source", str(source), "--no-move-test"]) == 1
+	planted = json.loads(capsys.readouterr().out)
+	assert (planted["status"], planted["steps"], planted["error"]) == ("unfinished", [oven], report["reason"])
+	assert (tmp_path / "Sandbox/tracked.txt").is_file()
 
 
 def test_plant_refuses_a_dirty_source_before_writing(tmp_path: Path) -> None:

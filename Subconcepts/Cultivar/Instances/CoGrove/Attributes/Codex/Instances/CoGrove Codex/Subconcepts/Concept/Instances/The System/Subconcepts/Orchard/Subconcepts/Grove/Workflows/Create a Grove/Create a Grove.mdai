@@ -62,7 +62,7 @@ Rename the folder, start `@Prepare an Agent` there through the caller’s launch
 
 ### What Arrived
 
-Once the folder has its name back, the new `@Grove` runs `@Install What Arrived` as it does after an update. A step that fails leaves the new `@Grove` in place, and the report gives the reason.
+Once the folder has its name back, the new `@Grove` runs `@Install What Arrived` as it does after an update. A step that fails or is held back leaves the new `@Grove` in place, and the report gives the reason.
 
 ### What Comes Next
 

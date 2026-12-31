@@ -2,7 +2,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 import py_bootstrap
@@ -256,7 +255,7 @@ def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Installs
+# Plant
 # ---------------------------------------------------------------------------
 
 def _dev_branch_ahead(grove: Path) -> int | None:
@@ -267,12 +266,7 @@ def _dev_branch_ahead(grove: Path) -> int | None:
 	return version_control_py_module.commit_count(since=staging, until=dev, root=grove)
 
 
-# ---------------------------------------------------------------------------
-# Plant
-# ---------------------------------------------------------------------------
-
 def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
-	began = time.monotonic()
 	work_grove_branch = work_grove_py_module.trial_work_grove_branch(name) if trial else work_grove_py_module.work_grove_branch(name)
 	folder = work_grove_py_module.work_grove_folder(name, root=root)
 	grove = py_lib_py_module.primary_grove_folder(root=root)
@@ -292,16 +286,15 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		if env:
 			_copy_missing(source=source / _ENV_FILE, target=folder / _ENV_FILE)
 		artifacts = _copy_artifacts(source=source, folder=folder, commit=start)
-		arrived = install_what_arrived_py_module.install_in_updated_grove(root=folder)
-		if not arrived["ok"]:
-			raise RuntimeError(arrived["reason"])
 	except (RuntimeError, OSError) as exc:
 		again = f"plant_a_work_grove_py_script {name}" + (" --trial" if trial else "")
 		raise RuntimeError(
 			f"{exc}\nThe `@Work Grove` at {folder} is half planted; {again} again finishes it."
 		) from exc
 
-	return {
+	planted = {
+		"ok": True,
+		"status": "planted",
 		"name": name,
 		"work_grove_branch": work_grove_branch,
 		"work_grove": str(folder),
@@ -312,7 +305,5 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		"dev_branch_ahead_of_staging_branch": _dev_branch_ahead(grove),
 		"env": env,
 		"artifacts": artifacts,
-		"steps": arrived["steps"],
-		"findings": arrived["findings"],
-		"seconds": round(time.monotonic() - began),
 	}
+	return install_what_arrived_py_module.install_in_updated_grove(planted, root=folder)
