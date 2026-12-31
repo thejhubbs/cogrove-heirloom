@@ -220,12 +220,17 @@ def _venv_problem(root: Path) -> str | None:
 		return refused
 	try:
 		result = subprocess.run(
-			[str(python), "-I", "-c", "import sys"],
+			[str(python), "-I", "-c", "import sys; print(*sys.version_info[:3])"],
 			capture_output=True, text=True, timeout=20,
 		)
 	except (OSError, subprocess.TimeoutExpired):
 		return refused
-	return refused if result.returncode else None
+	if result.returncode:
+		return refused
+	version = tuple(int(part) for part in result.stdout.split())
+	if py_entry.below_the_floor(version):
+		return f".venv has Python {'.'.join(result.stdout.split())}, which is older than this `@Grove` needs"
+	return None
 
 
 def _create_venv(root: Path) -> Path:

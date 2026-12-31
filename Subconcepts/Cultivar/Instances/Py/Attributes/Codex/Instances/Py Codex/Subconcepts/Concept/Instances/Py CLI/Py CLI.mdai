@@ -39,6 +39,8 @@ grove_from_commit --install-launcher
 
 Where the `@Operating System` marks its Python as externally managed, the line adds `--break-system-packages`. The install still targets the user site. From inside a `.venv`, the line installs with the Python that environment was made from.
 
+`pycli` runs on the Python that installed it. When a `@Grove` needs a newer one, install that Python on the `@Machine` first and then use the line again with it.
+
 The committed `py_entry.py` gives `python -m pip install --user` a temporary folder holding only `pyproject.toml` and `pycli_launcher.py` from that commit. The folder goes away after pip exits. The non-editable install copies just the launcher into site-packages and puts the `pycli` console script in the user scripts folder. The launcher needs only the standard library and `@Git`. It keeps no path to a `@Grove`.
 
 Check `pycli --help` from the installed `@Grove`. A call from another folder can use `pycli -C "<path>" --help`.

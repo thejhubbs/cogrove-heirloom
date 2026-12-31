@@ -294,21 +294,18 @@ def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) ->
 	assert "install_dependencies_py_script" in payload["error"]
 
 
-def test_py_entry_tells_a_python_below_the_floor_which_python_the_grove_needs() -> None:
-	said = py_entry.below_the_floor((3, 9, 6), floor_text="3.14\n")
-	assert "Python 3.9.6" in said
-	assert "Python 3.14 or newer" in said
-
-
-@pytest.mark.parametrize("version", [(3, 14, 0), (3, 15, 2), (4, 0, 0)])
-def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple) -> None:
-	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
-
-
-def test_the_python_minimum_includes_a_requested_patch() -> None:
-	assert "3.14.3 or newer" in py_entry.below_the_floor((3, 14, 1), floor_text="3.14.3\n")
-	assert not py_entry.below_the_floor((3, 14, 3), floor_text="3.14.3\n")
-	assert not py_entry.below_the_floor((3, 15, 0), floor_text="3.14.3\n")
+@pytest.mark.parametrize(("floor", "old", "new_enough"), [
+	("3.14", (3, 9, 6), [(3, 14, 0), (3, 15, 2), (4, 0, 0)]), ("3.14.3", (3, 14, 1), [(3, 14, 3), (3, 15, 0)]),
+])
+def test_only_a_python_below_the_floor_is_told_which_one_the_grove_needs(
+	tmp_path: Path, monkeypatch, floor: str, old: tuple, new_enough: list[tuple],
+) -> None:
+	monkeypatch.setattr(py_entry, "__file__", str(tmp_path / "py_entry.py"))
+	assert py_entry.below_the_floor(old) == ""
+	(tmp_path / ".python-version").write_text(f"{floor}\n", encoding="utf-8")
+	said = py_entry.below_the_floor(old)
+	assert f"Python {'.'.join(map(str, old))}," in said and f"Python {floor} or newer" in said
+	assert [py_entry.below_the_floor(version) for version in new_enough] == ["" for _ in new_enough]
 
 
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:

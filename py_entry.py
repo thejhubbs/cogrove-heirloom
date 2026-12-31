@@ -122,26 +122,26 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 			signal.signal(sig, handler)
 
 
-def below_the_floor(version: tuple, *, floor_text: str) -> str:
-	# What a Python older than the floor is told, and nothing for a Python
-	# that is new enough.
-	floor = tuple(int(part) for part in floor_text.strip().split("."))
+def below_the_floor(version: tuple) -> str:
+	# What a Python older than the floor of this commit is told, and nothing
+	# for a Python that is new enough.
+	try:
+		with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")) as held:
+			floor = tuple(int(part) for part in held.read().strip().split("."))
+	except (OSError, ValueError):
+		return ""
 	if tuple(version[:3]) >= floor:
 		return ""
 	return (
 		"this is Python {0}, and this `@Grove` needs Python {1} or newer; the `@Instance` "
-		"of the `@Operating System` of this `@Machine` says how to install one"
+		"of the `@Operating System` of this `@Machine` says how to install one, and "
+		"`@Py CLI - Install` how to run `pycli` with it"
 	).format(".".join(str(part) for part in version[:3]), ".".join(str(part) for part in floor))
 
 
 # Check the floor before importing code that needs that version of Python.
 def _refuse_an_old_python() -> None:
-	floor_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")
-	try:
-		with open(floor_file) as held:
-			said = below_the_floor(tuple(sys.version_info), floor_text=held.read())
-	except (OSError, ValueError):
-		return
+	said = below_the_floor(tuple(sys.version_info))
 	if said:
 		# As `emit_error` prints it, which is not imported yet.
 		print(json.dumps({"error": said}, indent=2))

@@ -215,6 +215,18 @@ def test_an_environment_made_in_another_folder_is_a_problem(tmp_path: Path, monk
 	assert status == "fail" and "made for another folder" in detail and "install_dependencies_py_script" in detail
 
 
+# But the shop asks for a newer Python by now than its environment was made with.
+def test_an_environment_with_a_python_below_the_minimum_is_a_problem(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(py_py_module, "_pip_problem", lambda root, **kwargs: None)
+	venv.EnvBuilder(symlinks=True).create(tmp_path / ".venv")
+	_keep(tmp_path, lock="# declared:\n")
+	assert _check("venv", root=tmp_path)[0] == "ok"
+	(tmp_path / ".python-version").write_text("91.1\n")
+	monkeypatch.setattr(py_entry, "__file__", str(tmp_path / "py_entry.py"))
+	status, detail = _check("venv", root=tmp_path)
+	assert status == "fail" and "older than this `@Grove` needs" in detail and "install_dependencies_py_script" in detail
+
+
 # But the commit holds no lock its author finished, whatever the saved file says.
 @pytest.mark.parametrize("lock", [
 	None,
