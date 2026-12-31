@@ -167,6 +167,20 @@ def test_a_gate_whose_checks_cannot_be_read_fails_in_any_tier(monkeypatch: pytes
 	assert [(finding["path"], finding["code"]) for finding in payload["findings"]] == [(_SHELF.path, "gate-unreadable")]
 
 
+# But the shelf gives its packages by a word. The desk is checked all the same.
+def test_a_check_that_names_no_package_set_fails_its_own_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+	def worded() -> list[Check]:
+		return [Check(name="spines", tier="fast", run=_gives(), packages=("python",))]
+
+	drawers = _offering(Check(name="drawers", tier="fast", run=_gives(), packages=(_PYTHON,)))
+	_gates(monkeypatch, gates={_SHELF: SimpleNamespace(checks=worded), _DESK: drawers})
+	payload = quality_gate_py_module.run(tier="fast")
+	(finding,) = payload["findings"]
+	assert (finding["path"], finding["code"]) == (_SHELF.path, "gate-unreadable")
+	assert "`packages` of 'spines' holds 'python'" in finding["message"]
+	assert [result["ok"] for result in payload["checks"]] == [False, True]
+
+
 def test_one_gate_runs_alone(monkeypatch: pytest.MonkeyPatch) -> None:
 	_gates(
 		monkeypatch,

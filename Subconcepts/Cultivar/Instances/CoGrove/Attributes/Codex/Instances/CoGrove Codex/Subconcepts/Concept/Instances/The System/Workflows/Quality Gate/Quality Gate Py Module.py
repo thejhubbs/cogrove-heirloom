@@ -104,6 +104,12 @@ class Check:
 	run: Callable[[CheckedFiles], list[Finding]]
 	packages: tuple[dependency_py_module.PackageSet, ...] = ()
 
+	def __post_init__(self) -> None:
+		# A wrong entry found here is one finding on its own gate. Found while the run holds the packages, it would end the run.
+		for entry in self.packages:
+			if not isinstance(entry, dependency_py_module.PackageSet):
+				raise TypeError(f"`packages` of {self.name!r} holds {entry!r}. `@Quality Gate Py Module Wrapper - Check` says what it takes.")
+
 
 @dataclass(frozen=True)
 class _GateInstance:
