@@ -457,8 +457,9 @@ def test_a_start_at_a_chosen_commit_takes_nothing_from_a_later_one(test_grove: P
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
+# The author's terminal starts inside the `.venv`, where pip has no user site to install into.
 @pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
-def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
+def test_the_machines_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	test_grove: Path, monkeypatch, options: list[str], status: int,
 ) -> None:
 	commit = version_control_py_module.current_commit()
@@ -468,7 +469,8 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	version_control_py_module.commit_paths(list(files), message="Replace both package files")
 	(test_grove / "setup.py").write_text("draft", encoding="utf-8")
 	(test_grove / "pycli_launcher.py").unlink()
-	monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
+	monkeypatch.setattr(sys, "_base_executable", "/machine/python3")
 	monkeypatch.setenv("PYTHONPATH", str(test_grove))
 	run = subprocess.run
 	packages = []
@@ -476,7 +478,7 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	def intercept(command, **kwargs):
 		if command[0] == "git":
 			return run(command, **kwargs)
-		assert command == [sys.executable, "-m", "pip", "install", "--user", *options, "."]
+		assert command == ["/machine/python3", "-m", "pip", "install", "--user", *options, "."]
 		assert "PYTHONPATH" not in kwargs["env"]
 		folder = Path(kwargs["cwd"])
 		packages.append(folder)
@@ -490,13 +492,10 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 	assert not (test_grove / "build").exists()
 
 
-def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path, monkeypatch) -> None:
+def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path) -> None:
 	commit = version_control_py_module.current_commit()
 	with pytest.raises(RuntimeError, match="usage"):
 		_install_launcher("--target", "somewhere", root=test_grove, commit=commit)
-	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
-	with pytest.raises(RuntimeError, match="outside any .venv"):
-		_install_launcher(root=test_grove, commit=commit)
 
 
 def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove: Path) -> None:

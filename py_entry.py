@@ -26,13 +26,16 @@ def _git(*args: str, root: Path, data: bytes | None = None) -> bytes:
 	return result.stdout
 
 
+def _machine_python() -> str:
+	# Inside a `.venv`, this is the Python that environment was made from.
+	return sys.executable if sys.prefix == sys.base_prefix else sys._base_executable
+
+
 def _install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
 	# pip builds in its source folder. Keep drafts, other build files and
 	# all build outputs apart from the two files this package needs.
 	if argv not in ([], ["--break-system-packages"]):
 		raise RuntimeError("usage: --install-launcher [--break-system-packages]")
-	if sys.prefix != sys.base_prefix:
-		raise RuntimeError("install the launcher with the Python of the machine, outside any .venv")
 	with TemporaryDirectory() as package:
 		for name in ("pyproject.toml", "pycli_launcher.py"):
 			data = _git("cat-file", "blob", f"{commit}:{name}", root=root)
@@ -40,7 +43,7 @@ def _install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
 		env = dict(os.environ)
 		env.pop("PYTHONPATH", None)
 		env.pop("PYTHONHOME", None)
-		command = [sys.executable, "-m", "pip", "install", "--user", *argv, "."]
+		command = [_machine_python(), "-m", "pip", "install", "--user", *argv, "."]
 		return subprocess.run(command, cwd=package, env=env).returncode
 
 
@@ -164,7 +167,7 @@ def _python_for(argv: list[str], *, root: Path) -> Path | None:
 	if not _runs_before_install(argv):
 		return venv_python(root)
 	# A command that can rebuild `.venv` never runs from inside one.
-	return Path(sys.executable if sys.prefix == sys.base_prefix else sys._base_executable)
+	return Path(_machine_python())
 
 
 def main(argv: list[str] | None = None) -> int:

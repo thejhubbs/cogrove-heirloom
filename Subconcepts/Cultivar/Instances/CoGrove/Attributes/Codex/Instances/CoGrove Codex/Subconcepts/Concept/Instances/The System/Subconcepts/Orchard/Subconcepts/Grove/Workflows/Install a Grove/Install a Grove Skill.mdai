@@ -42,7 +42,7 @@ Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - 
 
 ### Read the Check
 
-Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python.
+Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python.
 
 `@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
