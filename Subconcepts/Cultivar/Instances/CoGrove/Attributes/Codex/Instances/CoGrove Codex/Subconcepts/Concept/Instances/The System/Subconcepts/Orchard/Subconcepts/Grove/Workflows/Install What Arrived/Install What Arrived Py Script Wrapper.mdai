@@ -29,7 +29,7 @@ bool
 
 ## Returns
 
-JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order.
+JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order, and the line to run once the cause is cleared.
 
 Without options it also carries `install_dependencies` and `check`, or null where the step could give no usable report. Read `check.ok` to see whether the requirements are met. `findings` gives each warning and failure from `@Dependency - Inspection`. When the steps finish and a required extension is missing, the top-level `ok` is true and `check.ok` is false. An incomplete inspection fails the step.
 

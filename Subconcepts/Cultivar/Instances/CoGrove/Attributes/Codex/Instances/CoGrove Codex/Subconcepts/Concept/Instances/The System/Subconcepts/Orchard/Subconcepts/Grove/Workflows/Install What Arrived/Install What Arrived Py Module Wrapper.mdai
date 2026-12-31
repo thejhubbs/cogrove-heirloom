@@ -200,7 +200,7 @@ Start `pycli install_what_arrived_py_script` without options in `root`, where th
 
 `steps`, `findings` and `artifacts_wanted` are as `@Install What Arrived Py Script Wrapper - Returns` gives them. `left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
 
-If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. If the call fails or its report is incomplete, the one step names the installation to retry and `findings` is empty.
+If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` is as `## verdict` gives it. If the call fails or its report is incomplete, the installation itself is the one step and `findings` is empty.
 
 ### Use
 
@@ -251,13 +251,14 @@ dict
 
 ## verdict
 
-`ok` and `steps` of a list of steps, with `reason` where one is `FAILED` or `HELD`.
+`ok` and `steps` of a list of steps. Where one is `FAILED` or `HELD`, `reason` names each of them in order and the line to run once the cause is cleared.
 
 ### Use
 
 ```
 verdict(
-	<steps>
+	<steps>,
+	root=<root>
 )
 ```
 
@@ -272,6 +273,20 @@ verdict(
 ##### Type
 
 list[dict]
+
+#### root
+
+##### Description
+
+The `@Folder` the line names, as `install_what_arrived` takes it.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 

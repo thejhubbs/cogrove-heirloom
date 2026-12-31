@@ -114,7 +114,7 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 	# Each step runs in a process of its own: an install that rebuilds `.venv` can
 	# be rebuilding the one this process runs in, and what follows it has to read
 	# the code that arrived.
-	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
+	root = root or py_bootstrap.GROVE_FOLDER_ROOT
 	commit = py_lib_py_module.CommittedFiles(root=root).commit
 	installed, dependencies = _run("dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
@@ -134,27 +134,30 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 			check.update(state=FAILED, reason=str(exc))
 	steps = [dependencies, *concepts, check]
 	report = {
-		**verdict(steps),
+		**verdict(steps, root=root),
 		"install_dependencies": installed,
 		"check": checked,
 		"findings": findings,
 		**_artifacts_wanted(root),
 	}
-	if not report["ok"]:
-		# The caller may stand in another folder.
-		report["reason"] += f'. After clearing the cause, retry `pycli -C "{root}" {_PY_SCRIPT}` so this commit chooses the steps.'
 	# Last, since an update cut off before its report has more to say.
 	if all(taken["state"] != FAILED for taken in steps):
 		py_lib_py_module.write_whole(root / _INSTALLED_COMMIT, text=commit)
 	return report
 
 
-def verdict(steps: list[dict]) -> dict:
+def verdict(steps: list[dict], *, root: Path | None = None) -> dict:
 	left = [taken for taken in steps if taken["state"] in _LEFT]
 	if not left:
 		return {"ok": True, "steps": steps}
 	each = "; ".join(f"`{taken['command_line']}` ({taken['reason']})" for taken in left)
-	return {"ok": False, "steps": steps, "reason": f"What arrived is in and stays, and this is left, in this order: {each}"}
+	# Whoever reads the reason may stand in another folder.
+	whole = f'`pycli -C "{root or py_bootstrap.GROVE_FOLDER_ROOT}" {_PY_SCRIPT}`'
+	reason = (
+		f"What arrived is in and stays, and this is left, in this order: {each}. "
+		f"After clearing the cause, run {whole} to take what is still left."
+	)
+	return {"ok": False, "steps": steps, "reason": reason}
 
 
 def _run(name: str, *, py_script: str, root: Path, args: tuple[str, ...] = ()) -> tuple[dict | None, dict]:
@@ -188,7 +191,7 @@ def install_in_updated_grove(result: dict, *, root: Path | None = None) -> dict:
 	if report is None or not _usable_report(report):
 		if attempt["state"] == DONE:
 			attempt.update(state=FAILED, reason="the installer returned an incomplete report")
-		report = {**verdict([attempt]), "findings": []}
+		report = {**verdict([attempt], root=root), "findings": []}
 	result = {
 		**result,
 		**{key: report[key] for key in _TAKEN_OVER if key in report},
