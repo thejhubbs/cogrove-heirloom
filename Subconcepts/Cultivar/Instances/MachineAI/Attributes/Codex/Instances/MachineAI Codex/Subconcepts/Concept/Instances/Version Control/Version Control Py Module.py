@@ -61,12 +61,12 @@ def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> 
 
 def commits(
 	*, since: str | None, until: str, integrations_only: bool = False, root: Path | None = None
-) -> list[tuple[str, str]]:
+) -> list[dict]:
 	options = ["--first-parent", "--merges"] if integrations_only else []
 	span = until if since is None else f"{since}..{until}"
 	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *options, span, "--", root=root)
 	parts = listed.removesuffix("\0").split("\0") if listed else []
-	return list(zip(parts[::2], parts[1::2], strict=True))
+	return [{"commit": commit, "title": title} for commit, title in zip(parts[::2], parts[1::2], strict=True)]
 
 
 def commit_count(*, since: str, until: str, root: Path | None = None) -> int:

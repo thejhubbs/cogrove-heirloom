@@ -34,7 +34,7 @@ def make_a_landing(
 		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
 		"staging_branch": staging_branch,
 		"head": head,
-		"waiting": _waiting(staging_branch=staging_branch, head=head),
+		"waiting": version_control_py_module.commits(since=staging_branch, until=head),
 	}
 	if work_grove_py_module.is_trial_work_grove_branch(base["version_control_branch"]):
 		return py_lib_py_module.refused(
@@ -384,10 +384,3 @@ def _in_the_way(base: dict) -> dict | None:
 def _count(base: dict) -> str:
 	count = len(base["waiting"])
 	return f"{count} commit{'' if count == 1 else 's'}"
-
-
-def _waiting(*, staging_branch: str, head: str) -> list[dict]:
-	return [
-		{"sha": commit, "subject": title}
-		for commit, title in version_control_py_module.commits(since=staging_branch, until=head)
-	]

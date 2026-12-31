@@ -163,10 +163,7 @@ def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
 	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	if staging is None:
 		raise RuntimeError("The `@Staging Branch` is missing")
-	return [
-		{"sha": held, "subject": title}
-		for held, title in version_control_py_module.commits(since=staging, until=commit, root=grove)
-	]
+	return version_control_py_module.commits(since=staging, until=commit, root=grove)
 
 
 # ---------------------------------------------------------------------------

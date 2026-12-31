@@ -83,7 +83,7 @@ str
 
 ### History
 
-With only `--path` the result is `{"path": <path>, "history": [{"commit", "date", "message"}, ...]}`, newest first.
+With only `--path` the result is `{"path": <path>, "history": [{"commit", "date", "title"}, ...]}`, newest first.
 
 ### List
 

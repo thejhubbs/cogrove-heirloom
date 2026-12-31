@@ -78,7 +78,7 @@ The `@Heirloom` has local commits missing from the remote, changes to tracked fi
 
 #### Keys
 
-`commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
+`commits` lists the `commit` and `title` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
 
 ### busy
 

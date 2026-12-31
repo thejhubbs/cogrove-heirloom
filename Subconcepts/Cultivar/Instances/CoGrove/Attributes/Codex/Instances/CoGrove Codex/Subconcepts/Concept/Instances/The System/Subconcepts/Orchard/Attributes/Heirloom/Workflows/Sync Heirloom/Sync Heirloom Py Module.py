@@ -137,18 +137,13 @@ def _elsewhere() -> dict | None:
 def _not_as_cloned(base: dict) -> dict | None:
 	heirloom_channel, head, remote = base["version_control_branch"], base["head"], base["commit"]
 	changed = version_control_py_module.uncommitted_paths(tracked_only=True)
-	commits = []
-	if not version_control_py_module.is_ancestor(ancestor=head, descendant=remote):
-		commits = [
-			{"commit": commit, "name": title}
-			for commit, title in version_control_py_module.commits(since=remote, until=head)
-		]
+	commits = version_control_py_module.commits(since=remote, until=head)
 	merge_open = version_control_py_module.merge_in_progress()
 	if not (changed or commits or merge_open):
 		return None
 	found = []
 	if commits:
-		titles = [f"{commit['commit'][:8]} \"{commit['name']}\"" for commit in commits]
+		titles = [f"{commit['commit'][:8]} \"{commit['title']}\"" for commit in commits]
 		found.append(
 			f"`{heirloom_channel}` holds {_count(len(commits), noun='commit')} the official remote lacks: "
 			f"{_named(titles)}."

@@ -160,7 +160,7 @@ def test_a_commit_the_remote_lacks_is_refused_by_commit_and_nothing_moves(
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
 	assert (result["ok"], result["status"]) == (False, "not_as_cloned")
-	assert result["commits"] == [{"commit": made, "name": "Work made in the Heirloom"}]
+	assert result["commits"] == [{"commit": made, "title": "Work made in the Heirloom"}]
 	assert made[:8] in result["reason"] and "Work made in the Heirloom" in result["reason"]
 	# Never merged, rebased or forced: the `@Heirloom - Channel` is where `@The User` left it.
 	assert _head(orchard.heirloom) == made

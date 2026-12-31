@@ -135,7 +135,7 @@ def test_a_landing_from_the_dev_branch_is_a_merge_commit_on_the_staging_branch(g
 	assert result["status"] == "landed"
 	assert result["ok"] is True
 	assert result["name"] == _NAME
-	assert [c["subject"] for c in result["waiting"]] == ["write b.txt", "write a.txt"]
+	assert [commit["title"] for commit in result["waiting"]] == ["write b.txt", "write a.txt"]
 	landing = _head(grove, ref="staging")
 	assert result["staging_branch"] == landing
 	# Its parents are the `@Staging Branch` as it stood and the `@Staging Changeset`, in that order.

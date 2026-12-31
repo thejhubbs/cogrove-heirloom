@@ -260,7 +260,7 @@ def test_history_and_restore_reach_the_packages_before_the_move(grove: Path, fol
 	path = Path(_NOTE).parent.as_posix() if folder else _NOTE
 	assert [entry["commit"] for entry in artifact_history_py_module.log(path)] == [after, first]
 	artifact_history_py_module.restore(path, commit="HEAD^")
-	assert artifact_history_py_module.log(path)[0]["message"] == f"Restore {path} from {first[:12]}"
+	assert artifact_history_py_module.log(path)[0]["title"] == f"Restore {path} from {first[:12]}"
 	assert note.read_text(encoding="utf-8") == "before"
 	assert not old.exists()
 	assert extra.exists() == (not folder)
@@ -310,8 +310,8 @@ def test_log_lists_the_commits_of_one_path(grove: Path) -> None:
 	artifact_history_py_module.commit_paths([_NOTE, _OTHER], message="first")
 	note.write_text("edited", encoding="utf-8")
 	artifact_history_py_module.commit_paths([_NOTE], message="edit")
-	assert [entry["message"] for entry in artifact_history_py_module.log(_NOTE)] == ["edit", "first"]
-	assert [entry["message"] for entry in artifact_history_py_module.log(_OTHER)] == ["first"]
+	assert [entry["title"] for entry in artifact_history_py_module.log(_NOTE)] == ["edit", "first"]
+	assert [entry["title"] for entry in artifact_history_py_module.log(_OTHER)] == ["first"]
 
 
 def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:

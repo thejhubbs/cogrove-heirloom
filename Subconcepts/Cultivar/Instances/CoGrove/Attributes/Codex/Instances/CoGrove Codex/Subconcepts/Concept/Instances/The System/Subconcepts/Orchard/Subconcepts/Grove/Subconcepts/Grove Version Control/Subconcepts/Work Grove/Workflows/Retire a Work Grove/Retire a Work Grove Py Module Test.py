@@ -132,7 +132,7 @@ def test_a_commit_the_staging_branch_lacks_is_refused(grove: Path) -> None:
 	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
 
 	assert result["status"] == "not_landed"
-	assert [commit["subject"] for commit in result["commits"]] == [f"add {_KEPT}/Book.mdai"]
+	assert [commit["title"] for commit in result["commits"]] == [f"add {_KEPT}/Book.mdai"]
 	assert _work_grove(grove).is_dir()
 	assert _git("branch", "--list", "work/alpha", root=grove)
 

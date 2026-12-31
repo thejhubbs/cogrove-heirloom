@@ -409,11 +409,7 @@ def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_
 
 def log(path: str, *, root: Path | None = None) -> list[dict]:
 	rel = _artifact_path(path)
-	history = _opened_for_a_reader(root=root)
-	return [
-		{"commit": commit, "date": date, "message": subject}
-		for commit, date, subject in history.log([rel, rel.removeprefix("Subconcepts/")])
-	]
+	return _opened_for_a_reader(root=root).log([rel, rel.removeprefix("Subconcepts/")])
 
 
 def restore(path: str, *, commit: str, root: Path | None = None) -> str:

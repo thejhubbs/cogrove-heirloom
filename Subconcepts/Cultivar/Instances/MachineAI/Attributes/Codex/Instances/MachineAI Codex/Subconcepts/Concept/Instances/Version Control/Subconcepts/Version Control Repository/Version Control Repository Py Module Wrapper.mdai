@@ -462,7 +462,7 @@ str | None
 
 ### log
 
-The id, date and title of each commit that changed any of the paths, newest first.
+Each commit that changed any of the paths, newest first, as `commit`, `date` and `title`.
 
 #### Use
 
@@ -488,7 +488,7 @@ list[str]
 
 ##### Type
 
-list[tuple[str, str, str]]
+list[dict]
 
 ### restore
 

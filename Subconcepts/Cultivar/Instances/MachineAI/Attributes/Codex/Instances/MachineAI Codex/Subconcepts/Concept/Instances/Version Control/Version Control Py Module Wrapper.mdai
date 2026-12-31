@@ -252,7 +252,7 @@ bool
 
 ## commits
 
-The commits held at `until` and absent at `since`, newest first, each by id and title.
+The commits held at `until` and absent at `since`, newest first, each as `commit` and `title`.
 
 ### Use
 
@@ -315,7 +315,7 @@ None
 
 #### Type
 
-list[tuple[str, str]]
+list[dict]
 
 ---
 

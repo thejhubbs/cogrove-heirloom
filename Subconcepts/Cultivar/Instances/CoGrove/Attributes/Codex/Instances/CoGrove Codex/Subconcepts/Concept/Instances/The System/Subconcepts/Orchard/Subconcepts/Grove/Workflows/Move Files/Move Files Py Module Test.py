@@ -323,8 +323,8 @@ def test_the_commit_holds_the_rename_and_each_file_it_rewrote(renamed_shop: Path
 	commit = the_rename["committed"]
 	root = _grove(renamed_shop)
 	history = version_control_py_module.commits(since=None, until=commit, root=root)
-	assert history[0] == (commit, "@Move Files: @Assemble a Fancy Gadget")
-	held = version_control_py_module.changed_paths(old=history[1][0], new=commit, root=root)
+	assert history[0] == {"commit": commit, "title": "@Move Files: @Assemble a Fancy Gadget"}
+	held = version_control_py_module.changed_paths(old=history[1]["commit"], new=commit, root=root)
 	assert _in_the_shop(held) == sorted([_BUILD, _ASSEMBLE, *_NAME_THE_WORKFLOW])
 
 
@@ -399,7 +399,7 @@ def test_a_rename_that_changes_only_case_is_a_rename(fresh_shop: Path) -> None:
 	# The rename took two commits, by way of a name that differs by more than case.
 	root = _grove(fresh_shop)
 	head = version_control_py_module.current_commit(root=root)
-	assert [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)[:2]] == [
+	assert [commit["title"] for commit in version_control_py_module.commits(since=None, until=head, root=root)[:2]] == [
 		"@Move Files: @FAQ",
 		"@Move Files, first half: @Faq",
 	]
@@ -1126,8 +1126,8 @@ def _in_the_shop(paths: Iterable[str]) -> list[str]:
 def _last_commit(shop: Path) -> str:
 	root = _grove(shop)
 	head = version_control_py_module.current_commit(root=root)
-	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
-	return f"{head} {title}\n"
+	last = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{last['commit']} {last['title']}\n"
 
 
 # Nothing remains uncommitted once a move has committed all it did.

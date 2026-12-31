@@ -500,7 +500,7 @@ str | None
 
 ## log
 
-Each commit of `@Artifact History` that changed `path`, newest first, as `commit`, `date` and `message`. Give the current path to include commits from before the move to `Subconcepts/Cultivar/Instances/`.
+Each commit of `@Artifact History` that changed `path`, newest first, as `commit`, `date` and `title`. Give the current path to include commits from before the move to `Subconcepts/Cultivar/Instances/`.
 
 ### Use
 

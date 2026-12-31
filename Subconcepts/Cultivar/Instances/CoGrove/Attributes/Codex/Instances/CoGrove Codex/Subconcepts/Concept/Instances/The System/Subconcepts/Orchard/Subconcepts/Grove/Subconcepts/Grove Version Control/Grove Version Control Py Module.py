@@ -37,12 +37,7 @@ def staging_branch_commit() -> str | None:
 
 
 def landings(*, since: str | None, until: str, root: Path | None = None) -> list[dict]:
-	return [
-		{"commit": commit, "title": title}
-		for commit, title in version_control_py_module.commits(
-			since=since, until=until, integrations_only=True, root=root
-		)
-	]
+	return version_control_py_module.commits(since=since, until=until, integrations_only=True, root=root)
 
 
 def arriving(commit: str, *, head: str, root: Path | None = None) -> dict:
