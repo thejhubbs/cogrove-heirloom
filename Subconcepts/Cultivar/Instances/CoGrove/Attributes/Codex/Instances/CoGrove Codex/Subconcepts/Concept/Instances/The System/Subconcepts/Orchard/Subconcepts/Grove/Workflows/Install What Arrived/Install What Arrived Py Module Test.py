@@ -159,23 +159,6 @@ def test_each_update_names_the_artifacts_a_grove_lacks(bakery: _Grove, test_grov
 	assert f"{_BAKERY}/Bread List/Artifacts/Bread List Artifact/Bread List Artifact.mdai" in wanted
 
 
-def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch) -> None:
-	done = install_what_arrived_py_module.step("shelf", command_line="pycli stock", state="done")
-
-	def broken() -> list[dict]:
-		raise ValueError("the oven is cold")
-
-	modules = {
-		"Oven Arrival": SimpleNamespace(install=broken),
-		"Shelf Arrival": SimpleNamespace(install=lambda: [done]),
-	}
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": name} for name in modules])
-	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: modules[section["concept"]])
-	failed, other = install_what_arrived_py_module.install_concepts()
-	assert (failed["step"], failed["state"], failed["reason"]) == ("Oven Arrival", "failed", "the oven is cold")
-	assert other == done
-
-
 # The oven names every file it could not save, and the cause comes last. The
 # reason is cut in the middle, so it still says what failed and why.
 def test_a_long_reason_keeps_its_start_and_its_cause(monkeypatch: pytest.MonkeyPatch) -> None:

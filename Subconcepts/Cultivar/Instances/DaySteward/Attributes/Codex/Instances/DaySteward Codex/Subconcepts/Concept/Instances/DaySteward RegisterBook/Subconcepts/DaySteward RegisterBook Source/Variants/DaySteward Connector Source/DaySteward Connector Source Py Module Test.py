@@ -226,7 +226,7 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	monkeypatch.setattr(connectors, "_connectors_address", lambda *, preference: "settings")
 	monkeypatch.setattr(connectors, "_connectors_on", lambda *, preference: set())
 	for remaining in ([first, second], [second], []):
-		status, detail = connectors.check_connectors(aic_py_module._declared_connectors(test_grove))
+		status, detail = need.check(need.read())
 		assert status == ("fail" if remaining else "ok")
 		for path in (first, second):
 			assert (path.relative_to(test_grove).as_posix() in detail) == (path in remaining)

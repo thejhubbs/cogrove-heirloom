@@ -125,38 +125,32 @@ def test_only_the_default_connection_serves_the_schedule(tmp_path: Path, monkeyp
 		assert "Gmail (Alpha.mdai, Beta.mdai)" in detail and "Claude Code Harness settings" in detail
 
 
-def test_without_a_default_the_check_warns_only_if_a_source_needs_it(tmp_path: Path, monkeypatch) -> None:
+def test_without_a_default_the_check_warns_only_if_a_source_needs_it(monkeypatch) -> None:
 	def missing():
 		raise harness.CodingAgentHarnessError("Add ## Default")
 	monkeypatch.setattr(connector, "instance_path", missing)
-	assert connector.check_connectors(aic_py_module._declared_connectors(tmp_path))[0] == "ok"
-	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
-	status, detail = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
+	assert connector.check_connectors({})[0] == "ok"
+	status, detail = connector.check_connectors({"Gmail": ["Alpha.mdai"]})
 	assert status == "warn" and "Default" in detail
 
 
-def test_connectors_fail_for_each_missing_connection(tmp_path: Path, monkeypatch) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
-	assert result[1] == "nothing declared under `@AIC - Connectors`"
-	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
+def test_connectors_fail_for_each_missing_connection(monkeypatch) -> None:
+	assert connector.check_connectors({})[1] == "nothing declared under `@AIC - Connectors`"
+	declared = {name: ["Alpha.mdai"] for name in ("Gmail", "Google Calendar", "Google Docs")}
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
-	assert result == (
+	assert connector.check_connectors(declared) == (
 		"fail",
 		f"not turned on and connected in Default Harness: Google Docs (Alpha.mdai); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
-	assert result == ("ok", "Gmail, Google Calendar, Google Docs")
+	assert connector.check_connectors(declared) == ("ok", "Gmail, Google Calendar, Google Docs")
 
 
-def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
-	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
+def test_connectors_warn_where_the_harness_cannot_be_asked(monkeypatch) -> None:
 	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
-	assert result[0] == "warn"
-	assert result[1].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
+	status, detail = connector.check_connectors({"Gmail": ["Alpha.mdai"]})
+	assert status == "warn"
+	assert detail.endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 
 
 # ---------------------------------------------------------------------------

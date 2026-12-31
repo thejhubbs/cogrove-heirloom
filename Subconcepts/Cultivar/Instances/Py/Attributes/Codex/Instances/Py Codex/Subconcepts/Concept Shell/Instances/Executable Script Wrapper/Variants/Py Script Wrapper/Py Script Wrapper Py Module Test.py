@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import py_cli_py_module
+import py_lib_py_module
 import py_script_wrapper_py_module
 
 
@@ -169,10 +169,12 @@ def test_non_literal_default_is_refused(tmp_path: Path) -> None:
 def test_every_dispatchable_executable_wrapper_builds_a_parser(capsys) -> None:
 	# `--help` builds the whole parser, evaluating every Type and Default,
 	# then exits 0 before any required argument is checked.
-	for py_cli_command in py_cli_py_module._discover_py_cli_commands():
+	executables = [
+		path for path in py_lib_py_module.listed_files() if path.name.endswith((" Py Script.py", " Py Service.py"))
+	]
+	assert executables
+	for path in executables:
 		with pytest.raises(SystemExit) as exit_info:
-			py_script_wrapper_py_module.pycli_parser(
-				file=str(py_cli_command.path), argv=["--help"]
-			)
-		assert exit_info.value.code == 0, py_cli_command.concept
+			py_script_wrapper_py_module.pycli_parser(file=str(path), argv=["--help"])
+		assert exit_info.value.code == 0, path.stem
 	capsys.readouterr()
