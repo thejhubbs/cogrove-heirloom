@@ -637,7 +637,7 @@ def test_a_sign_in_held_in_the_remote_address_stays_out_of_the_report(
 	def run(command_line, **kwargs):
 		if "fetch" in command_line:
 			return subprocess.CompletedProcess(
-				command_line, 128, stdout="", stderr="fatal: unable to access 'https://me:s3cret@host.invalid/grove.git/': Could not resolve host: host.invalid\n"
+				command_line, 128, stdout=b"", stderr=b"fatal: unable to access 'https://me:s3cret@host.invalid/grove.git/': Could not resolve host: host.invalid\n"
 			)
 		return real_run(command_line, **kwargs)
 

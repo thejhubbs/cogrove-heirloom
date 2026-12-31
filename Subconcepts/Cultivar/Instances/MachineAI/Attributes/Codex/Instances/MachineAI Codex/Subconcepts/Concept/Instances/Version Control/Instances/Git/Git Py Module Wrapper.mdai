@@ -22,6 +22,8 @@ Run `git` and return what it answered, whatever its exit code.
 run(
 	<args>...,
 	stdin_text=<stdin_text>,
+	env=<env>,
+	seconds=<seconds>,
 	root=<root>
 )
 ```
@@ -56,6 +58,34 @@ str | None
 
 None
 
+#### env
+
+##### Description
+
+Environment variables to add for this call alone.
+
+##### Type
+
+dict[str, str] | None
+
+##### Default
+
+None
+
+#### seconds
+
+##### Description
+
+How long to wait for an answer. Omit it to wait until `git` is done.
+
+##### Type
+
+int | None
+
+##### Default
+
+None
+
 #### root
 
 ##### Type
@@ -74,7 +104,7 @@ subprocess.CompletedProcess[str]
 
 ### Raises
 
-`RuntimeError` when `git` cannot start.
+`RuntimeError` when `git` cannot start or takes longer than `seconds`.
 
 ---
 
@@ -436,130 +466,6 @@ str
 ### Raises
 
 `ValueError` when git would refuse the name.
-
----
-
-## exchange
-
-Run a `git` `@Command - Line` that reaches a `@Version Control Remote` and return what it printed. Nobody is asked for a sign-in.
-
-### Use
-
-```
-exchange(
-	<args>...,
-	access=<access>,
-	seconds=<seconds>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### args
-
-##### Description
-
-The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
-
-##### Positional
-
-##### Repeatable
-
-##### Type
-
-str
-
-#### access
-
-##### Description
-
-A `@Version Control Remote Py Module Wrapper - Access` to use for this request only.
-
-##### Type
-
-Access | None
-
-##### Default
-
-None
-
-#### seconds
-
-##### Description
-
-How long to wait for an answer.
-
-##### Type
-
-int
-
-##### Default
-
-60
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`RuntimeError` with the reason in one line, free of any sign-in, when the exchange fails or takes longer than `seconds`.
-
----
-
-## without_sign_in
-
-Scrub the login in an address, the password and the encoded credentials from a report.
-
-### Use
-
-```
-without_sign_in(
-	<text>,
-	access=<access>
-)
-```
-
-### Arguments Table
-
-#### text
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### access
-
-##### Type
-
-Access | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
 
 ---
 

@@ -1,3 +1,4 @@
+import base64
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,6 +10,7 @@ import version_control_py_module
 REMOTE_NAME = "origin"
 UPSTREAM_NAME = "upstream"
 _SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
+_SIGN_IN = re.compile(r"://[^/\s]+@")
 
 
 # ---------------------------------------------------------------------------
@@ -41,7 +43,16 @@ class Access:
 
 
 def without_sign_in(text: str, *, access: Access | None = None) -> str:
-	return git_py_module.without_sign_in(text, access=access)
+	if access is not None:
+		for secret in (_basic(access), access.password):
+			if secret:
+				text = text.replace(secret, "<token>")
+	# An address can carry a sign-in, which is kept out of every report.
+	return _SIGN_IN.sub("://", text)
+
+
+def _basic(access: Access) -> str:
+	return base64.b64encode(f"{access.username}:{access.password}".encode()).decode("ascii")
 
 
 def display_address(address: str, *, abbreviate: bool = True) -> str:
@@ -78,6 +89,38 @@ def local_source(address: str) -> Path | None:
 
 
 # ---------------------------------------------------------------------------
+# Reaching a `@Version Control Remote`
+# ---------------------------------------------------------------------------
+
+def _exchange(*args: str, access: Access | None = None, seconds: int = 60, root: Path | None = None) -> str:
+	env = {"GIT_TERMINAL_PROMPT": "0"}
+	if access is not None:
+		# The sign-in belongs to this one repository, for this call alone.
+		# No prompt, saved credentials or secret on the command line.
+		env.update({
+			"GIT_CONFIG_COUNT": "2",
+			"GIT_CONFIG_KEY_0": f"http.{access.address}.extraheader",
+			"GIT_CONFIG_VALUE_0": f"Authorization: Basic {_basic(access)}",
+			"GIT_CONFIG_KEY_1": "credential.helper",
+			"GIT_CONFIG_VALUE_1": "",
+		})
+	# An empty stdin leaves nothing to wait for.
+	result = git_py_module.run(*args, stdin_text="", env=env, seconds=seconds, root=root)
+	if result.returncode:
+		said = _refusal(without_sign_in(result.stderr or result.stdout, access=access))
+		raise RuntimeError(said or f"git {args[0]} exited {result.returncode}")
+	return result.stdout
+
+
+def _refusal(output: str) -> str:
+	# Git says why on the line it marks, and follows it with advice.
+	lines = [line.strip() for line in output.splitlines() if line.strip()]
+	marked = [line for line in lines if line.startswith(("fatal:", "error:", "!", "remote:"))]
+	said = " ".join(marked or lines[:1])
+	return " ".join(said.split())[:500]
+
+
+# ---------------------------------------------------------------------------
 # What a `@Version Control Remote` holds
 # ---------------------------------------------------------------------------
 
@@ -89,7 +132,7 @@ class RemoteNames:
 
 def remote_names(*, access: Access | None = None, root: Path | None = None) -> RemoteNames:
 	target = access.address if access else REMOTE_NAME
-	listed = git_py_module.exchange("ls-remote", "--refs", target, access=access, root=root)
+	listed = _exchange("ls-remote", "--refs", target, access=access, root=root)
 	held = {}
 	for line in listed.splitlines():
 		value, ref = line.split("\t", 1)
@@ -103,7 +146,7 @@ def remote_names(*, access: Access | None = None, root: Path | None = None) -> R
 def remote_branch_commit(name: str, *, seconds: int = 60, root: Path | None = None) -> str:
 	ref = git_py_module.ref("heads", name=name, root=root)
 	tracking = f"refs/remotes/{REMOTE_NAME}/{name}"
-	git_py_module.exchange("fetch", REMOTE_NAME, f"{ref}:{tracking}", seconds=seconds, root=root)
+	_exchange("fetch", REMOTE_NAME, f"{ref}:{tracking}", seconds=seconds, root=root)
 	commit = version_control_py_module.commit_of(tracking, root=root)
 	if commit is None:
 		raise RuntimeError(f"The remote gave no commit for `{name}`.")
@@ -112,12 +155,12 @@ def remote_branch_commit(name: str, *, seconds: int = 60, root: Path | None = No
 
 def source_commit(source: str, *, root: Path | None = None) -> str:
 	# Asking about a separate history takes no tag or branch name into this one.
-	listed = git_py_module.exchange("ls-remote", "--", source, "HEAD", root=root)
+	listed = _exchange("ls-remote", "--", source, "HEAD", root=root)
 	commit = next(iter(listed.split()), None)
 	if commit is None:
 		raise RuntimeError(f"{repository_name(source)} holds no commit.")
 	if version_control_py_module.commit_of(commit, root=root) is None:
-		git_py_module.exchange("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--", source, "HEAD", root=root)
+		_exchange("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--", source, "HEAD", root=root)
 		if version_control_py_module.commit_of(commit, root=root) is None:
 			raise RuntimeError(f"{repository_name(source)} moved while it was read. Run again.")
 	return commit
@@ -147,7 +190,7 @@ def push(
 	# No default push or inherited push.followTags can send unrequested work.
 	if specs:
 		target = access.address if access else REMOTE_NAME
-		git_py_module.exchange(
+		_exchange(
 			"push", "--no-follow-tags", "--", target, *specs, access=access, seconds=seconds, root=root
 		)
 
@@ -162,4 +205,4 @@ def follow_branch(
 		ref = git_py_module.ref("tags", name=tag, root=root)
 		specs.append(f"{ref}:{ref}")
 	target = access.address if access else REMOTE_NAME
-	git_py_module.exchange("fetch", target, *specs, access=access, seconds=120, root=root)
+	_exchange("fetch", target, *specs, access=access, seconds=120, root=root)
