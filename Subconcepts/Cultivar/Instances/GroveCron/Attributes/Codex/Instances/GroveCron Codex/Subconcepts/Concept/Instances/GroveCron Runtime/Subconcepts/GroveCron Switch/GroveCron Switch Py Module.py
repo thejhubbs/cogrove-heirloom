@@ -3,6 +3,7 @@ from pathlib import Path
 import py_bootstrap
 
 import operating_system_timer_py_module
+import py_cli_py_module
 import py_lib_py_module
 
 _TICK_PY_SCRIPT = "grovecron_tick_py_script"
@@ -35,15 +36,11 @@ def set_switch(*, on: bool, root: Path | None = None) -> dict:
 	root = Path(root or py_bootstrap.GROVE_FOLDER_ROOT).resolve()
 	if on:
 		_require_primary_grove(root)
-		python = root / ".venv/bin/python"
-		launcher = root / ".venv/bin/pycli_launcher.py"
-		for path in (python, launcher):
-			if not path.is_file():
-				raise ValueError(f"{path} not found. Run install_dependencies_py_script.")
+		launcher = root / py_cli_py_module.LOCAL_LAUNCHER
+		if not launcher.is_file():
+			raise ValueError(f"{launcher} not found. Run install_dependencies_py_script.")
 		operating_system_timer_py_module.turn_timer_on(
-			_timer_name(root),
-			folder=root,
-			command_line=[str(python), "-I", str(launcher), _TICK_PY_SCRIPT],
+			_timer_name(root), folder=root, command_line=[*py_cli_py_module.LOCAL_PYCLI, _TICK_PY_SCRIPT],
 		)
 	else:
 		operating_system_timer_py_module.turn_timer_off(_timer_name(root))

@@ -9,6 +9,8 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import py_entry
+
 import command_py_module
 import dependency_py_module
 from dependency_py_module import DependencyError, committed, replacing
@@ -38,7 +40,6 @@ _PIP_BOUND = re.compile(
 	rf"(?:(?:<=|>=|<|>|~=){_PIP_VERSION}|!=(?:{_PIP_RELEASE}\.\*|{_PIP_VERSION}(?:\+[\w.-]+)?))",
 	re.IGNORECASE,
 )
-_LOCAL_LAUNCHER = f".venv/bin/{py_cli_py_module.LAUNCHER}"
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
 _VENV_MODULE = "ensurepip"
@@ -169,12 +170,6 @@ def _write_lock(folder: Path, *, tokens: list[str], freeze: str) -> None:
 # Virtualenv
 # ---------------------------------------------------------------------------
 
-def _venv_python(root: Path) -> Path | None:
-	# Same path as `py_entry.py`.
-	candidate = root / ".venv/bin/python"
-	return candidate if candidate.is_file() else None
-
-
 def _cfg_value(root: Path, *, key: str) -> str | None:
 	cfg = root / ".venv/pyvenv.cfg"
 	if not cfg.is_file():
@@ -213,7 +208,7 @@ def _running_in_venv(root: Path) -> bool:
 
 
 def _venv_usable(root: Path) -> bool:
-	python = _venv_python(root)
+	python = py_entry.venv_python(root)
 	if python is None:
 		return False
 	home = _cfg_value(root, key="home")
@@ -247,7 +242,7 @@ def _create_venv(root: Path) -> Path:
 	if result.returncode != 0:
 		detail = (result.stderr or result.stdout or "python -m venv failed").strip()
 		raise DependencyError(detail)
-	python = _venv_python(root)
+	python = py_entry.venv_python(root)
 	if python is None:
 		raise DependencyError("venv created but its Python is missing")
 	return python
@@ -258,7 +253,6 @@ def _pip_env(root: Path) -> dict[str, str]:
 	env = dict(os.environ)
 	env.pop("PIP_USER", None)
 	env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
-	env["PYTHONUTF8"] = "1"
 	env["VIRTUAL_ENV"] = str((root / ".venv").resolve())
 	return env
 
@@ -317,7 +311,7 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 
 
 def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[dependency_py_module.Requirement]) -> str | None:
-	python = _venv_python(root)
+	python = py_entry.venv_python(root)
 	if python is None or not _venv_usable(root):
 		reason = "no .venv" if python is None else ".venv Python will not start"
 		required = ", ".join(
@@ -384,7 +378,7 @@ def _install_python(root: Path, *, pins: dict[str, str], declarations: list[depe
 def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 	# A timer or service can start while this install runs, long after the
 	# call that set it up has gone. Replace the whole file in one step.
-	launcher = source.root / _LOCAL_LAUNCHER
+	launcher = source.root / py_cli_py_module.LOCAL_LAUNCHER
 	data = source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8")
 	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
 		return []
@@ -392,7 +386,7 @@ def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 		copy = Path(staging) / launcher.name
 		copy.write_bytes(data)
 		copy.replace(launcher)
-	return [_LOCAL_LAUNCHER]
+	return [py_cli_py_module.LOCAL_LAUNCHER]
 
 
 def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
@@ -536,7 +530,7 @@ def _check_venv(
 	remedy = f"Run {py_cli_py_module.before_install('install_dependencies_py_script')}"
 	if problem := _installed_problem(source, declarations=declarations):
 		return "fail", f"{problem}. {remedy}"
-	local = source.root / _LOCAL_LAUNCHER
+	local = source.root / py_cli_py_module.LOCAL_LAUNCHER
 	if not local.is_file() or local.is_symlink():
 		return "warn", f"{local} is missing or is a symbolic link. {remedy}"
 	if local.read_bytes() != source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8"):

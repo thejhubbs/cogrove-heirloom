@@ -23,22 +23,11 @@ jobs:
           git config --global user.name "Quality Gate"
           git config --global user.email "gate@example.invalid"
           git config --global init.defaultBranch main
-      - name: Prepare Py CLI
-        run: |
-          cat > "$RUNNER_TEMP/pycli" <<'SH'
-          commit=$(git rev-parse --verify HEAD) &&
-          launcher=$(git cat-file blob "${commit}:pycli_launcher.py") &&
-          case "$launcher" in
-              '# Grove Python launcher 1'$'\n'*) true ;;
-              *) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;;
-          esac &&
-          python -I -c "$launcher" --from-clone "$commit" "$@"
-          SH
       - name: Install
-        run: bash "$RUNNER_TEMP/pycli" install_dependencies_py_script
+        run: python -I pycli_launcher.py install_dependencies_py_script
       - name: Stub each Artifact
-        run: bash "$RUNNER_TEMP/pycli" stub_artifacts_py_script
+        run: python -I pycli_launcher.py stub_artifacts_py_script
       - name: Quality Gate
         # stdout holds every finding as JSON, so the log ends with the readable ones on stderr.
         # Keep the report with the other temporary files of this run.
-        run: bash "$RUNNER_TEMP/pycli" quality_gate_py_script > "$RUNNER_TEMP/quality-gate.json"
+        run: python -I pycli_launcher.py quality_gate_py_script > "$RUNNER_TEMP/quality-gate.json"

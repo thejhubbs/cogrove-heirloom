@@ -8,7 +8,6 @@ the selected commit chooses the interpreter and commands.
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -55,43 +54,28 @@ def read_entry(root: Path, *, commit: str) -> bytes:
 	return read.stdout
 
 
-def main(argv: list[str] | None = None) -> int:
-	args = list(sys.argv[1:] if argv is None else argv)
-	start_arg, forwarded = split_args(args)
+def main(argv: list[str] | None = None, *, revision: str = "HEAD") -> int:
+	start_arg, forwarded = split_args(list(sys.argv[1:] if argv is None else argv))
 	start = Path.cwd() if start_arg is None else start_arg.resolve()
 	if not start.is_dir():
 		print(f"pycli: -C {start_arg}: not a directory", file=sys.stderr)
 		return 1
-	return _run(forwarded, start=start)
-
-
-def _run(forwarded: list[str], *, start: Path, from_clone: str | None = None) -> int:
 	try:
-		if from_clone is not None and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", from_clone):
-			raise RuntimeError("start in the clone with its full commit id")
-		root, commit = _worktree(start, revision=from_clone or "HEAD")
+		root, commit = _worktree(start, revision=revision)
 		source = read_entry(root, commit=commit)
 		# Importing py_entry by name here would execute the saved file.
 		entry = {"__name__": "py_entry"}
 		exec(compile(source, f"{commit}:py_entry.py", "exec"), entry)
-		if from_clone is not None and forwarded[:1] == ["--install-launcher"]:
-			install = entry.get("install_launcher")
-			if not callable(install):
-				raise RuntimeError(f"py_entry.py in {root} at {commit} cannot install the launcher")
-			return install(root=root, commit=commit, argv=forwarded[1:])
-		begin = entry.get("start")
-		if not callable(begin):
-			raise RuntimeError(f"py_entry.py in {root} at {commit} does not define start")
-		return begin(root=root, commit=commit, cwd=start, argv=forwarded)
+		return entry["start"](root=root, commit=commit, cwd=start, argv=forwarded)
 	except (OSError, RuntimeError, ValueError, SyntaxError) as exc:
 		print(f"pycli: {exc}", file=sys.stderr)
 		return 1
 
 
 if __name__ == "__main__":
-	# Only the first call from a clone brings the id that supplied this
-	# file. The installed console script enters main() directly.
+	# A caller that has already chosen a commit gives its id first. Servers
+	# started from an earlier commit look for this option and for the first
+	# line of this file, so both keep their exact words.
 	if sys.argv[1:2] == ["--from-clone"]:
-		commit = sys.argv[2] if len(sys.argv) >= 3 else ""
-		sys.exit(_run(sys.argv[3:], start=Path.cwd(), from_clone=commit))
+		sys.exit(main(sys.argv[3:], revision=sys.argv[2]))
 	sys.exit(main())

@@ -5,7 +5,6 @@ import subprocess
 import sys
 import venv
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -171,15 +170,13 @@ def test_dispatch_returns_a_services_refusal_as_its_own(
 	assert json.loads(capfd.readouterr().out) == {"error": "no thing named No Such Thing"}
 
 
-def test_child_env_replaces_inherited_pythonpath(monkeypatch) -> None:
-	monkeypatch.setenv("PYTHONPATH", "elsewhere")
-	entries = py_cli_py_module.child_env()["PYTHONPATH"].split(os.pathsep)
-	assert entries == [str(py_bootstrap.CODE_FOLDER)]
-
-
-def test_child_env_without_existing_pythonpath(monkeypatch) -> None:
-	monkeypatch.delenv("PYTHONPATH", raising=False)
-	assert py_cli_py_module.child_env()["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER)
+# The shell someone works in has Python settings of its own.
+def test_a_command_takes_no_python_settings_from_the_caller(monkeypatch) -> None:
+	for name in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "PYTHONUTF8"):
+		monkeypatch.setenv(name, "elsewhere")
+	env = py_cli_py_module.child_env()
+	assert env["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER) and env["PYTHONUTF8"] == "1"
+	assert not {"PYTHONHOME", "PYTHONPYCACHEPREFIX"} & env.keys()
 
 
 def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
@@ -227,17 +224,6 @@ def test_run_py_script_passes_on_what_a_script_says_beside_its_answer(tmp_path: 
 	assert capsys.readouterr() == ("", f"{tmp_path.name}: heat_the_oven_py_script\nthe oven is warm\n")
 
 
-def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> None:
-	site_packages = tmp_path / "site-packages"
-	site_packages.mkdir()
-	(site_packages / "__editable__.py_cli-0.1.0.pth").write_text("", encoding="utf-8")
-	monkeypatch.setattr(py_cli_py_module, "_site_packages_folders", lambda: [site_packages])
-	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: "pycli")
-	result = py_cli_py_module.check_launcher(SimpleNamespace(root=tmp_path))
-	assert result[0] == "fail"
-	assert "editable" in result[1]
-
-
 def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
 	assert pycli_launcher.split_args(["-C", "x", "book", "--k"]) == (
 		Path("x"),
@@ -249,6 +235,12 @@ def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
 		["book", "-C", "x"],
 	)
 	assert pycli_launcher.split_args([]) == (None, [])
+
+
+# A schedule can name anything, even something the launcher would read as its own.
+def test_a_name_starting_with_a_dash_goes_on_to_dispatch() -> None:
+	given = py_cli_py_module.command_line("-Celsewhere", args=["-C", "x"])[3:]
+	assert pycli_launcher.split_args(given) == (Path("."), ["-Celsewhere", "-C", "x"])
 
 
 def test_launcher_refuses_outside_any_grove(tmp_path: Path, capsys) -> None:
@@ -442,40 +434,27 @@ def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_ent
 	assert "py_entry.py" in capfd.readouterr().err
 
 
-def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) -> None:
+# A request chooses its commit, and another commit arrives before its server starts.
+def test_a_start_at_a_chosen_commit_takes_nothing_from_a_later_one(test_grove: Path) -> None:
 	source = py_lib_py_module.CommittedFiles()
 	launcher = source.read_text(test_grove / "pycli_launcher.py")
 	(test_grove / ".python-version").write_text("91.1\n", encoding="utf-8")
 	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
 	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
 		(test_grove / name).unlink()
+	words = ["install_dependencies_py_script", "--check", "--help"]
 
-	def before_install(commit: str):
-		return subprocess.run(
-			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "install_dependencies_py_script", "--check", "--help"],
-			cwd=test_grove, capture_output=True, text=True, timeout=30,
-		)
+	def run(command: list[str]) -> subprocess.CompletedProcess[str]:
+		return subprocess.run(command, cwd=test_grove, capture_output=True, text=True, timeout=30)
 
-	first = before_install(source.commit)
-	assert first.returncode == 0 and "usage:" in first.stdout
-	second = before_install(version_control_py_module.current_commit())
-	assert second.returncode == 1 and "Python 91.1" in json.loads(second.stdout)["error"]
-	assert before_install("HEAD").returncode == 1
+	chosen = run(py_cli_py_module.command_line(words[0], args=words[1:], commit=source.commit))
+	assert chosen.returncode == 0 and "usage:" in chosen.stdout
+	latest = run(py_cli_py_module.command_line(words[0], args=words[1:]))
+	assert latest.returncode == 1 and "Python 91.1" in json.loads(latest.stdout)["error"]
+	# A server started from an earlier commit looks for this line, then passes the file as text.
+	assert launcher.startswith("# Grove Python launcher 1\n")
+	assert run([sys.executable, "-I", "-c", launcher, "--from-clone", source.commit, *words]).stdout == chosen.stdout
 	assert not any((test_grove / ".cache/pycli").iterdir())
-
-
-# The author goes back to an earlier launcher with a draft of the entry open.
-def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
-	launcher = test_grove / "pycli_launcher.py"
-	launcher.write_text('exec(open("py_entry.py").read())\n', encoding="utf-8")
-	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
-	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
-	result = subprocess.run(
-		["bash", "-c", py_cli_py_module.before_install("install_dependencies_py_script --check")],
-		cwd=test_grove, capture_output=True, text=True, timeout=30,
-	)
-	assert result.returncode == 1 and not result.stdout
-	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
 @pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
@@ -506,7 +485,7 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 		return subprocess.CompletedProcess(command, status)
 
 	monkeypatch.setattr(subprocess, "run", intercept)
-	assert py_entry.install_launcher(root=test_grove, commit=commit, argv=options) == status
+	assert _install_launcher(*options, root=test_grove, commit=commit) == status
 	assert len(packages) == 1 and not packages[0].exists()
 	assert not (test_grove / "build").exists()
 
@@ -514,10 +493,10 @@ def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
 def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path, monkeypatch) -> None:
 	commit = version_control_py_module.current_commit()
 	with pytest.raises(RuntimeError, match="usage"):
-		py_entry.install_launcher(root=test_grove, commit=commit, argv=["--target", "somewhere"])
+		_install_launcher("--target", "somewhere", root=test_grove, commit=commit)
 	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
 	with pytest.raises(RuntimeError, match="outside any .venv"):
-		py_entry.install_launcher(root=test_grove, commit=commit, argv=[])
+		_install_launcher(root=test_grove, commit=commit)
 
 
 def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove: Path) -> None:
@@ -705,7 +684,6 @@ def test_run_py_script_reads_the_destination_commit_and_its_working_input(test_g
 		(pocket / name).unlink()
 	monkeypatch.setenv("PYTHONPATH", str(test_grove))
 	monkeypatch.setenv("PYTHONHOME", str(test_grove))
-	monkeypatch.setenv("VIRTUAL_ENV", str(test_grove / ".venv"))
 
 	def read() -> dict:
 		return py_cli_py_module.run_py_script("assemble_files_py_script", root=pocket, args=["note.mdai"])["files"]
@@ -773,6 +751,10 @@ def _scratch_service(cultivar: Path, *, text: str) -> Path:
 	service = folder / "Scratch Tool Py Service.py"
 	service.write_text(text, encoding="utf-8")
 	return service
+
+
+def _install_launcher(*options: str, root: Path, commit: str) -> int:
+	return py_entry.start(root=root, commit=commit, cwd=root, argv=["--install-launcher", *options])
 
 
 def _make_venv_python(root: Path) -> Path:

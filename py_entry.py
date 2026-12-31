@@ -26,7 +26,7 @@ def _git(*args: str, root: Path, data: bytes | None = None) -> bytes:
 	return result.stdout
 
 
-def install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
+def _install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
 	# pip builds in its source folder. Keep drafts, other build files and
 	# all build outputs apart from the two files this package needs.
 	if argv not in ([], ["--break-system-packages"]):
@@ -78,6 +78,8 @@ def _copy_code(code: Path, *, root: Path, commit: str) -> None:
 
 
 def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
+	if argv[:1] == ["--install-launcher"]:
+		return _install_launcher(root=root, commit=commit, argv=argv[1:])
 	calls = root / ".cache/pycli"
 	if calls.resolve() != calls:
 		raise RuntimeError(f"the folder for running commands must be inside {root}: {calls}")

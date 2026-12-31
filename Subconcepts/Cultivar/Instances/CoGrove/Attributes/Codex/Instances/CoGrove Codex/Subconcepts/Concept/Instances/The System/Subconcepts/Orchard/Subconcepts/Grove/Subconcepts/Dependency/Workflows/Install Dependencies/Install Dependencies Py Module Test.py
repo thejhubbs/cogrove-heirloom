@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+import py_entry
+
 import concept_py_module
 import dependency_py_module
 import ide_py_module
@@ -382,7 +384,7 @@ def test_a_caller_needs_the_version_in_the_commit(library: Path, monkeypatch: py
 	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
 	_keep(library)
 	(library / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.1\n")
-	monkeypatch.setattr(python, "_venv_python", lambda root: root / ".venv/bin/python")
+	monkeypatch.setattr(py_entry, "venv_python", lambda root: root / ".venv/bin/python")
 	monkeypatch.setattr(python, "_venv_usable", lambda root: True)
 	monkeypatch.setattr(python, "_distribution_versions", lambda python: {"croniter": "1.1"})
 	with pytest.raises(DependencyError, match=r"croniter installed at 1.1, locked at 1.0.*install_dependencies_py_script"):

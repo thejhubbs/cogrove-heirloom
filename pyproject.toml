@@ -10,7 +10,7 @@ dependencies = []
 # file copied into site-packages; it keeps no path of a `@Grove` and finds the `@Grove`
 # from the current directory on every run. `py_entry.py` and `py_bootstrap.py`
 # stay in the `@Grove` and are never installed. `-e` would tie `pycli` to this
-# one folder again.
+# one folder.
 [project.scripts]
 pycli = "pycli_launcher:main"
 

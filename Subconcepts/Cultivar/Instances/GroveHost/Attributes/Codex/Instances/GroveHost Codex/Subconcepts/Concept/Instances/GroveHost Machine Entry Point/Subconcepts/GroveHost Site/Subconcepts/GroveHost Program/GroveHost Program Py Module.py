@@ -13,6 +13,7 @@ import py_bootstrap
 
 import artifact_history_py_module
 import install_dependencies_py_module
+import py_cli_py_module
 import py_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
@@ -116,7 +117,7 @@ def service_kind(orchard: Path) -> operating_system_service_py_module.ServiceKin
 		name="grovehost-program",
 		title="GroveHost Program",
 		orchard=orchard,
-		command=(".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py"),
+		command=py_cli_py_module.LOCAL_PYCLI,
 	)
 
 
@@ -144,13 +145,8 @@ async def _start(
 	# A working Grove can commit a new lock without going through a sync.
 	if await asyncio.to_thread(py_py_module.python_versions, commit) != versions:
 		raise RuntimeError(f"{commit} needs different Python packages. Run pycli install_dependencies_py_script.")
-	# The request has already chosen. Under `@Py CLI - Before Installation`
-	# take that id through the launcher, entry, service and all its imports.
-	launcher = await asyncio.to_thread(version_control_py_module.file_bytes_at, "pycli_launcher.py", commit=commit)
-	if launcher.split(b"\n", 1)[0].rstrip(b"\r") != b"# Grove Python launcher 1":
-		raise RuntimeError(f"Unrecognized launcher in {commit}")
 	return await asyncio.create_subprocess_exec(
-		sys.executable, "-I", "-c", launcher, "--from-clone", commit, service, *arguments, "--socket", str(path),
+		*py_cli_py_module.command_line(service, args=[*arguments, "--socket", str(path)], commit=commit),
 		cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdin=asyncio.subprocess.DEVNULL, start_new_session=True,
 	)
 

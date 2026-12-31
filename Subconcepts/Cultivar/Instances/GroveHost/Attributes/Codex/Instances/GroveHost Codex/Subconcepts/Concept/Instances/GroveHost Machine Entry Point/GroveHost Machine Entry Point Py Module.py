@@ -7,6 +7,7 @@ import artifact_history_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_lib_py_module
 
 
@@ -157,7 +158,7 @@ def machine_files(orchard: Path, *, user: str, system_folder: Path | None = None
 		),
 		operating_system_service_py_module.reader_file(
 			"grovehost-site", orchard=orchard, user=user, group=CADDY_SERVICE,
-			command=[".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py", "grovehost_site_py_service"],
+			command=[*py_cli_py_module.LOCAL_PYCLI, "grovehost_site_py_service"],
 			system_folder=system_folder,
 		),
 	]

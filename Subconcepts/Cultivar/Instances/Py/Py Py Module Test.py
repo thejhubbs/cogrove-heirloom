@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import dependency_py_module
+import py_entry
 import py_lib_py_module
 import py_py_module
 import version_control_py_module
@@ -323,7 +324,7 @@ def _keep(root: Path, *, lock: str | None) -> Path:
 def installed(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
 	# What the shop's environment holds, without a Python to start.
 	held: dict[str, str] = {}
-	monkeypatch.setattr(py_py_module, "_venv_python", lambda root: root)
+	monkeypatch.setattr(py_entry, "venv_python", lambda root: root)
 	monkeypatch.setattr(py_py_module, "_venv_usable", lambda root: True)
 	monkeypatch.setattr(py_py_module, "_pip_problem", lambda root, **kwargs: None)
 	monkeypatch.setattr(py_py_module, "_distribution_versions", lambda python: held)

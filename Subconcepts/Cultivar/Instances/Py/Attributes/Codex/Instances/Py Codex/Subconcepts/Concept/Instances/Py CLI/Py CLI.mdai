@@ -10,18 +10,13 @@ In a fresh clone, the first file Python runs must already come from the commit. 
 
 ```bash
 grove_from_commit() {
-    local commit launcher
-    commit=$(git rev-parse --verify HEAD) &&
-    launcher=$(git cat-file blob "${commit}:pycli_launcher.py") &&
-    case "$launcher" in
-        '# Grove Python launcher 1'$'\n'*) true ;;
-        *) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;;
-    esac &&
-    python -I -c "$launcher" --from-clone "$commit" "$@"
+    local launcher
+    launcher=$(git cat-file blob HEAD:pycli_launcher.py) &&
+    python -I -c "$launcher" "$@"
 }
 ```
 
-Each call chooses the current commit once. `@Git` supplies `pycli_launcher.py` at that id. The first line `# Grove Python launcher 1` identifies a launcher that understands `--from-clone`. Stop before running an older launcher. It could open the saved entry. `-I` starts Python without the working folder or an inherited `PYTHONPATH` on its import path. The launcher takes the same id into `## Grove Resolution`. Only this direct invocation accepts `--from-clone`.
+`@Git` supplies `pycli_launcher.py` as the current commit holds it. `-I` starts Python without the working folder or an inherited `PYTHONPATH` on its import path. The call then goes on under `## Grove Resolution` like any other.
 
 ```bash
 grove_from_commit install_dependencies_py_script --check
@@ -34,7 +29,7 @@ grove_from_commit install_dependencies_py_script
 
 ## Install
 
-Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry. An older launcher still opens the saved `py_entry.py`.
+Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry.
 
 Use the line that `### Checking the Launcher` gives for the Python of the `@Machine`. With `grove_from_commit` defined as in `## Before Installation`, the usual install takes this form.
 
@@ -50,7 +45,7 @@ Check `pycli --help` from the installed `@Grove`. A call from another folder can
 
 ### Checking the Launcher
 
-The shared `pycli` must be on PATH and its installed `pycli_launcher.py` must match the commit of the `@Grove` that asks, allowing for line endings. An editable installation can tie every `@Grove` to one checkout. The `launcher` finding under `@Dependency - Inspection` gives the command for the Python of the `@Machine`, including the override when the `@Operating System` manages that interpreter.
+The shared `pycli` must be on PATH and its installed `pycli_launcher.py` must match the commit of the `@Grove` that asks, allowing for line endings. The `launcher` finding under `@Dependency - Inspection` gives the command for the Python of the `@Machine`, including the override when the `@Operating System` manages that interpreter. The same command replaces an editable installation, which ties every `@Grove` to one checkout.
 
 ---
 
@@ -69,6 +64,7 @@ pycli
 	[-C <path> | Find the `@Grove` from `<path>` instead of the current directory, and run as if started there. Must come first. ]
 	[ | List each `@Py Script`, then each `@Py Service`. ]
 	[--help | -h | Same as bare invocation. ]
+	[--install-launcher [--break-system-packages] | Install or refresh `pycli` itself from the current commit, as in `## Install`. ]
 	[ <py_cli_command> | Dispatch to the named `@Py Script`, or start the named `@Py Service`. ]
 	[ <py_cli_command> --help | Forward to the target file's argparse help. ]
 	[ [args...] | Arguments forwarded verbatim to the dispatched file. ]
@@ -100,7 +96,7 @@ The dispatched file's exit code, forwarded verbatim. Exit 1 with a message on st
 
 ## `@Grove` Resolution
 
-`pycli_launcher.py` asks `@Git` for the nearest `@Version Control Worktree` from the starting directory. The installed launcher takes its current commit. Under `## Before Installation` the launcher uses the commit that supplied it. A `@Work Grove` has its own commit. A missing or unrecognized entry stops the call there, even when a parent folder holds a `@Grove` too.
+`pycli_launcher.py` asks `@Git` for the nearest `@Version Control Worktree` from the starting directory and takes its current commit. A caller under `## Starting a New Call` can choose another commit. A `@Work Grove` has its own commit. A missing or unrecognized entry stops the call there, even when a parent folder holds a `@Grove` too.
 
 The launcher reads `py_entry.py` at that commit. The first line `# Grove Python entry 1` identifies a file that supplies `start`. Call it with the working folder (`root`), full commit id (`commit`), starting directory (`cwd`) and remaining arguments (`argv`).
 
@@ -120,7 +116,7 @@ On each call, `@Py CLI` takes the definition and implementation of each `## Comm
 
 The copy supplies the `@Cultivar`s to search, each `@Py Script Wrapper` and `@Py Service Wrapper` to list, and the executable beside it. Commit a new executable with its `@Executable Wrapper` to make it available by `@Concept - Programmatic Name`. Help, accepted arguments and defaults come from the same copy.
 
-`@Py CLI Py Module Wrapper - child_env` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
+`@Py CLI Py Module Wrapper - child_env` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there, and leaves the caller’s own Python settings out. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
 
 The launcher waits for the `@Py Script` or `@Py Service` to exit before removing its copy. A call already running keeps its code through a later commit.
 
@@ -130,7 +126,7 @@ The launcher waits for the `@Py Script` or `@Py Service` to exit before removing
 
 Each new `## Command` begins at `## Grove Resolution`, even when both calls work in the same folder. Give the launcher the destination. A commit made since the caller started is already available there. The caller keeps using its own version.
 
-When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Install What Arrived` starts as a new call after a merge, and under `@Install What Arrived - One Owner` that call chooses the steps.
+While the caller stays, `@Py CLI Py Module Wrapper - command_line` gives the words that start the caller’s copy of `pycli_launcher.py` in the destination folder. A caller that has already chosen a commit gives its id, and the entry and every import then come from that commit. `@Py CLI Py Module Wrapper - run_command` starts such a call and waits for it. `@Install What Arrived` starts this way after a merge, and under `@Install What Arrived - One Owner` that call chooses the steps.
 
 A start that can outlive the caller needs a lasting path. `@Py - Virtualenv` keeps the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
 
@@ -138,7 +134,7 @@ A start that can outlive the caller needs a lasting path. `@Py - Virtualenv` kee
 .venv/bin/python -I .venv/bin/pycli_launcher.py <py_cli_command> [args...]
 ```
 
-That file holds only the launcher. Each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
+`@Py CLI Py Module Wrapper - LOCAL_PYCLI` holds these words for a timer or a service. That file holds only the launcher. Each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
 
 ---
 
@@ -188,7 +184,7 @@ What pip reads from the temporary folder under `## Install`. Its `requires-pytho
 
 #### Description
 
-The entry that prepares and starts the copy in `## Grove Resolution`. Before installation it can also prepare the package under `## Install`.
+The entry that prepares and starts the copy in `## Grove Resolution`. It also gives pip the package under `## Install`.
 
 ### Bootstrap
 

@@ -20,6 +20,26 @@ str
 
 ---
 
+## LOCAL_LAUNCHER
+
+The launcher an installed `@Grove` keeps for itself under `@Py - Virtualenv`, as a path from its `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## LOCAL_PYCLI
+
+The words that start a `@Py CLI - Command` from the `@Folder - Root` of an installed `@Grove`, under `@Py CLI - Starting a New Call`. They keep working after the caller is gone.
+
+### Type
+
+tuple[str, ...]
+
+---
+
 ## PyCliCommand
 
 Frozen dataclass for one `@Py CLI - Command`, carrying `cultivar` (str), `name` (str), `concept` (str), `facet` (str), `path` (Path), and `definition` (str) of the `@Py Script` or `@Py Service` it names. `name` is the `@Py CLI - Command` itself. `facet` is `Py Script` or `Py Service`, and `path` is that file. Immutable and sortable by `(cultivar, name)`.
@@ -111,9 +131,75 @@ list[str]
 
 ---
 
+## command_line
+
+The words that start a `@Py CLI - Command` in the current folder, under `@Py CLI - Starting a New Call`. They name the launcher of this call, so they work while this call lasts.
+
+### Use
+
+```
+command_line(
+	<name>,
+	args=<args>,
+	commit=<commit>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Description
+
+The `@Py CLI - Command` to start.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### args
+
+##### Description
+
+The arguments to pass through in order.
+
+##### Type
+
+Sequence[str]
+
+##### Default
+
+()
+
+#### commit
+
+##### Description
+
+The full id of the commit whose code to run. Omit to take the current commit of the folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
 ## run_command
 
-Start another `@Py CLI - Command` as in `@Py CLI - Starting a New Call`. The caller keeps its own code while it waits. Return the exit status and both output streams as text, even on failure. The new call has closed stdin and starts with `PYTHONUTF8` set and `PYTHONPATH`, `PYTHONHOME`, `PYTHONPYCACHEPREFIX` and `VIRTUAL_ENV` cleared. It takes its own Python under `@Py CLI - Grove Resolution`.
+Start another `@Py CLI - Command` with `## command_line` and wait for it. The caller keeps its own code meanwhile. Return the exit status and both output streams as text, even on failure. The new call has closed stdin. It takes its own Python under `@Py CLI - Grove Resolution`.
 
 ### Use
 
@@ -281,7 +367,7 @@ dict
 
 ## child_env
 
-Use `py_bootstrap.CODE_FOLDER` alone for `PYTHONPATH` in a copy of the environment. Drop an inherited `PYTHONHOME` and `PYTHONPYCACHEPREFIX` so the chosen interpreter and code folder govern imports and bytecode.
+Use `py_bootstrap.CODE_FOLDER` alone for `PYTHONPATH` in a copy of the environment. Drop an inherited `PYTHONHOME` and `PYTHONPYCACHEPREFIX` so the chosen interpreter and code folder govern imports and bytecode. Set `PYTHONUTF8`, so text is read and written as UTF-8 on every `@Machine`.
 
 ### Use
 

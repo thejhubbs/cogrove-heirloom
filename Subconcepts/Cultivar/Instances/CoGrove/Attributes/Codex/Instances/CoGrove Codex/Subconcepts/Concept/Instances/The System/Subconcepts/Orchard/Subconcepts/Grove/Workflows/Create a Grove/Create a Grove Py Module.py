@@ -187,8 +187,7 @@ def _move_test(*, destination: Path) -> dict:
 		os.replace(moved, destination)
 	report = {
 		"ok": result.returncode == 0,
-		"command_line": f"{Path(sys.executable).name} -I <caller>/{py_cli_py_module.LAUNCHER} -C <{moved.name}> {_MOVE_TEST_PY_SCRIPT}",
-		"launcher": True,
+		"command_line": f"pycli {_MOVE_TEST_PY_SCRIPT}",
 	}
 	if result.returncode != 0:
 		report["error"] = (result.stdout or result.stderr or "").strip()[-2000:]

@@ -18,12 +18,14 @@ import cultivar_py_module
 import py_lib_py_module
 
 LAUNCHER = "pycli_launcher.py"
+# What a `@Grove` keeps for itself, each path read from its `@Folder - Root`.
+LOCAL_LAUNCHER = f".venv/bin/{LAUNCHER}"
+LOCAL_PYCLI = (".venv/bin/python", "-I", LOCAL_LAUNCHER)
 
 _PY_SCRIPT_FACET = "Py Script"
 _SERVICE_FACET = "Py Service"
 
 _EXECUTABLE_WRAPPER_GLOB = "* Wrapper.mdai"
-_EDITABLE_MARKERS = ("py_cli", "py-cli")
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,13 @@ def suggest(name: str, *, py_cli_commands: list[PyCliCommand]) -> list[str]:
 	)
 
 
+def command_line(name: str, *, args: Sequence[str] = (), commit: str | None = None) -> list[str]:
+	# The launcher of this call stays until the new call finishes. `-C` comes
+	# before the name, so even a name starting with a dash goes on to dispatch.
+	chosen = [] if commit is None else ["--from-clone", commit]
+	return [sys.executable, "-I", str(py_bootstrap.CODE_FOLDER / LAUNCHER), *chosen, "-C", ".", name, *args]
+
+
 def run_command(
 	name: str,
 	*,
@@ -110,21 +119,10 @@ def run_command(
 	path: str | None = None,
 	timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]:
-	# Keep this call's launcher until the next call finishes. The working
-	# folder alone tells it where to choose a commit and an interpreter.
-	launcher = py_bootstrap.CODE_FOLDER / LAUNCHER
-	# Consume the launcher options here, so even a name starting with
-	# a dash goes on to dispatch in this folder.
-	command = [sys.executable, "-I", str(launcher), "-C", ".", name, *args]
-	env = dict(os.environ)
-	for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "VIRTUAL_ENV"):
-		env.pop(key, None)
-	env["PYTHONUTF8"] = "1"
-	if path:
-		env["PATH"] = path
+	command = command_line(name, args=args)
 	with subprocess.Popen(
-		command, cwd=root, env=env, stdin=subprocess.DEVNULL,
-		stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+		command, cwd=root, env={**os.environ, "PATH": path} if path else None,
+		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
 		text=True, encoding="utf-8", errors="replace",
 	) as running:
 		try:
@@ -163,6 +161,7 @@ def child_env() -> dict[str, str]:
 	env.pop("PYTHONHOME", None)
 	env.pop("PYTHONPYCACHEPREFIX", None)
 	env["PYTHONPATH"] = str(py_bootstrap.CODE_FOLDER)
+	env["PYTHONUTF8"] = "1"
 	return env
 
 
@@ -223,31 +222,10 @@ def _site_packages_folders() -> list[Path]:
 	return [folder for folder in folders if folder.is_dir()]
 
 
-def _editable_leftovers(folders: list[Path]) -> list[Path]:
-	# A wheel install leaves only `pycli_launcher.py` and a dist-info. An
-	# editable install leaves a `.pth` or `.egg-link` naming the package,
-	# and that file pins `pycli` to one checkout.
-	found: list[Path] = []
-	for folder in folders:
-		for child in folder.iterdir():
-			name = child.name.lower()
-			if child.suffix in {".pth", ".egg-link"} and any(
-				marker in name for marker in _EDITABLE_MARKERS
-			):
-				found.append(child)
-	return found
-
-
 def before_install(args: str) -> str:
 	# The same first read as `@Py CLI - Before Installation`. Each line
 	# the report gives must work without pycli or an active environment.
-	return (
-		'commit=$(git rev-parse --verify HEAD) && '
-		'launcher=$(git cat-file blob "${commit}:pycli_launcher.py") && '
-		r"""case "$launcher" in '# Grove Python launcher 1'$'\n'*) true ;; """
-		'*) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;; esac && '
-		'python -I -c "$launcher" --from-clone "$commit" ' + args
-	)
+	return f'launcher=$(git cat-file blob HEAD:{LAUNCHER}) && python -I -c "$launcher" {args}'
 
 
 def _pip_install() -> str:
@@ -260,21 +238,13 @@ def _pip_install() -> str:
 
 def check_launcher(source: py_lib_py_module.CommittedFiles) -> tuple[str, str]:
 	on_path = shutil.which("pycli")
-	folders = _site_packages_folders()
-	leftovers = _editable_leftovers(folders)
-	if leftovers:
-		listed = ", ".join(str(path) for path in leftovers)
-		return "fail", (
-			f"editable py-cli install left at {listed}; "
-			f"use its Python to run `python -m pip uninstall py-cli`, then run {_pip_install()}"
-		)
 	if on_path is None:
 		return "fail", (
 			"pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
 			f"If pycli is missing, run {_pip_install()}"
 		)
 	installed = next(
-		(folder / LAUNCHER for folder in folders if (folder / LAUNCHER).is_file()),
+		(folder / LAUNCHER for folder in _site_packages_folders() if (folder / LAUNCHER).is_file()),
 		None,
 	)
 	if installed is None:

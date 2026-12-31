@@ -134,7 +134,7 @@ def test_move_test_prepares_an_agent_in_the_moved_grove(tmp_path: Path, monkeypa
 
 	monkeypatch.setattr(py_cli_py_module, "run_command", run)
 	report = create_a_grove_py_module._move_test(destination=destination)
-	assert report["ok"] and report["launcher"]
+	assert report == {"ok": True, "command_line": "pycli prepare_an_agent_py_script"}
 	assert destination.is_dir() and not moved.exists()
 	assert list((destination / ".cache").iterdir()) == [other]
 
