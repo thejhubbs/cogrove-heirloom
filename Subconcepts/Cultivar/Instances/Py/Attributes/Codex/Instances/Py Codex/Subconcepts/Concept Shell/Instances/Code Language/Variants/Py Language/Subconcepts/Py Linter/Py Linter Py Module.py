@@ -56,8 +56,7 @@ def lint(files: CheckedFiles | None = None) -> list[Finding]:
 		sources[module] = relative
 		# An import inside a function counts like one at the top of the file.
 		imports[module] = {name.partition(".")[0] for name in _imported_names(tree).values()}
-	circle = _circle(imports)
-	if circle:
+	for circle in _circles(imports):
 		message = f"{' -> '.join(circle)} is a circle of imports; `@Executable Module - Dependency Direction` says how to cut it"
 		findings.append(Finding(path=sources[circle[0]], code="dependency-direction", message=message))
 	return findings
@@ -162,13 +161,19 @@ def _positional_overflow(tree: ast.Module, *, is_test: bool) -> list[tuple[int, 
 	return sorted(findings)
 
 
-def _circle(imports: dict[str, set[str]]) -> list[str]:
-	try:
-		graphlib.TopologicalSorter(imports).prepare()
-	except graphlib.CycleError as exc:
-		# graphlib gives each file before the one that imports it.
-		return exc.args[1][::-1]
-	return []
+def _circles(imports: dict[str, set[str]]) -> list[list[str]]:
+	circles: list[list[str]] = []
+	while True:
+		try:
+			graphlib.TopologicalSorter(imports).prepare()
+		except graphlib.CycleError as exc:
+			# graphlib gives each file before the one that imports it.
+			circle = exc.args[1][::-1]
+			circles.append(circle)
+			# With one import of this circle gone, the next circle shows.
+			imports[circle[0]].remove(circle[1])
+		else:
+			return circles
 
 
 def _imported_names(tree: ast.Module) -> dict[str, str]:

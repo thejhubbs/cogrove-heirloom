@@ -154,25 +154,30 @@ def test_a_source_that_does_not_parse_keeps_its_own_diagnostic(stage_lint_grove)
 
 
 # The desk asks the catalog for a book. Halfway through a function, the catalog
-# asks the desk who has it.
-def test_a_circle_of_imports_names_each_file_in_it(stage_lint_grove) -> None:
+# asks the desk who has it. The attic and the cellar ask each other for room.
+def test_each_circle_of_imports_names_the_files_in_it(stage_lint_grove) -> None:
 	test_grove = stage_lint_grove()
 	shelf = _stage_shelf(test_grove)
 	(test_grove / shelf / "Desk Py Module.py").write_text("from catalog_py_module import find\n\nprint(find)\n", encoding="utf-8")
 	catalog = test_grove / shelf / "Catalog Py Module.py"
 	catalog.write_text("def find(title):\n    import desk_py_module\n    return desk_py_module\n", encoding="utf-8")
+	(test_grove / shelf / "Attic Py Module.py").write_text("import cellar_py_module\n\nprint(cellar_py_module)\n", encoding="utf-8")
+	(test_grove / shelf / "Cellar Py Module.py").write_text("import attic_py_module\n\nprint(attic_py_module)\n", encoding="utf-8")
 	version_control_py_module.commit_paths([shelf], message="Ask each other")
 
 	def circles() -> list[Finding]:
 		return [finding for finding in py_linter_py_module.lint() if finding.code == "dependency-direction"]
 
-	(circle,) = circles()
+	found = circles()
+	assert len(found) == 2
+	(circle,) = [finding for finding in found if "desk_py_module" in finding.message]
 	assert circle.path in (shelf + "Desk Py Module.py", shelf + "Catalog Py Module.py")
 	assert "desk_py_module -> catalog_py_module" in circle.message
 	assert "catalog_py_module -> desk_py_module" in circle.message
 	catalog.write_text("def find(title, *, desk): return desk\n", encoding="utf-8")
 	version_control_py_module.commit_paths([shelf], message="Hand the desk over")
-	assert circles() == []
+	(circle,) = circles()
+	assert "attic_py_module -> cellar_py_module" in circle.message
 
 
 # ---------------------------------------------------------------------------
