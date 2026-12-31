@@ -306,6 +306,8 @@ def test_only_a_python_below_the_floor_is_told_which_one_the_grove_needs(
 	said = py_entry.below_the_floor(old)
 	assert f"Python {'.'.join(map(str, old))}," in said and f"Python {floor} or newer" in said
 	assert [py_entry.below_the_floor(version) for version in new_enough] == ["" for _ in new_enough]
+	(tmp_path / ".python-version").write_text("3.0\n", encoding="utf-8")
+	assert py_entry.below_the_floor(old) == "" and py_entry.below_the_floor(old, held=f"{floor}\n") == said
 
 
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:

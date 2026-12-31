@@ -36,7 +36,7 @@ Use `@Coding Agent Harness - Takes Part in Grove Setup` before any source that n
 
 For a newly planted application, use `@Tension - Takes Part in Grove Setup - Kickstart Tensions` with what the owner told you. Do this once as part of the collected work, when the application's own promises are in place.
 
-Once the choices are filed, run `@Install Dependencies Py Script Wrapper` without options and read its `check` report. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
+Once the choices are filed, run `@Install Dependencies Py Script Wrapper` without options and then `@Dependency - Inspection`. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
 
 In the serving `@Heirloom`, use `@Quality Gate Py Script Wrapper` for the verdict. Report any failure that would take a source change for work in a separate copy. Keep the serving commit on its chosen channel. For a working copy use `@Run a Quality Gate Pass Skill` within the agreed scope.
 

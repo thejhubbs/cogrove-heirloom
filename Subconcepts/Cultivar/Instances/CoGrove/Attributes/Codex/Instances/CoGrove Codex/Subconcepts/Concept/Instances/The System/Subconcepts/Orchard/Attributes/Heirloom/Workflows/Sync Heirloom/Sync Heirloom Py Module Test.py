@@ -277,7 +277,7 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 
 
 # The last request holds its installation while the remote changes just one lock.
-@pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json", "package.json"])
+@pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json"])
 def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -> None:
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
@@ -301,7 +301,7 @@ def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, m
 	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
 	with packages.using(orchard.heirloom) as changing:
-		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
+		orchard.land("a-page", files={"page.txt": "hello\n", "package.json": "{}\n", ".nvmrc": "24\n"})
 		assert orchard.sync()["status"] == "brought_in"
 		before = _head(orchard.heirloom)
 		orchard.land("newer-packages", files={"requirements.lock": "seedlib==2.0\n"})
@@ -391,15 +391,6 @@ def test_a_check_that_does_not_run_is_left_for_its_reader(orchard: _Orchard) -> 
 	assert result["findings"] == []
 
 
-# A step left a file the `@Heirloom` tracks changed, which no step is meant to do.
-def test_a_tracked_file_a_step_left_changed_is_named(orchard: _Orchard) -> None:
-	orchard.machine.writes[_INSTALL] = {"requirements.lock": "seedlib==2.0\nwheel==1.0\n"}
-	orchard.land("a-newer-package", files={"requirements.lock": "seedlib==2.0\n"})
-	result = orchard.sync()
-	assert result["status"] == "brought_in"
-	assert result["left_changed"] == ["requirements.lock"]
-
-
 # What arrived
 #
 # A first, a second and a third `@Landing` were made, and the second was released as `v0.1`...
@@ -485,7 +476,6 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 	}
 	result = orchard.sync()
 	assert result["artifacts_wanted"] == []
-	assert result["left_changed"] == []
 
 
 # ---------------------------------------------------------------------------
@@ -702,7 +692,7 @@ def orchard_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str
 		monkeypatch.setattr(py_cli_py_module, "run_py_script", machine.run_py_script)
 		# This small `@Heirloom` holds no `@Cultivar` that manages packages, so Py and Ts answer for it.
 		monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
-			{"concept": concept, "path": f"{concept}.mdai"} for concept in ("Py", "Ts")
+			{"concept": concept, "path": f"{concept}.mdai", "line": 5} for concept in ("Py", "Ts")
 		])
 		return _Orchard(official=official, home=home, root=root, machine=machine)
 

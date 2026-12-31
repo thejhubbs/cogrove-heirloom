@@ -61,7 +61,7 @@ The `source` field identifies the `@Folder` of the `@Grove` that supplied the fi
 
 `env` says whether `source` has a `.env` to copy. Under `artifacts`, `copied` counts distinct `@Artifact`s eligible for copying and `files` counts files copied on this run. `left_behind` lists each `@Artifact` whose `@Concept` has no `@Folder` in `started_from`.
 
-`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`.
 
 When a step of `@Install What Arrived` is left, `status` is `unfinished` and the exit code is 1. The result holds the same fields as on exit 0, and `error` has the same value as `reason`, which lists each remaining step. Finish in the `@Work Grove` as `@Install What Arrived - What Is Left Is Said` describes.
 

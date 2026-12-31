@@ -415,7 +415,6 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 		if name == "install_what_arrived_py_script":
 			return {"ok": True, "steps": []}
 		if name == "install_dependencies_py_script" and not args:
-			_write(root, rel="new.lock", text="new contents")
 			raise RuntimeError("the package index is down")
 		return {"ok": True, "checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}
 
@@ -428,7 +427,6 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 	assert result["status"] == "unfinished"
 	assert "the package index is down" in result["reason"]
 	assert result["steps"][0]["state"] == "failed"
-	assert result["left_changed"] == ["new.lock"]
 	assert result["findings"] == [{"name": "oven", "status": "warn", "detail": "the oven is off"}]
 
 

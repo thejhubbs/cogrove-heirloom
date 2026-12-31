@@ -175,7 +175,7 @@ def _may_change_packages(*, old: str, new: str) -> bool:
 		# its repair, so the sync waits for the packages and goes on.
 		return True
 	changed = set(version_control_py_module.changed_paths(old=old, new=new))
-	return any(need.packages is not None and not changed.isdisjoint(need.packages.files) for need in found)
+	return any(need.packages is not None and need.packages.lockfile in changed for need in found)
 
 
 # ---------------------------------------------------------------------------

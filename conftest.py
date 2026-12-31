@@ -146,7 +146,7 @@ def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	import dependency_py_module
 
 	def verify(packages: dependency_py_module.PackageSet, root: Path) -> None:
-		assert packages.name == "python"
+		assert packages.lockfile == "requirements.lock"
 
 	monkeypatch.setattr(dependency_py_module.PackageSet, "_verify", verify)
 
@@ -172,7 +172,7 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 				section = MdaiFile.from_path(file).get_mdai_heading(name, required=False)
 				if section is not None:
 					found.append({
-						"concept": file.stem, "path": file.name,
+						"concept": file.stem, "path": file.name, "line": section.line,
 						"mdai_heading": name, "answer": section.mdai_heading_body,
 					})
 			return found

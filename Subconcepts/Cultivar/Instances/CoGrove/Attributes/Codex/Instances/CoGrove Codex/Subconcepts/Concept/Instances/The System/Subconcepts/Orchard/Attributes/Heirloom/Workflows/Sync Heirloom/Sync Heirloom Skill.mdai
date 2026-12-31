@@ -68,10 +68,6 @@ Each entry names an `Artifacts/` folder left behind as described in `@Bring Stag
 
 Moving the contents of a folder in `stranded_artifacts` supplies any missing `@Artifact` still in that folder. Each `@Artifact` still missing after the move is new, so use `@Set Up a Grove` to fill it in with `@The User`.
 
-#### left_changed
-
-Each entry names a file an installation step changed or added. Under `@Sync Heirloom - Only an Heirloom Left as Cloned`, the next sync will refuse to proceed while a tracked file differs. Name each file to `@The User` and leave it alone unless they direct otherwise.
-
 ### Offer Each `@Grove`
 
 Once the `@Heirloom` is ready, preview a sync for each other `@Grove` in this `@Orchard`, one at a time (`@Orchard - Place`). Use the copy of `@Sync a Grove` in the `@Heirloom` because the copy in a `@Grove` may be older.

@@ -30,7 +30,7 @@ Each `@Cultivar` that writes Python, those that wire `@The System` among them, s
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check the Python of the `@Machine`, the `@Py CLI` launcher, the files that carry the `## Python Minimum` and the `## Virtualenv` of this copy. Write those files and install the locked packages.
+Check the Python of the `@Machine`, the `@Py CLI` launcher and the `## Virtualenv` of this copy. An install puts the locked packages in place, together with the launcher of the commit. An author commits the `## Lockfile` and the files that carry the `## Python Minimum`.
 
 ---
 
@@ -50,7 +50,7 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 
 ## Lockfile
 
-`requirements.lock` holds the versions the author chose under `@Install Dependencies - Choosing Versions`. The lockfile gives one exact version to each of the `## Python Packages` and to every package they need in turn. pip chooses every version anew, so a change to one requirement can move the other versions as well. The first line of the lockfile repeats the ranges the versions were chosen from, so a changed range sends the choice back to the author.
+`requirements.lock` holds the versions the author chose under `@Install Dependencies - What the Author Commits`. The lockfile gives one exact version to each of the `## Python Packages` and to every package they need in turn. pip chooses every version anew, so a change to one requirement can move the other versions as well. The first line of the lockfile repeats the ranges the versions were chosen from, so a changed range sends the choice back to the author.
 
 The locked versions are installed and no others. If a locked version can no longer be had, the install stops and leaves the choice to the author. A package in the `## Virtualenv` that the lockfile leaves out is a fault, since that package could hide a choice nobody made. pip comes with the environment and needs no entry.
 
@@ -70,9 +70,9 @@ Beside its Python, `.venv` holds the `@Py CLI` launcher of the commit. A `@Py CL
 
 `.python-version` carries the minimum of `python` under `@MachineAI - Commands` to `@Py CLI - Grove Resolution` and the `@Remote Quality Gate`. `requires-python` in `pyproject.toml` carries the minimum to pip under `@Py CLI - Install`.
 
-`pycli` needs the minimum before an install can write it, so commit a new minimum together with both files.
+`pycli` reads the minimum before anything is installed, so commit a new minimum together with both files. `pycli install_dependencies_py_script --resolve files` writes the number into both.
 
-In `pyproject.toml` only the number follows from the declarations. The explanation beside the number stays as the author wrote it, and a requirement that says more than a minimum needs the author's judgment. Once the commit holds the minimum, a draft of `pyproject.toml` is the author's alone.
+In `pyproject.toml` only the number follows from the declarations. A resolution leaves the explanation beside the number as the author wrote it, and a requirement that says more than a minimum needs the author's judgment.
 
 ---
 

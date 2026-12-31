@@ -122,12 +122,14 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 			signal.signal(sig, handler)
 
 
-def below_the_floor(version: tuple) -> str:
-	# What a Python older than the floor of this commit is told, and nothing
-	# for a Python that is new enough.
+def below_the_floor(version: tuple, *, held: str | None = None) -> str:
+	# What a Python older than the floor is told, and nothing for a Python
+	# that is new enough. `held` stands in for `.python-version` of this commit.
 	try:
-		with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")) as held:
-			floor = tuple(int(part) for part in held.read().strip().split("."))
+		if held is None:
+			with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")) as file:
+				held = file.read()
+		floor = tuple(int(part) for part in held.strip().split("."))
 	except (OSError, ValueError):
 		return ""
 	if tuple(version[:3]) >= floor:

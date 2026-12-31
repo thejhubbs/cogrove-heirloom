@@ -164,7 +164,7 @@ class IgnoreGroup:
 
 def ignore_files(declared: list[IgnoreGroup]) -> dict[str, str]:
 	def source(heading: str) -> str:
-		return f"# pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
+		return f"# pycli install_dependencies_py_script --resolve files writes this file whole from {heading} on shared files."
 
 	groups: dict[str, tuple[list[str], list[str]]] = {}
 	for group in declared:

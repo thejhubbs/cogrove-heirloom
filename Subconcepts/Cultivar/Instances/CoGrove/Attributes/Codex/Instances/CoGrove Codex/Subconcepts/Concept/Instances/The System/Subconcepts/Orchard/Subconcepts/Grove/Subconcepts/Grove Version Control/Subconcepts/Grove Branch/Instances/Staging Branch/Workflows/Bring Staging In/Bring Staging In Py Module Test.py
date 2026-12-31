@@ -76,7 +76,6 @@ class _Install:
 	# the folder's own `.venv`. Each run is taken down with what it found.
 	def __init__(self) -> None:
 		self.runs: list[dict] = []
-		self.writes: dict[str, str] = {}
 		self.fails: str | None = None
 
 	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
@@ -92,8 +91,6 @@ class _Install:
 				"head": _head(root),
 			}
 		)
-		for rel, text in self.writes.items():
-			_write(root, rel=rel, text=text)
 		if self.fails is not None:
 			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
 		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
@@ -168,7 +165,6 @@ def test_a_folder_with_no_commit_of_its_own_fast_forwards(
 	assert result["files"] == 1
 	assert [run["name"] for run in install.runs] == [_ARRIVAL]
 	assert [step["step"] for step in result["steps"]] == ["oven"]
-	assert result["left_changed"] == []
 
 
 def test_what_arrived_is_installed_once_the_merge_has_concluded_and_within_the_turn(
@@ -188,7 +184,6 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
-	install.writes = {"README.md": "written by the install\n"}
 	install.fails = "pip install failed.\nNo matching distribution for seedlib==2.0"
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "unfinished"
@@ -196,23 +191,11 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert "\n" not in result["reason"]
 	assert "No matching distribution for seedlib==2.0" in result["reason"]
 	assert f"`pycli {_ARRIVAL}`" in result["reason"]
-	assert result["left_changed"] == ["README.md"]
 	# What was brought in stays, merged and committed.
 	assert result["files"] == 1
 	assert _head(grove) == result["head"]
 	assert _git("merge-base", "--is-ancestor", "staging", "HEAD", root=grove) == ""
 	assert not version_control_py_module.merge_in_progress()
-
-
-def test_only_paths_that_became_uncommitted_during_the_install_are_named(
-	grove: Path, install: _Install
-) -> None:
-	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
-	_write(grove, rel="notes.txt", text="mid-edit, someone else's")
-	install.writes = {"README.md": "a lock file the install resolved again\n", "notes.txt": "rewritten"}
-	result = bring_staging_in_py_module.bring_staging_in()
-	assert result["status"] == "brought_in"
-	assert result["left_changed"] == ["README.md"]
 
 
 def test_independent_additions_take_one_merge_commit(grove: Path) -> None:

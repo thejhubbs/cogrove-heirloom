@@ -32,7 +32,7 @@ Every result except `not_a_heirloom` includes `heirloom`, `version_control_branc
 
 The `brought_in` and `unfinished` results say what arrived. `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
-`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`. Each `command_line` runs in the `@Heirloom`. A tracked file in `left_changed` would block the next sync.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`. Each `command_line` runs in the `@Heirloom`.
 
 `findings` keeps the warnings and failures that are new or changed since the check before the `@Heirloom - Channel` advanced. If that check did not run, or the sync also finishes an earlier update, `findings` keeps every warning and failure.
 

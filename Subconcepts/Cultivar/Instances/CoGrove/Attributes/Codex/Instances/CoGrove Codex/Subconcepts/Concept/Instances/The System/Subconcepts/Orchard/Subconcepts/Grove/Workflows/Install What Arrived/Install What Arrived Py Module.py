@@ -186,18 +186,12 @@ def _usable_report(report: dict) -> bool:
 # The earlier commit knows how to start the installation, even when the
 # commit that arrived changed its steps or the arguments they take.
 def install_in_updated_grove(result: dict, *, root: Path | None = None) -> dict:
-	before = set(version_control_py_module.uncommitted_paths(root=root))
 	report, attempt = _run("installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
 	if report is None or not _usable_report(report):
 		if attempt["state"] == DONE:
 			attempt.update(state=FAILED, reason="the installer returned an incomplete report")
 		report = {**verdict([attempt], root=root), "findings": []}
-	result = {
-		**result,
-		**{key: report[key] for key in _TAKEN_OVER if key in report},
-		# Leave out unfinished work already in the folder when the step started.
-		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
-	}
+	result = {**result, **{key: report[key] for key in _TAKEN_OVER if key in report}}
 	if report["ok"]:
 		return result
 	return {**result, "ok": False, "status": "unfinished", "reason": report["reason"]}

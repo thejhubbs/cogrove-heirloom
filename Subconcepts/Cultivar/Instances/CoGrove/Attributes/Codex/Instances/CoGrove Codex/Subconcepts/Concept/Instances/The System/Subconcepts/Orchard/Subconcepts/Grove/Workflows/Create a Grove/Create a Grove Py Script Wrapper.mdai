@@ -49,7 +49,7 @@ Progress goes to stderr.
 
 `status` is `planted`. `name` and `destination` say where the new `@Grove` is, and `source` says what it was planted from. `commit` is the commit the new `@Grove` starts from, which is the one its source held. `next` names `@Install a Grove`, then `@Set Up a Grove`.
 
-`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`.
 
 ### Exit 1
 

@@ -29,6 +29,7 @@ _CONCEPTS = f"{_ARRIVED} --concepts"
 class _Grove:
 	def __init__(self) -> None:
 		self.ran: list[str] = []
+		self.folders: set[Path] = set()
 		self.fails: dict[str, str] = {}
 		self.gives: dict[str, dict] = {
 			_INSTALL: {"changed": [".venv"]},
@@ -38,6 +39,7 @@ class _Grove:
 
 	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
+		self.folders.add(root)
 		if name == _INSTALL and args:
 			name = self.ran[-1]
 		if name in self.fails:
@@ -297,7 +299,7 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 	assert bakery.ran == [_ARRIVED]
 
 
-# Whoever plants stands in another folder, so the line to run names the new one.
+# Whoever plants stands in another folder, so the installation runs in the new one, and the line to run names it.
 @pytest.mark.parametrize("report", [
 	{},
 	{"ok": False, "steps": [], "findings": []},
@@ -312,6 +314,7 @@ def test_an_incomplete_report_says_how_to_finish(
 	with monkeypatch.context() as patch:
 		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 		result = install_what_arrived_py_module.install_in_updated_grove({"ok": True, "status": "planted"}, root=test_grove)
+	assert bakery.folders == {test_grove}
 	assert (result["ok"], result["status"], result["findings"]) == (False, "unfinished", [])
 	assert result["steps"][0]["state"] == "failed"
 	assert "incomplete report" in result["reason"] and f'run `pycli -C "{test_grove}" {_ARRIVED}`' in result["reason"]

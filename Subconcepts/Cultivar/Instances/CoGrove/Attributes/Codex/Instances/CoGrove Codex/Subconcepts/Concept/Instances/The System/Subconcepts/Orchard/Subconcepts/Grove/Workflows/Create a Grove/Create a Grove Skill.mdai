@@ -100,7 +100,7 @@ Settle the new `@Grove - Name` with them. Check the folder and hostname under `@
 
 Once planted, replace the source's `@Promise Facet` with the draft under the new name. If they chose a `@Grove Charter`, write the draft under the new name in place of any inherited one. Otherwise remove the inherited `@Grove Charter` if present. Give each file its name and title under `@Grove Standard - Named Files`.
 
-Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, with each file in `left_changed`, through `pycli -C <new grove>`.
+Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove` through `pycli -C <new grove>`.
 
 On `unfinished`, the new `@Grove` is in place and `reason` says what is left. Finish there as `@Install What Arrived - What Is Left Is Said` describes.
 

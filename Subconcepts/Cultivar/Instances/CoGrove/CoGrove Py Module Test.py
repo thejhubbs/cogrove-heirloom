@@ -71,7 +71,7 @@ def test_the_absent_mill_reaches_the_inspection_through_both_hooks(bakery):
 	del bakery[_MILL]
 	with heading_hook_py_module.one_scan(shared_files=bakery, include_artifacts=False):
 		need, = [need for need in dependency_py_module.needs(py_lib_py_module.CommittedFiles()) if need.name == "cultivars"]
-		with pytest.raises(dependency_py_module.DependencyError, match=f"{_SHOP}.*Mill"):
+		with pytest.raises(dependency_py_module.DeclarationError, match=f"{_SHOP}:5: .*Mill"):
 			need.read()
 
 

@@ -42,7 +42,69 @@ list[dependency_py_module.Requirement]
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
+
+---
+
+## minimum
+
+Give the highest minimum that the shared files ask for under `@MachineAI - Commands` for one program. Use it for a file an author commits.
+
+### Use
+
+```
+minimum(
+	<root>,
+	name=<name>,
+	file=<file>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Description
+
+The name of the program as the request writes it.
+
+##### Required
+
+##### Type
+
+str
+
+#### file
+
+##### Description
+
+The file that will hold the minimum. The error for a missing minimum names the file.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` for a request that could not be read and where no shared file gives a minimum for the program. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
 
 ---
 
@@ -78,7 +140,7 @@ list[dependency_py_module.Requirement]
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
 
 ---
 
@@ -114,7 +176,7 @@ list[version_control_py_module.IgnoreGroup]
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read, including any on an `@Artifact`. `ValueError` for another `@Grove`.
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read, including any on an `@Artifact`. `@Dependency Py Module Wrapper - DependencyError` for another `@Grove`.
 
 ---
 

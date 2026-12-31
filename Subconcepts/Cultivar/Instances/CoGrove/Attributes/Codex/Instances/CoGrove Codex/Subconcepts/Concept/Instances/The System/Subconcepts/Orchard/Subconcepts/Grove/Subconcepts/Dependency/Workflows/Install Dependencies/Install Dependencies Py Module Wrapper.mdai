@@ -46,20 +46,20 @@ dict
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DependencyError` before anything is written when a request cannot be read, a provider refuses a repair, a repair would replace a draft of a shared file or an `@Heirloom` would need a shared file changed. Also when the packages are still in use after the wait. When a repair fails or a commit changed the versions meanwhile, the previous installation is back in place first.
+`@Dependency Py Module Wrapper - DeclarationError` with the problems of the commit, before anything is written. `@Dependency Py Module Wrapper - DependencyError` when a repair cannot be prepared or carried out, a commit changed the versions meanwhile or the packages are still in use after the wait. The previous installation is back in place first. `RuntimeError` or `OSError` when `@Git` or the disk fails.
 
 ---
 
 ## resolve
 
-Prepare the author's choices under `@Install Dependencies - Choosing Versions`. Return `changed`, the name of each package file it replaced.
+Write the files of one choice under `@Install Dependencies - What the Author Commits`. Return `changed`, the name of each of those files that this call wrote or that still differs from the commit.
 
 ### Use
 
 ```
 resolve(
 	<root>,
-	packages=<packages>
+	choice=<choice>
 )
 ```
 
@@ -77,11 +77,11 @@ Path | None
 
 None
 
-#### packages
+#### choice
 
 ##### Description
 
-The name of one `@Dependency Py Module Wrapper - PackageSet`, or `both`.
+The `choice` of a `@Dependency Py Module Wrapper - Need`. Every need with that choice takes part.
 
 ##### Required
 
@@ -97,4 +97,4 @@ dict
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DependencyError` for an unknown selection, an `@Heirloom`, a draft of a selected file, invalid declarations or a failed resolution.
+`@Dependency Py Module Wrapper - DependencyError` for an unknown choice, an `@Heirloom`, a draft of a lockfile that the choice writes, a commit that changed one of the files meanwhile, invalid declarations or a failed resolution.

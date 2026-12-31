@@ -2,7 +2,6 @@ import re
 import subprocess
 import sys
 import venv
-from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
@@ -67,18 +66,21 @@ def test_a_compound_range_keeps_its_meaning(tmp_path: Path, pip: list[list[str]]
 ])
 def test_a_range_the_lock_cannot_answer_names_its_file(tmp_path: Path, value: str, problem: str) -> None:
 	_ask(tmp_path, file="Desk", packages={"paper": value})
-	with pytest.raises(ValueError, match=f"Desk.mdai declares paper.*{problem}"):
+	with pytest.raises(dependency_py_module.DeclarationError, match=f"Desk.mdai:.: declares paper.*{problem}"):
 		py_py_module._declared_packages(tmp_path)
 
 
-# But no version of a package suits them both.
-def test_a_refusal_from_pip_names_both_files(tmp_path: Path, pip: list[list[str]], monkeypatch: pytest.MonkeyPatch) -> None:
+# But no version of a package suits them both, or pip cannot say what it chose.
+@pytest.mark.parametrize("refused", ["install", "freeze"])
+def test_a_refusal_from_pip_names_both_files(
+	tmp_path: Path, pip: list[list[str]], monkeypatch: pytest.MonkeyPatch, refused: str,
+) -> None:
 	_ask(tmp_path, file="Desk", packages={"Pillow": ">=9"})
 	_ask(tmp_path, file="Press", packages={"pillow": "<9"})
 	monkeypatch.setattr(
 		py_py_module, "_run_pip",
 		lambda python, *, root, args: subprocess.CompletedProcess(
-			args, int(args[0] == "install"), stdout="", stderr="No matching distribution"
+			args, int(args[0] == refused), stdout="", stderr="No matching distribution"
 		),
 	)
 	with pytest.raises(dependency_py_module.DependencyError) as raised:
@@ -89,48 +91,53 @@ def test_a_refusal_from_pip_names_both_files(tmp_path: Path, pip: list[list[str]
 	assert said.endswith("No matching distribution")
 
 
-# The press needs a newer Python, and two tools each read the minimum from a file of their own.
-# Another program with a minimum nobody can read is no concern of theirs.
-def test_the_minimum_reaches_both_version_files(tmp_path: Path) -> None:
+# But pip is content with a choice that an install would refuse, so the author never gets to commit it.
+def test_a_choice_an_install_would_refuse_is_not_given(
+	tmp_path: Path, pip: list[list[str]], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	_ask(tmp_path, file="Desk", packages={"Pillow": ">=9"})
+	monkeypatch.setattr(py_py_module, "_python_problem", lambda *args, **kwargs: "pip check failed for requirements.lock")
+	with pytest.raises(dependency_py_module.DependencyError, match="pip check failed"):
+		_chosen(tmp_path)
+
+
+# The press needs a newer Python, and `pycli` looks for the minimum in a file of its own.
+# Another program with a minimum nobody can read is no concern of that file.
+def test_the_minimum_reaches_its_version_file(tmp_path: Path) -> None:
 	_ask(tmp_path, file="Press", commands={"python": ">=3.14"})
 	_ask(tmp_path, file="Desk", commands={"python": "", "caddy": "newest"})
-	project = '[project]\nname = "shop"\nrequires-python = ">=3.9"\n\n[tool.ruff]\nsrc = []\n'
-	assert _version_files(tmp_path, project=project) == {
-		".python-version": "3.14\n", "pyproject.toml": project.replace("3.9", "3.14"),
-	}
+	assert _need(".python-version", root=_committed(tmp_path)).resolve(tmp_path) == {".python-version": "3.14\n"}
 
 
-# The author keeps a note beside the number and quotes the line elsewhere.
-def test_only_the_number_in_the_project_table_changes(tmp_path: Path) -> None:
-	_ask(tmp_path, file="Press", commands={"python": ">=3.14"})
-	quoted = (
-		'[tool.example]\r\nrequires-python = ">=3.11"\r\n'
-		'[project]\r\ndescription = """Example:\r\nrequires-python = ">=3.11"\r\n"""\r\n'
-	)
-	line = "\trequires-python  =  '>= {}'  # Keep the café open."
-	files = _version_files(tmp_path, project=quoted + line.format("3.11"))
-	assert files["pyproject.toml"] == quoted + line.format("3.14")
+# pip and the linter look for it in the project file, where the author has a note beside it and settings of their own.
+def test_the_minimum_reaches_the_project_file_and_leaves_the_rest(tmp_path: Path) -> None:
+	_ask(tmp_path, file="Press", commands={"python": ">=3.14.2"})
+	held = '[project]\n# requires-python = ">=3.9" was too old.\nrequires-python = ">=3.14" # Ask Ada first.\n\n[tool.desk]\nlamp = true\n'
+	project = tmp_path / "pyproject.toml"
+	project.write_text(held)
+	need = _need("pyproject.toml", root=_committed(tmp_path))
+	with pytest.raises(dependency_py_module.DependencyError, match="out of step.*--resolve files"):
+		need.read()
+	project.write_text(held + "chair = true\n")
+	written = need.resolve(tmp_path)
+	assert written == {"pyproject.toml": held.replace("3.14", "3.14.2") + "chair = true\n"}
+	project.write_text(written["pyproject.toml"])
+	version_control_py_module.commit_paths([project.name], message="Ask for a newer Python", root=tmp_path)
+	need = _need("pyproject.toml", root=tmp_path)
+	assert need.check(need.read())[0] == "ok"
 
 
-# And once the commit holds the minimum, a draft beside it is the author's alone.
-def test_a_project_file_that_agrees_is_left_to_its_author(tmp_path: Path) -> None:
-	_ask(tmp_path, file="Press", commands={"python": ">=3.14"})
-	project = '[project]\nrequires-python = ">=3.14"  # Keep this note.\n'
-	assert _version_files(tmp_path, project=project) == {".python-version": "3.14\n"}
-
-
-# But the line is missing, or says something only its author can weigh.
-@pytest.mark.parametrize("project", [
-	'[project]\nname = "shop"\n',
-	'[tool.example]\nrequires-python = ">=3.11"\n',
-	'[project]\nrequires-python = ">=3.11,<4" # An upper bound\n',
-	'[project]\nrequires-python = ">=3.11"\nrequires-python = ">=3.12"\n',
-	b'[project]\nrequires-python = ">=3.11" # \xff\n',
+# But the author wrote no line, two of them, or one that says more than a minimum. Only the author can settle that.
+@pytest.mark.parametrize("line", [
+	"", 'requires-python = ">=3.14"\nrequires-python = ">=3.13"', 'requires-python = ">=3.14,<4"',
 ])
-def test_a_minimum_that_takes_judgment_is_refused(tmp_path: Path, project: str | bytes) -> None:
+def test_a_project_file_without_one_plain_minimum_is_left_to_its_author(tmp_path: Path, line: str) -> None:
 	_ask(tmp_path, file="Press", commands={"python": ">=3.14"})
-	with pytest.raises(dependency_py_module.DependencyError, match="pyproject.toml"):
-		_version_files(tmp_path, project=project)
+	(tmp_path / "pyproject.toml").write_text(f"[project]\n{line}\n")
+	need = _need("pyproject.toml", root=_committed(tmp_path))
+	for act in (need.read, lambda: need.resolve(tmp_path)):
+		with pytest.raises(dependency_py_module.DependencyError, match='needs one line that begins with requires-python = ">=3.14"'):
+			act()
 
 
 # The shop has just been cloned and has no environment yet.
@@ -245,42 +252,33 @@ def test_a_lock_that_is_not_one_exact_answer_goes_back_to_its_author(
 	_keep(tmp_path, lock=lock)
 	(tmp_path / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.0\n")
 	installed["croniter"] = "1.0"
-	need = _need("venv", root=tmp_path)
-	for act in (need.check, lambda declared: need.prepare(declared, tmp_path)):
-		with pytest.raises(dependency_py_module.DependencyError, match=r"requirements.lock.*--resolve python and commit the choices\.$"):
-			act(need.read())
+	with pytest.raises(dependency_py_module.DependencyError, match=r"requirements.lock.*--resolve python and commit what it writes with the pages that ask for it\.$"):
+		_need("venv", root=tmp_path).read()
 
 
 # But the install was started by the very Python it would replace.
-def test_a_rebuild_from_inside_the_environment_puts_it_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_environment_cannot_be_built_from_inside_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	_ask(tmp_path, file="Press", packages={"croniter": ">=1,<2"})
 	_keep(tmp_path, lock="# declared: croniter>=1,<2\ncroniter==1.0\n")
-	running = tmp_path / ".venv/bin/running"
-	running.touch()
 	monkeypatch.setattr(py_py_module.sys, "prefix", str(tmp_path / ".venv"))
-	folder = tmp_path / "ready"
-	folder.mkdir()
 	need = _need("venv", root=tmp_path)
-	repair = need.prepare(need.read(), folder)
-	assert repair.changes_packages
+	assert need.packages is py_py_module.PACKAGES
+	build = need.prepare(need.read(), tmp_path)
 	with pytest.raises(dependency_py_module.DependencyError, match="from the interpreter inside it"):
-		with ExitStack() as undo:
-			repair.apply(undo)
-	assert running.is_file()
+		build()
 
 
 # A timer starts the shop's tools through the launcher kept beside its Python.
 def test_a_stale_launcher_in_the_environment_is_a_warning(tmp_path: Path, installed: dict[str, str]) -> None:
 	local = _keep(tmp_path, lock="# declared:\n")
+	name = local.relative_to(tmp_path).as_posix()
 	working = tmp_path / "pycli_launcher.py"
 	working.write_text("# draft\n")
-	assert _check("venv", root=tmp_path)[0] == "ok"
-	local.write_bytes(working.read_bytes())
-	status, detail = _check("venv", root=tmp_path)
-	assert status == "warn" and "differs" in detail
-	local.unlink()
-	status, detail = _check("venv", root=tmp_path)
-	assert status == "warn" and str(local) in detail and "install_dependencies_py_script" in detail
+	assert _check(name, root=tmp_path)[0] == "ok"
+	for change in (lambda: local.write_bytes(working.read_bytes()), local.unlink):
+		change()
+		status, detail = _check(name, root=tmp_path)
+		assert status == "warn" and "install_dependencies_py_script" in detail
 
 
 # ---------------------------------------------------------------------------
@@ -387,13 +385,17 @@ def pip(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 	return asked
 
 
-def _chosen(root: Path) -> str:
+def _committed(root: Path) -> Path:
 	version_control_repository_py_module.start_repository("dev", root=root)
 	version_control_py_module.commit_paths(["."], message="Ask for what we use", root=root)
+	return root
+
+
+def _chosen(root: Path) -> str:
+	need = _need("venv", root=_committed(root))
 	folder = root / "ready"
 	folder.mkdir()
-	py_py_module.PACKAGES.choose(folder, source=py_lib_py_module.CommittedFiles(root=root))
-	return (folder / "requirements.lock").read_text()
+	return need.resolve(folder)["requirements.lock"]
 
 
 def _need(name: str, *, root: Path) -> dependency_py_module.Need:
@@ -404,10 +406,3 @@ def _need(name: str, *, root: Path) -> dependency_py_module.Need:
 def _check(name: str, *, root: Path) -> tuple[str, str]:
 	need = _need(name, root=root)
 	return need.check(need.read())
-
-
-def _version_files(root: Path, *, project: str | bytes) -> dict[str, str]:
-	(root / "pyproject.toml").write_bytes(project if isinstance(project, bytes) else project.encode())
-	version_control_repository_py_module.start_repository("dev", root=root)
-	version_control_py_module.commit_paths(["pyproject.toml"], message="Keep the minimum", root=root)
-	return _need("python version files", root=root).read()

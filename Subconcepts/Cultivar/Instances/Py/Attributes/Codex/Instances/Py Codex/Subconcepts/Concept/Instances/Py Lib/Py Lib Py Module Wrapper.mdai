@@ -297,7 +297,7 @@ str
 
 ## write_whole
 
-Write `text` to `path` in one step, so whoever reads the file meanwhile finds the earlier text or the new one and never half of either. A missing `@Folder` is made on the way. Return whether the file changed: one that already holds `text` is left alone.
+Write `text` to `path` in one step, so whoever reads the file meanwhile finds the earlier text or the new one and never half of either. A missing `@Folder` is made on the way. A symbolic link at `path` gives way to the file, and its target stays as it is. Return whether the file changed: one that already holds `text` is left alone.
 
 ### Use
 

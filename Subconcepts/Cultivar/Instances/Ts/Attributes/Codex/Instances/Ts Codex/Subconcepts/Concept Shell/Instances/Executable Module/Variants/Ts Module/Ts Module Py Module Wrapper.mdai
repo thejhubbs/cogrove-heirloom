@@ -10,9 +10,19 @@ import ts_module_py_module
 
 ---
 
+## PATH_MAP
+
+The path of the local map for `@Ts Module - Resolver` under the `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
 ## tsconfig_paths
 
-Give the whole text of the local map for `@Ts Module - Resolver` by its path in the `@Grove`. Each entry points from the map to one `@Ts Module`.
+Give the whole text of the local map for `@Ts Module - Resolver`. Each entry points from the map to one `@Ts Module`.
 
 ### Use
 
@@ -42,11 +52,11 @@ Iterable[str]
 
 #### Type
 
-dict[str, str]
+str
 
 ### Raises
 
-`RuntimeError` names both paths when two files share a programmatic name.
+`@Dependency Py Module Wrapper - DeclarationError` names both paths when two files share a programmatic name.
 
 ---
 
@@ -93,4 +103,4 @@ Iterable[str]
 
 ### Raises
 
-`RuntimeError` names both paths when two files share a programmatic name. The previous map stays in place.
+`@Dependency Py Module Wrapper - DeclarationError` names both paths when two files share a programmatic name. The previous map stays in place.

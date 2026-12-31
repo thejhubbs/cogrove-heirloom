@@ -32,14 +32,10 @@ Each `@System Probe - Record` that carries a structural error, as a `@Quality Ga
 
 ### Declared Use
 
-Each faulty peer list under `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies` and each use of a peer that the file's own `@Cultivar` leaves out of `@Cultivar - Uses`, as a `@Quality Gate - Finding` on the line of the use. A use is a `@Concept Reference`, a programmatic name, or a `@Facet` carried. The check reads each `.mdai` and code file in a `@Cultivar`, passing over `@Scratch` and files that silence references under `@Mdai Linter Standard - No-Lint Directive`.
+Each use of a peer that the file's own `@Cultivar` leaves out of `@Cultivar - Uses`, as a `@Quality Gate - Finding` on the line of the use. A use is a `@Concept Reference`, a programmatic name, or a `@Facet` carried. The check reads each `.mdai` and code file in a `@Cultivar`, passing over `@Scratch` and files that silence references under `@Mdai Linter Standard - No-Lint Directive`.
 
 A link between a `@Cultivar` and its application is checked like any other `@Concept Reference`. Only links between peers count here.
 
-### Heading Hooks
-
-Each section that `@Heading Hook Py Module Wrapper - disconnected` finds, as a `@Quality Gate - Finding` on the line of its heading.
-
 ### Dependency Declarations
 
-Each `@Cultivar` that `@Dependency Py Module Wrapper - declaration_problems` names, as a `@Quality Gate - Finding` on the line where the repair starts.
+Each `@Dependency Py Module Wrapper - Problem` that stops `@Dependency Py Module Wrapper - read_commit` for the checked commit, as a `@Quality Gate - Finding` on its file and line. While a request reaches nobody or a provider gives no usable answer, the check reports that alone.

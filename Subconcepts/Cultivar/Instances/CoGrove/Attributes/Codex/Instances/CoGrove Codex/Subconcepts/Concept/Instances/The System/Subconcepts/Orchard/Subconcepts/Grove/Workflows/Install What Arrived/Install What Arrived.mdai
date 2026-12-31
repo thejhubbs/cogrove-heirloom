@@ -6,7 +6,7 @@ Put what new work brought into a `@Grove` to use there, so that the `@Grove` run
 
 ## Why It Is Needed
 
-`@Version Control` carries each tracked file and nothing else. A package, a database and a running program each stay as they were until something brings them in line with the files that arrived.
+`@Version Control` carries each tracked file and nothing else. A package and a database each stay as they were until something brings them in line with the files that arrived.
 
 ---
 
@@ -40,7 +40,7 @@ Each `@Concept` under `### Runs When Work Arrives` works with the packages just 
 
 A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Promise Facet`, the `@Concept` says what it brings up to date.
 
-Once the packages are in, `@Install What Arrived` collects the sections and calls `install()` with no arguments on each participating `@Py Module`. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
+Once the packages are in, `@Install What Arrived` collects the sections and calls `install()` with no arguments on each participating `@Py Module`. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives. `install()` leaves every `@Version Control - Tracked` file as it is, because only an author changes what a commit holds.
 
 An error collecting the sections or running a response fails the installation. A failed response leaves every other response free to run. The final check runs even when the installation fails.
 
@@ -58,7 +58,7 @@ The summary of a `@Landing` can end with steps under "Action needed:". Before cl
 
 Nothing that arrived is taken back when a step fails. Each step that failed or was held back is reported with its reason and the `@Py CLI - Command - Line` that takes it.
 
-Clear the cause of a failed step. For a step held back for judgment, decide whether it may go ahead, ask `@The User` where they could lose something and run its line. Then run `pycli install_what_arrived_py_script` without options in the updated `@Grove` to take whatever is still left.
+Clear the cause of a failed step without delay, since a hosted page already runs the files that arrived while its database waits for the steps that are left. For a step held back for judgment, decide whether it may go ahead, ask `@The User` where they could lose something and run its line. Then run `pycli install_what_arrived_py_script` without options in the updated `@Grove` to take whatever is still left.
 
 If the installer cannot start or cannot give a usable report, the caller keeps the result of the update and names that same line.
 

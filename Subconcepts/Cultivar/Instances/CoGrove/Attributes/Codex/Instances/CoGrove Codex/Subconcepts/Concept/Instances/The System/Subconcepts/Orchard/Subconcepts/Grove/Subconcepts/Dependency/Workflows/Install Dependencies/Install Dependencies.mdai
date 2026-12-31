@@ -1,31 +1,31 @@
 # Install Dependencies
 
-Ask each provider to prepare what this `@Grove` requires, apply the repairs and inspect the result. An install that finds the chosen versions in place leaves them there. For a read-only report use `@Dependency - Inspection`. The author makes the package choices under `## Choosing Versions`.
+Put in place what the commit of this `@Grove` asks for and leave every `@Version Control - Tracked` file as it is. An install that finds the chosen versions in place leaves them there. For a read-only report use `@Dependency - Inspection`. An author writes the files that follow from the declarations under `## What the Author Commits`.
 
 ---
 
-## Choosing Versions
+## What the Author Commits
 
-The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the author which versions to try. The files under `@Py - Lockfile` and `@Ts - Lockfile` tell every `@Grove` which versions the author chose. An install takes those files from the commit, so a saved change to one of them has no say and stays where it is.
+Some shared files follow from the declarations, so a commit that changes a declaration also carries the files that follow from it. Save the declaration and run `pycli install_dependencies_py_script --resolve` with the word for those files.
 
-Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for the `@Py - Lockfile`, `--resolve npm` for the `@Ts - Lockfile` or `--resolve both`. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
+`python` writes the `@Py - Lockfile` and `npm` writes the `@Ts - Lockfile`. `files` writes every other shared file that a provider takes from the declarations, such as the `@Version Control - Ignore Files` and the files that carry the `@Py - Python Minimum`.
 
-Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and read the report under `check`.
+The declarations come from the saved shared files and the current commit of `@Artifact History`. A declaration that another author has saved counts as well. Where the result holds something of theirs, commit after that author. The program that writes the files still runs from its commit.
 
-Resolution leaves the working installation alone. A saved declaration that reaches no provider stops the resolution before pip or npm is asked for versions. A saved or staged draft of a selected file stops the resolution too. Nothing is written unless every selected choice succeeds.
+The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` say which versions pip and npm can choose. The files under `@Py - Lockfile` and `@Ts - Lockfile` tell every `@Grove` which versions the author chose. Review the versions of packages needed by other packages as well.
+
+Use `@Commit a Writeset` to commit the declarations, the files and their tests together. Then run `@Install Dependencies`.
+
+Resolution leaves the working installation alone. A saved declaration that reaches no provider stops every resolution, since a lost ignore rule could put a private path into shared history. A saved or staged draft of a lockfile stops the resolution that writes the lockfile, because an author may have picked a version there. A `@Py - Python Minimum` above the Python of this call stops the resolution that writes it, since no command would start here once a commit holds that number. Any other file is written over where it differs from the declarations, so a line someone added by hand belongs on the file that asks for it. Nothing is written unless every provider of the named files succeeds.
+
+An `@Heirloom` refuses `--resolve`, because the files an author commits reach the `@Heirloom` through `@Sync Heirloom`.
 
 ---
 
 ## Before Writing
 
-The installer reads every need and prepares its repair before it changes anything. If any of that fails, the installer reports every failure together and stops. A section that reaches no provider counts as a failure, since a lost ignore rule could put a private path into shared history.
+The installer reads what the commit asks for before it changes anything, and a problem in the commit stops the install. A committed file that disagrees with the declarations of the same commit is such a problem, and the message gives the command under `## What the Author Commits` that writes the file. A section that reaches no provider is a problem as well, since the file that asked would go without what it needs.
 
-An install also stops where a repair would replace a saved or staged change to a shared file. The installer looks at those files again once the packages are ready and the running calls have finished, since a draft can arrive while it waits. When a commit with other versions arrives during the install, the previous packages stay in place, and the next install takes those versions.
+The installer then prepares every repair and only after that replaces anything. An install that stops leaves the installed packages as they were.
 
----
-
-## In an `@Heirloom`
-
-An `@Heirloom` takes the same committed versions as any other `@Grove`. It refuses `--resolve`.
-
-Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
+The installer takes every shared file from the commit, so a saved change to one has no say and stays where it is. When a commit with other versions arrives during the install, the previous packages stay in place, and the next install takes those versions.

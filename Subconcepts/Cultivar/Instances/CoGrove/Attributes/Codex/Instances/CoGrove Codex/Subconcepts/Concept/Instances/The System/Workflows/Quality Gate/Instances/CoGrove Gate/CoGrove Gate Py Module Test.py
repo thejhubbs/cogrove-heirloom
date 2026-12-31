@@ -1,11 +1,16 @@
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 import cogrove_gate_py_module
 import cogrove_py_module
+import command_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import quality_gate_py_module
+import version_control_py_module
 
 
 def _write(path: Path, *, text: str) -> str:
@@ -225,23 +230,69 @@ def test_a_string_in_a_test_file_is_skipped(tmp_path: Path) -> None:
 def test_a_section_nobody_collects_is_a_finding_on_its_line(tmp_path: Path) -> None:
 	hook = "`@Store - Provides a Heading Hook - Counts Stock`"
 	shelf = _file(tmp_path, cultivar="Store", name="Store Shelf.mdai", text=f"# Store Shelf\n\n---\n\n## Counts Stock\n\n{hook}\n")
-	(check,) = [check for check in cogrove_gate_py_module.checks() if check.name == "Heading Hooks"]
-	assert check.run(SimpleNamespace(records=[*_store(tmp_path), shelf])) == [quality_gate_py_module.Finding(
-		path=shelf["path"], start_line=5, code="disconnected-section", message=f"{hook} names no `@Heading Hook`",
+	store = _cultivar(tmp_path, cultivar="Store", depends=[])
+	assert _declaration_findings(records=[_offers(tmp_path), store, shelf]) == [quality_gate_py_module.Finding(
+		path=shelf["path"], start_line=5, code="dependency-declaration", message=f"{hook} names no `@Heading Hook`",
 	)]
 
 
 # The store offers to take requests and reads none of them.
 def test_an_offer_nobody_answers_for_is_a_finding_on_its_line(tmp_path: Path) -> None:
-	offers = _file(tmp_path, cultivar="Dependency", name="Dependency.mdai", text=(
-		"# Dependency\n\n---\n\n## Provides a `@Heading Hook`\n\n### Manages Dependencies\n"
-	))
 	store = _cultivar(tmp_path, cultivar="Store", depends=[])
 	store["text"] = "# Store\n\n---\n\n## Provides a `@Heading Hook`\n\n### Introduces `@Store` Dependencies\n"
-	(check,) = [check for check in cogrove_gate_py_module.checks() if check.name == "Dependency Declarations"]
-	(finding,) = check.run(SimpleNamespace(records=[offers, store]))
-	assert (finding.path, finding.start_line, finding.code) == (store["path"], 7, "dependency-declaration")
+	(finding,) = _declaration_findings(records=[_offers(tmp_path), store])
+	assert (finding.path, finding.start_line) == (store["path"], 7)
 	assert "until Store answers" in finding.message
+
+
+# Two pages lose the fences around their ignore lines. Nobody can tell what the ignore files should hold.
+def test_a_declaration_nobody_can_read_is_a_finding_on_its_line(test_grove: Path) -> None:
+	locations = set()
+	for name in ("GroveDb Data", "Ts Language"):
+		path = next(test_grove.rglob(name + ".mdai"))
+		before, heading, answer = path.read_text().partition("## Introduces `@MachineAI` Dependencies")
+		path.write_text(before + heading + answer.replace("```", ""))
+		locations.add((path.relative_to(test_grove).as_posix(), before.count("\n") + 1))
+	version_control_py_module.commit_paths([path for path, _ in locations], message="Lose two fences")
+	findings = _committed_findings()
+	assert {(finding.path, finding.start_line) for finding in findings} == locations
+	assert all("closed fence" in finding.message for finding in findings)
+
+
+# One page asks for Caddy in words nobody understands. The gate says so without starting a program.
+@pytest.mark.parametrize("body", ["unknown", "On `@Caddyfile`"])
+def test_a_command_nobody_can_ask_for_is_a_finding_on_its_line(test_grove: Path, monkeypatch, body: str) -> None:
+	path = next(test_grove.rglob("GroveHost Machine Entry Point.mdai"))
+	before, heading, answer = path.read_text().partition("## Introduces `@MachineAI` Dependencies")
+	path.write_text(before + heading + re.sub(r"(#### caddy\n\n).*", rf"\1{body}", answer))
+	rel = path.relative_to(test_grove).as_posix()
+	version_control_py_module.commit_paths([rel], message="Break the request for Caddy")
+	monkeypatch.setattr(command_py_module, "_machine_path", lambda _: 1 / 0)
+	(finding,) = _committed_findings()
+	assert (finding.path, finding.start_line) == (rel, before.count("\n") + 1)
+	assert "declares caddy" in finding.message and body.removeprefix("On ") in finding.message
+
+
+# The author commits two ignore files without their rules, and drafts of the right ones do not hide it.
+def test_a_committed_file_out_of_step_is_a_finding_with_its_command(test_grove: Path) -> None:
+	originals = {name: (test_grove / name).read_bytes() for name in (".gitignore", ".ignore")}
+	(test_grove / ".gitignore").write_text("# Missing the exclusions\n")
+	(test_grove / ".ignore").unlink()
+	version_control_py_module.commit_paths(list(originals), message="Lose the ignore rules")
+	for name, data in originals.items():
+		(test_grove / name).write_bytes(data)
+	findings = _committed_findings()
+	assert [finding.path for finding in findings] == [".gitignore", ".ignore"]
+	assert all("--resolve files and commit" in finding.message for finding in findings)
+	assert {name: (test_grove / name).read_bytes() for name in originals} == originals
+
+
+# But somebody commits an ignore file without its rules while the gate is reading. This run judges the commit before it.
+def test_the_gate_keeps_to_the_commit_it_started_from(test_grove: Path) -> None:
+	with quality_gate_py_module.checked_files() as files:
+		(test_grove / ".gitignore").write_text("# Missing the exclusions\n")
+		version_control_py_module.commit_paths([".gitignore"], message="Lose the ignore rules")
+		assert _declaration_findings(records=files.records) == []
 
 
 def test_a_grove_still_needs_its_promise_facet_when_no_named_files_remain() -> None:
@@ -268,3 +319,19 @@ def test_a_structural_error_is_a_finding_on_its_file() -> None:
 
 def test_each_check_is_fast() -> None:
 	assert {check.tier for check in cogrove_gate_py_module.checks()} == {"fast"}
+
+
+def _offers(root: Path) -> dict:
+	return _file(root, cultivar="Dependency", name="Dependency.mdai", text=(
+		"# Dependency\n\n---\n\n## Provides a `@Heading Hook`\n\n### Manages Dependencies\n"
+	))
+
+
+def _declaration_findings(*, records: list[dict]) -> list[quality_gate_py_module.Finding]:
+	(check,) = [check for check in cogrove_gate_py_module.checks() if check.name == "Dependency Declarations"]
+	return check.run(SimpleNamespace(records=records))
+
+
+def _committed_findings() -> list[quality_gate_py_module.Finding]:
+	with quality_gate_py_module.checked_files() as files:
+		return _declaration_findings(records=files.records)

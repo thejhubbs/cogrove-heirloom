@@ -1,6 +1,6 @@
 # Install Dependencies Py Script Wrapper
 
-Inspect the requirements of this `@Grove`, install the committed choices or prepare new package choices for review under `@Install Dependencies - Choosing Versions`.
+Inspect the requirements of this `@Grove`, install what its commit asks for or write the files under `@Install Dependencies - What the Author Commits`.
 
 ---
 
@@ -32,7 +32,7 @@ bool
 
 #### Description
 
-Read the saved shared declarations and prepare the selected package files for review. Leave the installed packages alone. Omit this option to install from the commit.
+Write the named files from the saved declarations for review and leave the installed packages alone. Omit this option to install from the commit.
 
 #### Type
 
@@ -40,12 +40,12 @@ str
 
 #### Values
 
-`python`, `npm`, `both`
+`files`, `python`, `npm`
 
 ---
 
 ## Returns
 
-Exit 0 gives JSON. With `--check` it is the report of `@Dependency Py Module Wrapper - inspect`, even where a check failed. Without options it is the result of `@Install Dependencies Py Module Wrapper - install` with that report under `check`. With `--resolve` it is the result of `@Install Dependencies Py Module Wrapper - resolve`.
+Exit 0 gives JSON. With `--check` the JSON is the report of `@Dependency Py Module Wrapper - inspect`, even where a check failed. Without options the JSON is the result of `@Install Dependencies Py Module Wrapper - install`. With `--resolve` the JSON is the result of `@Install Dependencies Py Module Wrapper - resolve`.
 
-Exit 1 gives `{ "error": "<message>" }` if the report could not be built, the install or the resolution failed or both options were given. A failed install or resolution leaves the previous packages in place.
+Exit 1 gives `{ "error": "<message>" }` if the report could not be built, the install or the resolution failed or both options were given. A failed install leaves the previous packages in place.

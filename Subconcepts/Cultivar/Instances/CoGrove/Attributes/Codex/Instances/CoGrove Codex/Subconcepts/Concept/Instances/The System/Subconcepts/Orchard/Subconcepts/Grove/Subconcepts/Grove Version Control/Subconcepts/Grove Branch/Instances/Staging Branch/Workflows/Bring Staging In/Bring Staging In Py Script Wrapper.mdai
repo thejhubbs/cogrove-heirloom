@@ -103,7 +103,7 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 `@Grove Version Control Py Module Wrapper - arriving` describes `since`, `commits` and `landings`, and `@Grove Version Control Py Module Wrapper - brought_in` describes `was`, `files` and `stranded_artifacts`.
 
-`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings` and `artifacts_wanted`.
 
 ### unfinished
 

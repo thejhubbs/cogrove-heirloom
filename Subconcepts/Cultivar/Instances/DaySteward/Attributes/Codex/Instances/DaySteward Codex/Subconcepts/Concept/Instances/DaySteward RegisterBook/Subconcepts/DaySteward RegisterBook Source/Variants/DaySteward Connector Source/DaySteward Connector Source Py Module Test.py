@@ -15,7 +15,6 @@ import concept_py_module
 import daysteward_connector_source_py_module
 import grove_version_control_py_module
 import aic_py_module
-import dependency_py_module
 import daysteward_registerbook_source_py_module
 import py_lib_py_module
 import sync_a_daysteward_registerbook_source_py_module
@@ -220,7 +219,7 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	assert sources.sync_state(record)["last_successful_read"]
 	# No name, path or identity from either private file enters an installer output.
 	need, = aic_py_module.needs(py_lib_py_module.CommittedFiles())
-	assert need.prepare(need.read(), tmp_path) == dependency_py_module.Repair()
+	assert need.prepare(need.read(), tmp_path) is None
 
 	monkeypatch.setattr(connectors, "instance_path", lambda: Path("Default Harness.mdai"))
 	monkeypatch.setattr(connectors, "_connectors_address", lambda *, preference: "settings")

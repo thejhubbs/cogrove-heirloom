@@ -64,7 +64,15 @@ A file a `@Version Control Repository` leaves out of its history on purpose. Ano
 
 `.gitignore` groups the lines each shared `@Concept` declares under `@MachineAI - Version Control` beneath the plain name of that `@Concept`. `.ignore` repeats each line of Keep Searchable with a leading `!`, so ripgrep and the `@IDE` still search those paths. Both files are built from the complete list, since a missing line could let a private path into the history.
 
-To change either file, commit the changed declaration, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit what the install wrote.
+To change either file, save the changed declaration, run `pycli install_dependencies_py_script --resolve files` and commit the declaration together with both files.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+`.gitignore` names each `@Concept` that declares ignore lines. After renaming such a `@Concept`, run `pycli install_dependencies_py_script --resolve files` and commit the ignore files. An install stops until the commit holds the new name in `.gitignore`.
 
 ---
 

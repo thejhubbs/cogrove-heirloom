@@ -73,20 +73,14 @@ def gate(monkeypatch: pytest.MonkeyPatch) -> _Gate:
 
 
 class _Install:
-	# The real install rebuilds `.venv` and runs npm. A test sets what it writes,
-	# each as a path in the `@Grove` and its text, and what it fails with.
+	# The real install rebuilds `.venv` and runs npm. A test sets what it fails with.
 	def __init__(self, *, gate: _Gate) -> None:
 		self.gate = gate
-		self.writes: dict[str, str] = {}
 		self.fails: str | None = None
 		self.runs: list[dict] = []
 
 	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
-		self.runs.append({"name": name, "root": root, "gate_runs": self.gate.runs})
-		for rel, text in self.writes.items():
-			path = root / rel
-			path.parent.mkdir(parents=True, exist_ok=True)
-			path.write_text(text, encoding="utf-8")
+		self.runs.append({"name": name, "root": root, "args": args, "gate_runs": self.gate.runs})
 		if self.fails is not None:
 			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
 		return {"changed": []}
@@ -242,37 +236,8 @@ def test_invalid_promise_facet_stops_before_the_gate(grove: Path, gate: _Gate, m
 def test_the_install_runs_in_the_grove_before_the_gate(grove: Path, gate: _Gate, install: _Install) -> None:
 	_commit(grove, rel="a.txt", text="a")
 	assert _land()["status"] == "landed"
-	assert install.runs == [{"name": "install_dependencies_py_script", "root": grove, "gate_runs": 0}]
+	assert install.runs == [{"name": "install_dependencies_py_script", "root": grove, "args": (), "gate_runs": 0}]
 	assert gate.runs == 1
-
-
-def test_a_settled_grove_lands_with_the_install_changing_nothing(
-	grove: Path, gate: _Gate, install: _Install
-) -> None:
-	_commit(grove, rel=".gitignore", text=".venv/\n")
-	install.writes = {".gitignore": ".venv/\n"}
-	result = _land()
-	assert result["status"] == "landed"
-	assert _git("status", "--porcelain", root=grove) == ""
-
-
-def test_a_skipped_install_withholds_the_landing_and_leaves_each_file_it_wrote(
-	grove: Path, gate: _Gate, install: _Install
-) -> None:
-	# A declaration was changed and committed, and no install followed it.
-	_commit(grove, rel="App Dependency.mdai", text="## Npm Packages\n\n### vitest\n")
-	_commit(grove, rel="package.json", text="{}\n")
-	install.writes = {"package.json": '{"devDependencies": {"vitest": "*"}}\n', "package-lock.json": "{}\n"}
-	staging_branch = _head(grove, ref="staging")
-	result = _land()
-	assert result["status"] == "install_changed"
-	assert result["ok"] is False
-	assert result["uncommitted"] == ["package-lock.json", "package.json"]
-	assert "package-lock.json, package.json" in result["reason"]
-	assert "`@Commit a Writeset`" in result["reason"]
-	assert (grove / "package-lock.json").read_text(encoding="utf-8") == "{}\n"
-	assert _head(grove, ref="staging") == staging_branch
-	assert gate.runs == 0
 
 
 def test_an_install_that_fails_withholds_the_landing_in_its_own_words(

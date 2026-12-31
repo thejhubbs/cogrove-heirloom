@@ -112,13 +112,13 @@ def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
 
 def test_each_check_has_its_tier_and_uses_of_installed_packages() -> None:
 	assert {
-		check.name: (check.tier, tuple(held.name for held in check.packages)) for check in ts_gate_py_module.checks()
+		check.name: (check.tier, tuple(held.lockfile for held in check.packages)) for check in ts_gate_py_module.checks()
 	} == {
-		"vitest": ("full", ("npm",)),
-		"typecheck": ("fast", ("npm",)),
-		"Ts Linter": ("fast", ("npm",)),
+		"vitest": ("full", ("package-lock.json",)),
+		"typecheck": ("fast", ("package-lock.json",)),
+		"Ts Linter": ("fast", ("package-lock.json",)),
 		"npm audit": ("full", ()),
-		"`@Ts Module Wrapper`": ("fast", ("npm",)),
+		"`@Ts Module Wrapper`": ("fast", ("package-lock.json",)),
 	}
 
 

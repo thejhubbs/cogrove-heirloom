@@ -1,10 +1,11 @@
 import fcntl
 import json
 import os
+import re
 import shutil
 import subprocess
-from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -42,19 +43,21 @@ pytestmark = pytest.mark.usefixtures("dependency_sections")
 def test_an_install_follows_the_commit_and_repairs_only_what_differs(library: Path, python_in_step) -> None:
 	_ask(library, file="Press", npm_packages={"vitest": "^5.0.3"})
 	_keep(library)
-	drafts = [library / name for name in ("requirements.lock", "package.json", "package-lock.json")]
+	drafts = [library / name for name in (
+		"requirements.lock", "package.json", "package-lock.json", ".gitignore", ".ignore", ".python-version", "pyproject.toml", ".nvmrc",
+	)]
 	for draft in drafts:
 		draft.write_text("draft\n")
 
 	assert "node_modules" in installer.install(library)["changed"]
-	assert (library / "node_modules/installed").read_text() == _package_json(library)
+	assert (library / "node_modules/installed").read_text() == ts._package_json(library)
 	launcher = library / ".venv/bin/pycli_launcher.py"
 	assert launcher.read_text() == "# Grove Python launcher 1\n"
 
 	launcher.write_text("# stale\n")
 	assert installer.install(library)["changed"] == [".venv/bin/pycli_launcher.py"]
 	assert launcher.read_text() == "# Grove Python launcher 1\n"
-	assert sum(line.startswith("ci ") for line in _asked()) == 1
+	assert sum(line.startswith("ci --include") for line in _asked()) == 1
 	assert all(draft.read_text() == "draft\n" for draft in drafts)
 
 
@@ -69,69 +72,66 @@ def test_every_bad_request_is_reported_before_the_install_can_write(tmp_path: Pa
 	_ask(tmp_path, file="Reader", commands={"press": "newest"})
 	_ask(tmp_path, file="Drafts", ignore=[])
 	_ask(tmp_path, file="Shelf", ignore=["*.shelf"])
+	_ask_for_languages(tmp_path)
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	version_control_py_module.commit_paths(["."], message="Ask for what we use", root=tmp_path)
 	with pytest.raises(DependencyError) as raised:
 		installer.install(tmp_path)
 	message = str(raised.value)
 	for said in (
-		"Desk.mdai declares paper", "Reader.mdai declares press", "Drafts.mdai needs a closed fence",
+		"declares paper", "declares press", "needs a closed fence",
 		"ink is given ^1.0 by Desk.mdai and ^2.0 by Press.mdai",
 	):
 		assert said in message
 	assert "Shelf.mdai" not in message
-	assert message.endswith("The install has written nothing.")
 	assert not version_control_py_module.uncommitted_paths(root=tmp_path)
+
+
+# The desk is still writing down that it needs a newer calendar. Until that is committed, the install goes by the commit.
+def test_an_install_does_not_wait_for_a_request_nobody_committed(test_grove: Path, monkeypatch, python_in_step) -> None:
+	tick = next(test_grove.rglob("GroveCron Tick.mdai"))
+	tick.write_text(tick.read_text().split("#### croniter\n")[0] + "#### croniter\n\n>=2,<3\n")
+	monkeypatch.setattr(ts, "_environment", lambda root, **kwargs: None)
+	assert ".venv/bin/pycli_launcher.py" in installer.install(test_grove)["changed"]
 
 
 # The press itself is missing from the machine. Buying one is up to the library, and the install does everything else.
 def test_a_missing_program_does_not_stop_an_install(library: Path, python_in_step) -> None:
 	_ask(library, file="Press", commands={"no-such-press": ""}, ignore=[".env"])
 	_keep(library)
-	assert ".gitignore" in installer.install(library)["changed"]
+	assert ".venv/bin/pycli_launcher.py" in installer.install(library)["changed"]
 
 
-# But an author is still working on one of the two ignore files.
-def test_an_install_protects_a_draft_then_writes_both_ignore_files(library: Path, python_in_step) -> None:
-	_ask(library, file="Reader", ignore=[".env", "drafts/"], searchable=["drafts/"])
-	_keep(library)
-	ignored, searchable = library / ".gitignore", library / ".ignore"
-	ignored.write_text("# Old exclusions\n")
-	searchable.write_text("# Old exceptions\n")
-	version_control_py_module.commit_paths([ignored.name, searchable.name], message="Keep the old files", root=library)
-
-	searchable.write_text("# Draft\n")
-	with pytest.raises(DependencyError, match=r"Writing \.ignore would replace"):
-		installer.install(library)
-	assert ignored.read_text() == "# Old exclusions\n" and searchable.read_text() == "# Draft\n"
-
-	searchable.write_text("# Old exceptions\n")
-	assert {".gitignore", ".ignore"} <= set(installer.install(library)["changed"])
-	assert ".env" in ignored.read_text().splitlines()
-	assert "!drafts/" in searchable.read_text().splitlines()
-	assert installer.install(library)["changed"] == []
-
-
-# But the author saves the draft while the install waits for its turn.
-def test_a_draft_saved_during_the_install_is_also_protected(
-	library: Path, monkeypatch: pytest.MonkeyPatch, python_in_step,
-) -> None:
-	_ask(library, file="Reader", npm_packages={"vitest": "^5.0.3"}, ignore=[".env"])
-	_keep(library)
-	version_control_py_module.commit_paths(
-		_write(library, files=_ignore_files(library)), message="Keep the exclusions", root=library,
+# But an author committed new requests without the files that follow from them. Each is named with the command that writes it,
+# even where this copy has the right file saved.
+def test_a_commit_behind_its_requests_stops_the_install(library: Path) -> None:
+	_ask(
+		library, file="Desk", packages={"croniter": ">=1,<2"}, npm_packages={"vitest": "^5.0.3"},
+		commands={"python": ">=3.14.2"}, ignore=[".env"],
 	)
-	ignored = library / ".gitignore"
-	changing_packages = dependency_py_module.changing_packages
-
-	def wait(root: Path):
-		ignored.write_text("# Draft\n")
-		return changing_packages(root)
-
-	monkeypatch.setattr(dependency_py_module, "changing_packages", wait)
-	with pytest.raises(DependencyError, match=r"Writing \.gitignore would replace"):
+	_write(library, files={".gitignore": "undeclared/\n", "package.json": "{}\n"})
+	version_control_repository_py_module.start_repository("dev", root=library)
+	_as_cloned(library)
+	_write(library, files=_ignore_files(library))
+	with pytest.raises(DependencyError) as raised:
 		installer.install(library)
-	assert ignored.read_text() == "# Draft\n" and not (library / "node_modules").exists()
+	message = str(raised.value)
+	for said in (
+		".gitignore is out of step", ".ignore is out of step", ".python-version is out of step", "pyproject.toml is out of step",
+		".nvmrc is out of step", "--resolve files and commit", "requirements.lock is missing", "--resolve python and commit",
+		"package.json is out of step", "package-lock.json is missing", "--resolve npm and commit",
+	):
+		assert said in message
+	assert _asked() == [] and version_control_py_module.uncommitted_paths(root=library) == [".gitignore", ".ignore"]
+
+
+# But nobody says which Node the library needs, so its packages cannot be installed. Leaving them out would look like success.
+def test_an_install_is_refused_while_nobody_gives_a_minimum(library: Path, python_in_step) -> None:
+	_ask(library, file="Press", npm_packages={"vitest": "^5.0.3"})
+	_keep(library)
+	_ask(library, file="Languages", commands={"python": ">=3.14", "npm": ">=10"})
+	with pytest.raises(DependencyError, match="package.json needs a minimum for node, and no shared file gives one"):
+		installer.install(library)
 
 
 # But the author commits the next version while the install waits for its turn.
@@ -147,12 +147,46 @@ def test_an_install_never_puts_an_earlier_version_over_a_new_commit(
 		version_control_py_module.commit_paths(_choices(library), message="Choose the next version", root=library)
 		return changing_packages(root)
 
-	with monkeypatch.context() as patch, pytest.raises(DependencyError, match=r"changed package-lock\.json, package\.json during"):
+	with monkeypatch.context() as patch, pytest.raises(DependencyError, match=r"changed package-lock\.json meanwhile"):
 		patch.setattr(dependency_py_module, "changing_packages", wait)
 		installer.install(library)
-	assert not (library / "node_modules").exists() and not (library / ".venv/bin/pycli_launcher.py").exists()
+	assert not (library / "node_modules").exists()
 	assert "node_modules" in installer.install(library)["changed"]
-	assert (library / "node_modules/installed").read_text() == _package_json(library)
+	assert (library / "node_modules/installed").read_text() == ts._package_json(library)
+
+
+# And somebody else commits a note meanwhile, which has nothing to do with the versions.
+def test_a_commit_that_leaves_the_versions_alone_does_not_stop_an_install(
+	library: Path, monkeypatch: pytest.MonkeyPatch, python_in_step,
+) -> None:
+	_ask(library, file="Reader", npm_packages={"vitest": "^5.0.3"})
+	_keep(library)
+	changing_packages = dependency_py_module.changing_packages
+
+	def wait(root: Path):
+		_ask(library, file="Note")
+		version_control_py_module.commit_paths(["Note.mdai"], message="Leave a note", root=library)
+		return changing_packages(root)
+
+	monkeypatch.setattr(dependency_py_module, "changing_packages", wait)
+	assert "node_modules" in installer.install(library)["changed"]
+
+
+# The library's timers start from a copy of the launcher inside the environment, and a new environment comes without one.
+def test_a_new_environment_gets_its_launcher(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	_keep(library)
+	launcher = library / ".venv/bin/pycli_launcher.py"
+	launcher.write_text("# Grove Python launcher 1\n")
+
+	def build(root: Path, **_: object) -> None:
+		with pytest.raises(DependencyError, match="changing"), ts.PACKAGES.using(root):
+			pytest.fail("A program started during the change")
+		(root / ".venv/bin").mkdir(parents=True)
+
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: "stale")
+	monkeypatch.setattr(python, "_install_python", build)
+	assert {".venv", ".venv/bin/pycli_launcher.py"} <= set(installer.install(library)["changed"])
+	assert launcher.read_text() == "# Grove Python launcher 1\n"
 
 
 # But the author commits the next version while pip fetches the one before it.
@@ -170,87 +204,16 @@ def test_a_commit_during_the_fetch_leaves_the_previous_environment(library: Path
 
 	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: "stale")
 	monkeypatch.setattr(python, "_install_python", fetch)
-	with pytest.raises(DependencyError, match=r"changed requirements\.lock during"):
+	with pytest.raises(DependencyError, match=r"changed requirements\.lock meanwhile"):
 		installer.install(library)
 	assert held.read_text() == "still here\n"
 
 
-# But one of the two ignore files is a link to something private.
-def test_a_link_in_place_of_a_shared_file_stops_the_install(library: Path, tmp_path: Path, python_in_step) -> None:
-	_ask(library, file="Reader", ignore=[".env"])
-	_keep(library)
-	private = tmp_path / "private"
-	private.write_text("private\n")
-	(library / ".ignore").symlink_to(private)
-	with pytest.raises(DependencyError, match=r"\.ignore must be a regular file.*written nothing"):
-		installer.install(library)
-	assert not (library / ".gitignore").exists() and private.read_text() == "private\n"
-
-
-# But the author has a question beside the number the install would raise.
-def test_a_new_minimum_never_mixes_into_a_draft(library: Path, python_in_step) -> None:
-	_ask(library, file="Reader", commands={"python": ">=3.14"})
-	_keep(library)
-	project = library / "pyproject.toml"
-	project.write_text('[project]\nrequires-python = ">=3.11"\n')
-	version_control_py_module.commit_paths([project.name], message="Keep the earlier minimum", root=library)
-
-	draft = '[project]\nrequires-python = ">=3.11" # An open question\n'
-	project.write_text(draft)
-	with pytest.raises(DependencyError, match="pyproject.toml.*uncommitted"):
-		installer.install(library)
-	assert project.read_text() == draft
-	assert not (library / ".python-version").exists() and not (library / ".gitignore").exists()
-
-	version_control_py_module.commit_paths([project.name], message="Keep the question", root=library)
-	assert {".python-version", "pyproject.toml"} <= set(installer.install(library)["changed"])
-	assert project.read_text() == draft.replace("3.11", "3.14")
-	assert installer.install(library)["changed"] == []
-
-	# Once the commit agrees with the request, even a draft of another minimum stays out of the install.
-	version_control_py_module.commit_paths([project.name, ".python-version"], message="Raise the minimum", root=library)
-	project.write_text(draft)
-	assert installer.install(library)["changed"] == []
-	assert project.read_text() == draft
-
-
-# But a second author is raising a minimum in a file the install writes whole.
-@pytest.mark.parametrize("name", [".python-version", ".nvmrc"])
-def test_an_install_keeps_an_authors_new_minimum_until_commit(
-	test_grove: Path, monkeypatch: pytest.MonkeyPatch, python_in_step, name: str,
+# But the chosen version has been withdrawn, or pip is content with an environment that does not work. The library keeps the one it had.
+@pytest.mark.parametrize(("returncode", "said"), [(1, "No matching distribution found for croniter==1.0"), (0, "no .venv")])
+def test_a_failed_install_restores_the_previous_environment(
+	library: Path, monkeypatch: pytest.MonkeyPatch, returncode: int, said: str,
 ) -> None:
-	file = test_grove / name
-	draft = file.read_text().strip() + ".4\n"
-	file.write_text(draft)
-	monkeypatch.setattr(ts, "_installed_node_problem", lambda *args, **kwargs: None)
-	monkeypatch.setattr(ts, "_run_npm", lambda *args, **kwargs: pytest.fail("started npm while a draft needed protection"))
-	with pytest.raises(DependencyError, match=f"Writing {name} would replace"):
-		installer.install()
-	assert file.read_text() == draft
-	assert version_control_py_module.uncommitted_paths() == [name]
-
-
-# The editor can follow the library's pages before the longest part of the install begins.
-def test_a_fresh_install_writes_the_path_map_before_the_environment(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	_ask(library, file="Reader", ignore=[".cache/"])
-	page = "Subconcepts/Cultivar/Instances/Alpha/Alpha Ts Module.ts"
-	_write(library, files={page: "export {};\n"})
-	_keep(library)
-	version_control_py_module.commit_paths([page], message="Add a page", root=library)
-	(library / page).rename((library / page).with_name("Draft Ts Module.ts"))
-
-	def build(root: Path, **kwargs) -> None:
-		entries = json.loads((root / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"]
-		assert entries == {"alpha_ts_module": ["../" + page]}
-		raise RuntimeError("stop before pip")
-
-	monkeypatch.setattr(python, "_install_python", build)
-	with pytest.raises(RuntimeError, match="stop before pip"):
-		installer.install(library)
-
-
-# But the chosen version has been withdrawn, so the library keeps the environment it had.
-def test_a_failed_install_restores_the_previous_environment(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
 	_keep(library)
 	held = library / ".venv/bin/previous"
@@ -266,14 +229,14 @@ def test_a_failed_install_restores_the_previous_environment(library: Path, monke
 	def refuse(python: Path, *, root: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
 		calls.append(args)
 		return subprocess.CompletedProcess(
-			args, 1, stdout="reported other packages\n" * 500, stderr="ERROR: No matching distribution found for croniter==1.0\n",
+			args, returncode, stdout="reported other packages\n" * 500, stderr="ERROR: No matching distribution found for croniter==1.0\n",
 		)
 
 	monkeypatch.setattr(python, "_create_venv", create)
 	monkeypatch.setattr(python, "_run_pip", refuse)
 	with pytest.raises(DependencyError) as raised:
 		installer.install(library)
-	assert "No matching distribution found for croniter==1.0" in str(raised.value) and "Desk.mdai" in str(raised.value)
+	assert said in str(raised.value) and "Desk.mdai" in str(raised.value)
 	assert calls == [["install", "--require-virtualenv", "--no-deps", "croniter==1.0"]]
 	assert lock.read_bytes() == chosen and held.read_text() == "still here\n"
 
@@ -285,15 +248,24 @@ def test_a_stopped_install_also_restores_the_previous_environment(library: Path,
 	held = library / ".venv/bin/previous"
 	held.write_text("still here\n")
 
-	def stop(path: Path, *, folder: Path) -> None:
+	def stop() -> list[str]:
 		raise KeyboardInterrupt
 
 	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: "stale")
 	monkeypatch.setattr(python, "_install_python", lambda root, **kwargs: (root / ".venv/bin").mkdir(parents=True))
-	monkeypatch.setattr(ts, "replacing", stop)
+	monkeypatch.setattr(ts, "_environment", lambda root, **kwargs: stop)
 	with pytest.raises(KeyboardInterrupt):
 		installer.install(library)
 	assert held.read_text() == "still here\n"
+
+
+# The packages are a link to a folder that is gone by now.
+def test_a_link_that_leads_nowhere_gives_way_to_the_packages(library: Path, python_in_step) -> None:
+	_ask(library, file="Press", npm_packages={"vitest": "^5.0.3"})
+	_keep(library)
+	(library / "node_modules").symlink_to(library / "gone")
+	assert "node_modules" in installer.install(library)["changed"]
+	assert (library / "node_modules/installed").is_file()
 
 
 # But a program of an earlier commit still has the packages open, under one of these names.
@@ -333,51 +305,157 @@ def test_an_install_with_no_package_to_replace_still_asks_npm_about_node(library
 	npm.write_text("#!/bin/sh\nif [ \"$1\" = ci ]; then echo 'npm says so' >&2; exit 1; fi\necho '{}'\n")
 	with pytest.raises(DependencyError, match="npm says so"):
 		installer.install(library)
-	assert not (library / ".nvmrc").exists()
+	assert not (library / ".venv/bin/pycli_launcher.py").exists()
 
 
 # The install gets its files ready first and moves them into place in one step. That works only within the library's own disk.
 def test_an_install_gets_its_files_ready_inside_the_folder(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	_keep(library)
-	ready = []
-	monkeypatch.setattr(installer, "_install", lambda source, *, folder: ready.append(folder.parent) or [])
+	places = []
+	bread = dependency_py_module.Need(name="bread", prepare=lambda declared, folder: places.append(folder.parent))
+	monkeypatch.setattr(dependency_py_module, "read_commit", lambda source: [(bread, None)])
 	installer.install(library)
-	(library / ".cache").mkdir(exist_ok=True)
+	(library / ".cache").mkdir()
 	installer.install(library)
-	assert ready == [library, library / ".cache"]
+	assert places == [library, library / ".cache"]
 
 
 # The desk needs a newer calendar and asks for new Python versions alone.
 def test_only_the_requested_files_are_chosen(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	tick = next(test_grove.rglob("GroveCron Tick.mdai"))
 	tick.write_text(tick.read_text().split("#### croniter\n")[0] + "#### croniter\n\n>=2,<3\n")
-	manifest = test_grove / "package.json"
-	manifest.write_text("draft\n")
+	(test_grove / "package-lock.json").write_text("draft\n")
 	held = test_grove / ".venv/bin/previous"
 	held.parent.mkdir(parents=True)
 	held.write_text("still here\n")
 
-	def choose(folder: Path, *, source) -> None:
+	def choose(folder: Path, *, declarations) -> dict[str, str]:
 		assert folder != test_grove
-		tokens = python._requirement_tokens(python._declared_packages(source.root))
-		python._write_lock(folder, tokens=tokens, freeze="croniter==2.1\n")
+		return {"requirements.lock": python._lock_text(python._requirement_tokens(declarations), freeze="croniter==2.1\n")}
 
 	_pip_chooses(monkeypatch, choose=choose)
-	assert installer.resolve(test_grove, packages="python") == {"changed": ["requirements.lock"]}
+	assert installer.resolve(test_grove, choice="python") == {"changed": ["requirements.lock"]}
 	lock = (test_grove / "requirements.lock").read_text()
 	assert "croniter>=2,<3" in lock.splitlines()[0].split() and lock.endswith("\ncroniter==2.1\n")
-	for packages, files in (
-		("npm", "package.json"), ("python", "requirements.lock"), ("both", "requirements.lock, package.json"),
-	):
-		with pytest.raises(DependencyError, match=f"Writing {files} would replace"):
-			installer.resolve(test_grove, packages=packages)
-	assert manifest.read_text() == "draft\n" and held.read_text() == "still here\n"
+	for choice, name in (("npm", "package-lock.json"), ("python", "requirements.lock")):
+		with pytest.raises(DependencyError, match=f"Writing {name} would replace"):
+			installer.resolve(test_grove, choice=choice)
+	assert (test_grove / "package-lock.json").read_text() == "draft\n" and held.read_text() == "still here\n"
+
+
+# The author asks for another Python and Node and keeps one more file private. An earlier edit is still in one of the files that follow,
+# and another holds a setting for the desk and the line endings of an old editor. Each file is written from the saved requests as
+# a commit will hold it, and named until it is committed.
+def test_the_files_that_follow_are_written_for_one_commit(test_grove: Path) -> None:
+	saved = {
+		"Py Language.mdai": (r"(#### python\n\n).*", r"\1>=3.1"), "Ts Language.mdai": (r"(#### node\n\n).*", r"\1>=99.2"),
+		"Env File.mdai": (r"\n\.env\n", "\n.env\n.env.old\n"),
+	}
+	changed = []
+	for name, (old, new) in saved.items():
+		page = next(test_grove.rglob(name))
+		text, found = re.subn(old, new, page.read_text())
+		assert found == 1
+		page.write_text(text)
+		changed.append(page.relative_to(test_grove).as_posix())
+	(test_grove / ".nvmrc").write_text("22.24.4\n")
+	project = test_grove / "pyproject.toml"
+	held = project.read_text()
+	project.write_text(held + "\n[tool.desk]\nlamp = true\n", newline="\r\n")
+	written = installer.resolve(test_grove, choice="files")["changed"]
+	assert sorted(written) == [".gitignore", ".nvmrc", ".python-version", "pyproject.toml"]
+	assert (test_grove / ".python-version").read_text() == "3.1\n" and (test_grove / ".nvmrc").read_text() == "99.2\n"
+	settled = re.sub("(requires-python = ).*", r'\1">=3.1"', held) + "\n[tool.desk]\nlamp = true\n"
+	assert project.read_bytes() == settled.encode()
+	assert ".env.old" in (test_grove / ".gitignore").read_text().splitlines()
+	assert installer.resolve(test_grove, choice="files")["changed"] == written
+
+	version_control_py_module.commit_paths([*changed, *written], message="Ask for other versions")
+	assert installer.resolve(test_grove, choice="files") == {"changed": []}
+	statuses = {item["name"]: item["status"] for item in dependency_py_module.inspect()["checks"]}
+	assert {statuses[name] for name in written} == {"ok"}
+
+
+# The author throws a page away, and what it asked for goes with it.
+def test_a_page_the_author_threw_away_asks_for_nothing(test_grove: Path) -> None:
+	next(test_grove.rglob("Env File.mdai")).unlink()
+	assert installer.resolve(test_grove, choice="files") == {"changed": [".gitignore"]}
+	assert ".env" not in (test_grove / ".gitignore").read_text().splitlines()
+
+
+# But two branches each keep another file private, and their merge stops at the page and at the ignore file.
+# The author settles the page, and the ignore file follows.
+def test_a_merge_that_stops_at_a_file_that_follows_is_settled_by_writing_it(test_grove: Path) -> None:
+	page = next(test_grove.rglob("Env File.mdai"))
+	original = page.read_text()
+
+	def ask(*lines: str) -> dict:
+		page.write_text(original.replace("\n.env\n", "\n" + "\n".join((".env", *lines)) + "\n"))
+		return installer.resolve(test_grove, choice="files")
+
+	for branch, line in (("desk", ".env.desk"), ("press", ".env.press")):
+		_git("checkout", "-q", "-b", branch, "dev", root=test_grove)
+		assert ask(line) == {"changed": [".gitignore"]}
+		_git("commit", "-qam", f"Keep {line} private", root=test_grove)
+	with pytest.raises(subprocess.CalledProcessError):
+		_git("merge", "desk", root=test_grove)
+	assert "<<<<<<<" in (test_grove / ".gitignore").read_text()
+	assert ask(".env.desk", ".env.press") == {"changed": [".gitignore"]}
+	lines = (test_grove / ".gitignore").read_text().splitlines()
+	assert {".env.desk", ".env.press"} < set(lines) and not any(line.startswith("<<<<<<<") for line in lines)
+
+
+# But somebody wrote a line into one of the two ignore files by hand, the other is a link to something private,
+# and an editor saved a third file in another encoding. All three give way and are named, and the target of the link stays.
+def test_what_stands_in_place_of_a_file_that_follows_gives_way(test_grove: Path, tmp_path: Path) -> None:
+	private = tmp_path / "private"
+	private.write_text("private\n")
+	with (test_grove / ".gitignore").open("a") as ignored:
+		ignored.write("by hand\n")
+	(test_grove / ".ignore").unlink()
+	(test_grove / ".ignore").symlink_to(private)
+	(test_grove / ".nvmrc").write_text("22\n", encoding="utf-16")
+	assert installer.resolve(test_grove, choice="files") == {"changed": [".gitignore", ".ignore", ".nvmrc"]}
+	assert private.read_text() == "private\n" and not (test_grove / ".ignore").is_symlink()
+	assert not version_control_py_module.uncommitted_paths()
+
+
+# But the ignore file is gone, and with it the lines that keep a copy of the code and the draft of a private page out of sight.
+def test_a_lost_ignore_file_is_written_back(test_grove: Path) -> None:
+	ignored = test_grove / ".gitignore"
+	held = ignored.read_text()
+	page = next(test_grove.rglob("GroveCron Tick.mdai"))
+	for folder in (".cache/pycli/first", "Artifacts/Diary"):
+		(test_grove / folder).mkdir(parents=True)
+		(test_grove / folder / page.name).write_text(page.read_text())
+	ignored.unlink()
+	version_control_py_module.commit_paths([".gitignore"], message="Lose the ignore file")
+	assert installer.resolve(test_grove, choice="files") == {"changed": [".gitignore"]}
+	assert ignored.read_text() == held
+
+
+# But the author asks for a Python that nobody here has. A commit that holds the number would stop every command in this folder.
+def test_a_python_beyond_this_one_is_refused_before_a_file_holds_it(test_grove: Path) -> None:
+	page = next(test_grove.rglob("Py Language.mdai"))
+	page.write_text(re.sub(r"(#### python\n\n).*", r"\1>=91.1", page.read_text()))
+	with pytest.raises(DependencyError, match=r"this is Python .* needs Python 91\.1 or newer"):
+		installer.resolve(test_grove, choice="files")
+	assert version_control_py_module.uncommitted_paths() == [page.relative_to(test_grove).as_posix()]
+
+
+# But a page is a link to one elsewhere, and a commit would hold the link in place of its requests.
+def test_nothing_is_written_from_a_page_that_is_a_link(test_grove: Path, tmp_path: Path) -> None:
+	page = next(test_grove.rglob("Env File.mdai"))
+	page.rename(tmp_path / page.name)
+	page.symlink_to(tmp_path / page.name)
+	with pytest.raises(DependencyError, match="Cannot resolve from a symbolic link: .*Env File.mdai"):
+		installer.resolve(test_grove, choice="files")
 
 
 # But no provider offers what the author asks for.
 def test_an_unknown_choice_names_the_ones_there_are(test_grove: Path) -> None:
-	with pytest.raises(DependencyError, match="Choose --resolve python, npm or both"):
-		installer.resolve(test_grove, packages="pip")
+	with pytest.raises(DependencyError, match="Choose --resolve files, python, npm"):
+		installer.resolve(test_grove, choice="pip")
 
 
 # The library can ask for its calendar on the application, its charter or Loans alone.
@@ -403,13 +481,13 @@ def test_only_resolution_reads_a_request_before_it_is_committed(
 	def read() -> dict[str, str]:
 		return {item.name: item.value for item in (*python._declared_packages(test_grove), *ts._declared_packages(test_grove))}
 
-	def choose(folder: Path, *, source) -> None:
+	def choose(folder: Path, *, declarations) -> dict[str, str]:
 		seen.append(read())
 		raise DependencyError("stop before pip")
 
 	_pip_chooses(monkeypatch, choose=choose)
 	with pytest.raises(DependencyError, match="stop before pip"):
-		installer.resolve(test_grove, packages="both")
+		installer.resolve(test_grove, choice="python")
 	(saved,) = seen
 	assert saved["library-calendar"] == ">=3" and saved["library-datepicker"] == "^2.0.0"
 	assert not {"library-calendar", "library-datepicker"} & read().keys()
@@ -429,7 +507,7 @@ def test_resolution_cannot_drop_a_request_nobody_collects(test_grove: Path, monk
 	original = lock.read_bytes()
 	_pip_chooses(monkeypatch, choose=lambda *args, **kw: pytest.fail("asked pip for incomplete choices"))
 	with pytest.raises(DependencyError, match="GroveCron Tick.mdai.*Depends On` names no"):
-		installer.resolve(test_grove, packages="python")
+		installer.resolve(test_grove, choice="python")
 	assert lock.read_bytes() == original
 
 
@@ -440,9 +518,9 @@ def test_a_staged_choice_is_a_draft(test_grove: Path, monkeypatch: pytest.Monkey
 	lock.write_text("a different choice\n")
 	_git("add", "--", lock.name, root=test_grove)
 	lock.write_bytes(original)
-	_pip_chooses(monkeypatch, choose=lambda *args, **kw: pytest.fail("asked pip to replace a draft"))
+	_pip_chooses(monkeypatch, choose=lambda *args, **kw: pytest.fail("asked pip for a choice nobody may write"))
 	with pytest.raises(DependencyError, match="Writing requirements.lock would replace"):
-		installer.resolve(test_grove, packages="python")
+		installer.resolve(test_grove, choice="python")
 	assert lock.read_bytes() == original
 	assert _git("show", ":requirements.lock", root=test_grove) == "a different choice\n"
 
@@ -451,14 +529,29 @@ def test_a_staged_choice_is_a_draft(test_grove: Path, monkeypatch: pytest.Monkey
 def test_an_edit_during_a_resolution_is_kept(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	lock = test_grove / "requirements.lock"
 
-	def choose(folder: Path, *, source) -> None:
-		(folder / lock.name).write_text("replacement")
+	def choose(folder: Path, *, declarations) -> dict[str, str]:
 		lock.write_text("an edit\n")
+		return {lock.name: "replacement"}
 
 	_pip_chooses(monkeypatch, choose=choose)
 	with pytest.raises(DependencyError, match="Writing requirements.lock would replace"):
-		installer.resolve(test_grove, packages="python")
+		installer.resolve(test_grove, choice="python")
 	assert lock.read_text() == "an edit\n"
+
+
+# But somebody else commits a choice of their own meanwhile.
+def test_a_lock_committed_during_a_resolution_is_kept(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	lock = test_grove / "requirements.lock"
+
+	def choose(folder: Path, *, declarations) -> dict[str, str]:
+		lock.write_text("their choice\n")
+		version_control_py_module.commit_paths([lock.name], message="Choose first")
+		return {lock.name: "replacement"}
+
+	_pip_chooses(monkeypatch, choose=choose)
+	with pytest.raises(DependencyError, match="A commit changed requirements.lock meanwhile"):
+		installer.resolve(test_grove, choice="python")
+	assert lock.read_text() == "their choice\n"
 
 
 # And a lock saved in another encoding can still be chosen again.
@@ -466,13 +559,15 @@ def test_a_lock_nobody_can_read_can_be_replaced(test_grove: Path, monkeypatch: p
 	lock = test_grove / "requirements.lock"
 	lock.write_bytes(lock.read_text().encode("utf-16"))
 	version_control_py_module.commit_paths([lock.name], message="Save the lock in another encoding")
-	_pip_chooses(monkeypatch, choose=lambda folder, **kw: (folder / lock.name).write_text("replacement"))
-	assert installer.resolve(test_grove, packages="python") == {"changed": [lock.name]}
+	_pip_chooses(monkeypatch, choose=lambda folder, **kw: {lock.name: "replacement"})
+	assert installer.resolve(test_grove, choice="python") == {"changed": [lock.name]}
 	assert lock.read_text() == "replacement"
 
 
-# But npm refuses after pip has chosen.
-def test_a_failed_resolution_changes_neither_choice(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+# But npm refuses.
+def test_a_failed_resolution_changes_nothing(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	page = next(test_grove.rglob("Ts Language.mdai"))
+	page.write_text(page.read_text().replace("#### typescript\n", "#### library-datepicker\n\n^2.0.0\n\n#### typescript\n"))
 	original = {path: path.read_bytes() for path in test_grove.iterdir() if path.is_file()}
 
 	def refuse(folder: Path, *, args: list[str]) -> None:
@@ -480,17 +575,17 @@ def test_a_failed_resolution_changes_neither_choice(test_grove: Path, monkeypatc
 		raise DependencyError("npm refused")
 
 	monkeypatch.setattr(ts, "_run_npm", refuse)
-	_pip_chooses(monkeypatch, choose=lambda folder, **kw: (folder / "requirements.lock").write_text("replacement"))
 	with pytest.raises(DependencyError, match="npm refused"):
-		installer.resolve(test_grove, packages="both")
+		installer.resolve(test_grove, choice="npm")
 	assert {path: path.read_bytes() for path in test_grove.iterdir() if path.is_file()} == original
 
 
 # The author asks for new versions, and the library's installation stays in use.
 def test_resolve_does_not_run_the_install(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
-	monkeypatch.setattr(installer, "resolve", lambda *, packages: {"packages": packages})
+	monkeypatch.setattr(installer, "resolve", lambda *, choice: {"choice": choice})
+	monkeypatch.setattr(installer, "install", lambda: pytest.fail("installed during a resolution"))
 	assert install_dependencies_py_script.main(["--resolve", "npm"]) == 0
-	assert json.loads(capsys.readouterr().out) == {"packages": "npm"}
+	assert json.loads(capsys.readouterr().out) == {"choice": "npm"}
 
 
 # The desk asks what is wrong and wants nothing changed yet.
@@ -501,7 +596,7 @@ def test_inspection_reports_a_failed_check_without_running_a_repair(monkeypatch:
 	monkeypatch.setattr(installer, "resolve", lambda **kw: pytest.fail("resolved during inspection"))
 	assert install_dependencies_py_script.main(["--check"]) == 0
 	assert json.loads(capsys.readouterr().out) == report
-	assert install_dependencies_py_script.main(["--check", "--resolve", "both"]) == 1
+	assert install_dependencies_py_script.main(["--check", "--resolve", "files"]) == 1
 	assert "Choose" in json.loads(capsys.readouterr().out)["error"]
 
 	def broken() -> dict:
@@ -512,12 +607,12 @@ def test_inspection_reports_a_failed_check_without_running_a_repair(monkeypatch:
 	assert "cannot build a report" in json.loads(capsys.readouterr().out)["error"]
 
 
-# The one command installs and then says how the folder stands.
+# The one command installs and says what it changed.
 def test_the_one_install_gives_what_the_install_returns(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
 	monkeypatch.setattr(installer, "install", lambda root=None: {"changed": [".venv"]})
-	monkeypatch.setattr(dependency_py_module, "inspect", lambda: {"ok": False, "checks": []})
+	monkeypatch.setattr(dependency_py_module, "inspect", lambda: pytest.fail("inspected after the install"))
 	assert install_dependencies_py_script.main([]) == 0
-	assert json.loads(capsys.readouterr().out) == {"changed": [".venv"], "check": {"ok": False, "checks": []}}
+	assert json.loads(capsys.readouterr().out) == {"changed": [".venv"]}
 
 	def refused(root: Path | None = None) -> dict:
 		raise DependencyError("pip refused the set")
@@ -537,48 +632,6 @@ def test_the_one_install_gives_what_the_install_returns(monkeypatch: pytest.Monk
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
-
-# An author lets the shared files of an `@Heirloom` fall behind its requests.
-def test_an_heirloom_names_each_shared_file_it_would_write_and_writes_nothing(tmp_path: Path, npm: Path) -> None:
-	heirloom = _heirloom(tmp_path)
-	_ask(heirloom, file="Desk", packages={"croniter": ">=1,<2"}, npm_packages={"vitest": "^5.0.3"}, ignore=[".env"])
-	_write(heirloom, files={".gitignore": "undeclared/\n", "package.json": "{}\n"})
-	_as_cloned(heirloom)
-	with pytest.raises(DependencyError) as raised:
-		installer.install(heirloom)
-	message = str(raised.value)
-	for said in (
-		"An `@Heirloom` keeps its shared files as committed, and this install would change .gitignore, .ignore. ",
-		"requirements.lock is missing",
-		"package.json does not match the declarations",
-	):
-		assert said in message
-	assert message.endswith("The install has written nothing.")
-	assert not version_control_py_module.uncommitted_paths(root=heirloom)
-	assert _asked() == []
-
-
-# And a version file can fall behind alone, while the note beside another one stays its author's.
-@pytest.mark.parametrize(("command", "minimum", "behind"), [
-	("python", ">=3.14", ".python-version"), ("node", ">=22.24", ".nvmrc"),
-])
-def test_an_heirloom_names_the_one_version_file_that_is_behind(
-	tmp_path: Path, npm: Path, command: str, minimum: str, behind: str,
-) -> None:
-	heirloom = _heirloom(tmp_path)
-	_ask(heirloom, file="Desk", packages={"croniter": ">=1,<2"}, ignore=[".env"], commands={command: minimum})
-	_in_step(heirloom)
-	_write(heirloom, files={behind: "3\n", "pyproject.toml": '[project]\nrequires-python = ">=3.14"  # Keep this note.\n'})
-	_as_cloned(heirloom)
-	with pytest.raises(DependencyError) as raised:
-		installer.install(heirloom)
-	assert str(raised.value) == (
-		f"An `@Heirloom` keeps its shared files as committed, and this install would change {behind}. "
-		"Run pycli install_dependencies_py_script in the author's `@Grove` and commit the updated files. "
-		"The install has written nothing."
-	)
-	assert not version_control_py_module.uncommitted_paths(root=heirloom)
-
 
 # An `@Heirloom` installs the versions its author chose and keeps files of its own.
 def test_an_heirloom_installs_the_committed_versions_and_saves_nothing(tmp_path: Path, npm: Path, python_in_step) -> None:
@@ -608,7 +661,7 @@ def test_an_heirloom_installs_the_committed_versions_and_saves_nothing(tmp_path:
 # But someone asks an `@Heirloom` to choose versions of its own.
 def test_resolve_refuses_an_heirloom(tmp_path: Path) -> None:
 	with pytest.raises(DependencyError, match="Heirloom"):
-		installer.resolve(_heirloom(tmp_path), packages="both")
+		installer.resolve(_heirloom(tmp_path), choice="files")
 
 
 # ---------------------------------------------------------------------------
@@ -645,7 +698,13 @@ def npm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def library(tmp_path: Path, npm: Path) -> Path:
 	root = tmp_path / "library"
 	root.mkdir()
+	_ask_for_languages(root)
 	return root
+
+
+def _ask_for_languages(root: Path) -> None:
+	_ask(root, file="Languages", commands={"python": ">=3.14", "node": ">=22.24", "npm": ">=10"})
+	_write(root, files={"pyproject.toml": '[project]\nrequires-python = ">=3.14"\n'})
 
 
 def _ask(
@@ -675,35 +734,29 @@ def _ask(
 
 
 def _keep(root: Path) -> None:
-	# The library's history, with the versions its author chose and an environment that lacks its launcher.
+	# The library's history, with every file that follows from the requests and an environment that lacks its launcher.
 	version_control_repository_py_module.start_repository("dev", root=root)
 	(root / ".venv/bin").mkdir(parents=True)
-	version_control_py_module.commit_paths(_choices(root), message="Keep the choices", root=root)
+	version_control_py_module.commit_paths(_in_step(root), message="Keep the choices", root=root)
 	(root / "pycli_launcher.py").write_text("# draft\n")
 
 
 def _choices(root: Path) -> list[str]:
 	declarations = python._declared_packages(root)
-	python._write_lock(
-		root, tokens=python._requirement_tokens(declarations), freeze="croniter==1.0\n" if declarations else "",
-	)
-	text = _package_json(root)
+	lock = python._lock_text(python._requirement_tokens(declarations), freeze="croniter==1.0\n" if declarations else "")
+	text = ts._package_json(root)
 	pins = {f"node_modules/{name}": {"version": "5.1.1"} for name in json.loads(text)["devDependencies"]}
-	written = _write(root, files={
-		"pycli_launcher.py": "# Grove Python launcher 1\n",
+	return _write(root, files={
+		"pycli_launcher.py": "# Grove Python launcher 1\n", "requirements.lock": lock,
 		"package.json": text, "package-lock.json": json.dumps({"packages": {"": json.loads(text), **pins}}),
 	})
-	return ["requirements.lock", *written]
 
 
-def _in_step(root: Path) -> None:
-	# Each file that follows from the requests, apart from the line for Python in `pyproject.toml`.
-	_choices(root)
-	_write(root, files=_ignore_files(root) | ts._version_file(root))
-
-
-def _package_json(root: Path) -> str:
-	return ts._package_json_text(ts._declared(root))
+def _in_step(root: Path) -> list[str]:
+	# Each file that follows from the requests, as `--resolve files` writes it.
+	source = SimpleNamespace(root=root, paths=())
+	needs = [need for provider in (machineai_py_module, python, ts) for need in provider.needs(source) if need.choice == "files"]
+	return [*_choices(root), *(name for need in needs for name in _write(root, files=need.resolve(root)))]
 
 
 def _ignore_files(root: Path) -> dict[str, str]:
@@ -723,7 +776,7 @@ def _asked() -> list[str]:
 
 
 def _pip_chooses(monkeypatch: pytest.MonkeyPatch, *, choose) -> None:
-	monkeypatch.setattr(python, "PACKAGES", replace(python.PACKAGES, choose=choose))
+	monkeypatch.setattr(python, "_resolve_packages", choose)
 
 
 def _git(*args: str, root: Path) -> str:
@@ -735,6 +788,7 @@ def _heirloom(tmp_path: Path) -> Path:
 	heirloom.mkdir(parents=True)
 	orchard_py_module.groves_folder(tmp_path / "Orchard").mkdir(parents=True)
 	_git("init", "-q", root=heirloom)
+	_ask_for_languages(heirloom)
 	return heirloom
 
 

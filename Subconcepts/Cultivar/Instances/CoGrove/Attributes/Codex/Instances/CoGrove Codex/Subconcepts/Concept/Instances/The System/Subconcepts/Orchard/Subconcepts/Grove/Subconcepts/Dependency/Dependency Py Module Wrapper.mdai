@@ -12,21 +12,29 @@ import dependency_py_module
 
 ## Need
 
-One thing a provider keeps working. `read()` gives what the declarations ask for. `check(declared)` gives a status of `ok`, `warn` or `fail` and a line of detail. `prepare(declared, folder)` refuses what cannot be used and gives the `## Repair`, with `folder` as a place to work until the install ends. An error from `read` or `check` is reported as a `fail`. A need with nothing to read or repair leaves that part out.
+One thing a provider keeps working. Every need has a `name` of its own. Keep the `name` when the need changes, so a caller can tell a new finding from an old one. A need leaves out every part it has no use for.
 
-The `name` stays the same across releases, so a caller can tell a new finding from an old one. `packages` holds the `## PackageSet` for a need whose versions the author chooses.
+`read()` judges the commit. `read` gives what the commit asks for and raises `## DeclarationError` where the commit cannot be read or does not fit itself. A need for files an author commits also has a `choice`, the word after `--resolve`, and `resolve(folder)`, which gives the whole text of each file by its path. Several needs can share a `choice`.
+
+`check(declared)` and `prepare(declared, folder)` judge this copy against what `read` gave. `check` gives a status of `ok`, `warn` or `fail` and a line of detail. An inspection reports an error from `read` or `check` as a `fail`. `prepare` gives the `## Repair` this copy needs, or `None`. `packages` holds the `## PackageSet` for a need that looks after installed packages.
+
+`folder` is a place to work until the call ends.
 
 ---
 
 ## Repair
 
-What an install would change for one `## Need`. `shared()` names the shared files it would write. `stage()` gets the replacement ready while the current installation stays in use. `apply(undo)` makes the change, enters on the `ExitStack` whatever must be put back if the install fails later and names what it replaced. Set `changes_packages` when the change needs the installed packages to itself. A repair with nothing to do keeps every default.
+Puts what a `## Need` prepared in its place and returns the name of each file and folder it changed. An install makes the first repair once every repair is prepared. The repair of a need with `packages` runs while nobody uses the packages in this folder, and the installer has already set the previous ones aside.
+
+### Type
+
+Callable[[], list[str]]
 
 ---
 
 ## PackageSet
 
-One set of packages whose versions the author chooses. `name` is what the author calls it and `files` names the files that record the choice, with the lockfile last. `choose(folder, source=<source>)` writes new ones into `folder` from the saved declarations. `problem(root)` says what an install would put right among the installed packages, or gives `None`. It raises `## DependencyError` for a choice that needs its author and `ValueError` for a declaration that cannot be read.
+One set of installed packages. `folder` is where the packages stand under the `@Folder - Root`. `lockfile` is the committed file that records the versions the author chose. `problem(root)` says what an install would put right among the installed packages, or gives `None`. `problem` raises `## DependencyError` where a comparison is impossible, as with a `lockfile` that disagrees with the requests behind it.
 
 ### using
 
@@ -112,6 +120,119 @@ A `RuntimeError` for a requirement that cannot be met. Its message names what to
 
 ---
 
+## DeclarationError
+
+A `## DependencyError` for a commit that cannot be read or does not fit itself. `problems` holds each `## Problem`, and the message gives all of them. A caller raises one error with every problem, so an author can settle all of them at once.
+
+### Use
+
+```
+DeclarationError(
+	<problems>,
+	advice=<advice>
+)
+```
+
+### Arguments Table
+
+#### problems
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[Problem]
+
+#### advice
+
+##### Description
+
+What helps with every problem at once. The message ends with it, and `problems` leaves it out.
+
+##### Type
+
+str
+
+##### Default
+
+""
+
+---
+
+## unresolved
+
+Give the `## DeclarationError` for one committed file that an author has to write again. The message ends with the `--resolve` command that writes the file.
+
+### Use
+
+```
+unresolved(
+	<file>,
+	problem=<problem>,
+	choice=<choice>
+)
+```
+
+### Arguments Table
+
+#### file
+
+##### Description
+
+The path of the file under the `@Folder - Root`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### problem
+
+##### Description
+
+What is wrong, naming the file. The message adds the period.
+
+##### Required
+
+##### Type
+
+str
+
+#### choice
+
+##### Description
+
+The `choice` of the `## Need` that writes the file.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+DeclarationError
+
+---
+
+## Problem
+
+One thing wrong with a commit, as the path of a file, a line of that file and what is wrong there. A message puts the path and the line before the text, so the text leaves the file out. Where the line is `None`, the text names the file.
+
+### Type
+
+tuple[str, int | None, str]
+
+---
+
 ## committed
 
 Read one shared file from this commit.
@@ -153,26 +274,28 @@ str
 
 ### Raises
 
-`## DependencyError` with the file and the commit if the file is missing, or with the file if it cannot be read as UTF-8.
+`## DeclarationError` with the file and the commit if the file is missing, or with the file if it cannot be read as UTF-8.
 
 ---
 
-## replacing
+## shared_file
 
-Enter this context manager on the `ExitStack` that `apply` of a `## Repair` receives to move what stands at `path` into `folder` and put it back if the install fails.
+Give the `## Need` for a shared file whose text follows from the declarations. Where the commit holds another text, reading the need raises what `## unresolved` gives. Resolving the need gives the text to commit.
 
 ### Use
 
 ```
-replacing(
-	<path>,
-	folder=<folder>
+shared_file(
+	<source>,
+	file=<file>,
+	text=<text>,
+	choice=<choice>
 )
 ```
 
 ### Arguments Table
 
-#### path
+#### source
 
 ##### Positional
 
@@ -180,101 +303,13 @@ replacing(
 
 ##### Type
 
-Path
+py_lib_py_module.CommittedFiles
 
-#### folder
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-Iterator[None]
-
----
-
-## stale_files
-
-Name each file that is missing or holds other lines than expected. Line endings can differ, since a checkout can choose its own.
-
-### Use
-
-```
-stale_files(
-	<root>,
-	expected=<expected>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### expected
+#### file
 
 ##### Description
 
-The whole text of each file by its path under `root`.
-
-##### Required
-
-##### Type
-
-dict[str, str]
-
-### Returns
-
-#### Type
-
-list[str]
-
-### Raises
-
-`## DependencyError` where a folder or a symbolic link stands in the way of a regular file.
-
----
-
-## kept_files
-
-Give the `## Need` for files whose whole text a provider can give. The check names each file under `## stale_files` and the repair replaces those files.
-
-### Use
-
-```
-kept_files(
-	<root>,
-	name=<name>,
-	expected=<expected>,
-	shared=<shared>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### name
+The path under the `@Folder - Root`, which is also the `name` of the need.
 
 ##### Required
 
@@ -282,31 +317,89 @@ Path
 
 str
 
-#### expected
+#### text
 
 ##### Description
 
-Give the whole text of each file by its path under `root`.
+Give the whole text of the file from what the file holds, or from an empty string where the file is missing or the saved file is not UTF-8. Keep the lines that belong to the author, as `pyproject.toml` has beside its number.
 
 ##### Required
 
 ##### Type
 
-Callable[[], dict[str, str]]
+Callable[[str], str]
 
-#### shared
+#### choice
 
 ##### Description
 
-Whether the author commits these files. A file that each copy keeps for itself gives a warning when its text differs.
+The word after `--resolve` that writes the file.
 
 ##### Type
 
-bool
+str
 
 ##### Default
 
-True
+"files"
+
+### Returns
+
+#### Type
+
+Need
+
+---
+
+## kept_file
+
+Give the `## Need` for a file that each copy writes for itself and whose whole text a provider can give. The check warns where the file is missing or different, and the repair writes the file. Where the commit holds the file, the check and the repair leave the file to its author. A folder or a symbolic link in the way of a regular file raises `## DependencyError`.
+
+### Use
+
+```
+kept_file(
+	<source>,
+	file=<file>,
+	text=<text>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+#### file
+
+##### Description
+
+The path under the `@Folder - Root`, which is also the `name` of the need.
+
+##### Required
+
+##### Type
+
+str
+
+#### text
+
+##### Description
+
+Give the whole text of the file.
+
+##### Required
+
+##### Type
+
+Callable[[], str]
 
 ### Returns
 
@@ -348,9 +441,75 @@ list[Need]
 
 ---
 
-## DeclarationError
+## connected_needs
 
-A `ValueError` with the failed `@Heading Hook Py Module Wrapper - Response` entries in `failures`. Each section carries its path and line for a caller reporting the error at its source. A failure to collect the hook has no section.
+Give the needs of the providers once every request has reached a provider and every provider has answered. Without that, a committed file can match every declaration that was read and still lack a line.
+
+### Use
+
+```
+connected_needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[Need]
+
+### Raises
+
+`## DeclarationError` where a request reaches nobody or a provider gives no usable answer.
+
+---
+
+## read_commit
+
+Read each of the `## connected_needs` and pair the need with what the commit asks for. `@Install Dependencies` prepares its repairs from the pairs, and `@CoGrove Gate` reports what stops the read.
+
+### Use
+
+```
+read_commit(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[tuple[Need, object]]
+
+### Raises
+
+`## DeclarationError` with every `## Problem` the needs find. Any other error stops the read at once.
 
 ---
 
@@ -423,7 +582,7 @@ MdaiHeadingNode | None
 
 ### Raises
 
-`ValueError` naming the file for an unknown or repeated H3, a section under another name or a section that cannot be read.
+`ValueError` for an unknown or repeated H3, a section under another name or a section that cannot be read. The message leaves the file out, as the text of a `## Problem` does.
 
 ---
 
@@ -481,6 +640,10 @@ str
 
 #### read
 
+##### Description
+
+Give the entries of one section. For an entry that cannot be used, raise `ValueError` with what is wrong and leave the file out, as the text of a `## Problem` does.
+
 ##### Required
 
 ##### Type
@@ -495,7 +658,7 @@ list[Entry]
 
 ### Raises
 
-`## DeclarationError` for a failed read. `ValueError` for an unknown kind or another `@Grove`.
+`## DeclarationError` for a failed read. `## DependencyError` for another `@Grove` or a hook that cannot be collected. `ValueError` for an unknown kind.
 
 ---
 
@@ -551,7 +714,7 @@ list[Requirement]
 
 ### Raises
 
-`ValueError` naming the file for a group without entries, a nested entry, a repeated name or a body under `names_only`.
+`ValueError` for a group without entries, a nested entry, a repeated name or a body under `names_only`. The message leaves the file out, as the text of a `## Problem` does.
 
 ---
 
@@ -589,7 +752,7 @@ dict[str, list[str]]
 
 ## cultivar_answers
 
-Pair the `@Promise Facet` of each `@Cultivar` with its answer to `hook`, or with `None` where it gives none. An answer on another file and a second answer on the same one are problems, each with its path, line and remedy.
+Pair the `@Promise Facet` of each `@Cultivar` with its answer to `hook`, or with `None` where it gives none. An answer on another file and a second answer on the same one each give a `## Problem`.
 
 ### Use
 
@@ -617,25 +780,7 @@ The pairs, then the problems.
 
 #### Type
 
-tuple[list[tuple[dict, dict | None]], list[tuple[str, int, str]]]
-
----
-
-## declaration_problems
-
-Find each `@Cultivar` that takes requests and never reads them, answers `@Dependency - Provides a Heading Hook - Manages Dependencies` more than once or answers away from its `@Promise Facet`. Each problem names its path, line and remedy.
-
-### Use
-
-```
-declaration_problems()
-```
-
-### Returns
-
-#### Type
-
-list[tuple[str, int, str]]
+tuple[list[tuple[dict, dict | None]], list[Problem]]
 
 ---
 

@@ -12,7 +12,7 @@ import cogrove_py_module
 
 ## declared_peers
 
-Read `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies` in the current scan. Return each `@Cultivar` with the names it declares and a list of problems, each with the path, line and message.
+Read `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies` in the current scan. Return each `@Cultivar` with the names it declares, and a list with a `@Dependency Py Module Wrapper - Problem` for each faulty peer list.
 
 ### Use
 
@@ -24,7 +24,7 @@ declared_peers()
 
 #### Type
 
-tuple[dict[str, set[str]], list[tuple[str, int, str]]]
+tuple[dict[str, set[str]], list[dependency_py_module.Problem]]
 
 ---
 

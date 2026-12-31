@@ -16,11 +16,13 @@ A requirement lasts while any file declares it, and a finding names every file t
 
 ### Manages Dependencies
 
-Each `@Cultivar` that manages requirements answers on its `@Promise Facet` and says there what it checks and repairs. On the same file it provides a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
+Each `@Cultivar` that manages requirements answers on its `@Promise Facet` and says there what it checks, what an install puts in place and which files an author commits. On the same file it provides a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
 
-`@Dependency` calls `needs(source)` on the `@Py Module` of each answering `@Cultivar` with the files of one commit. The `@Cultivar` reads its own requests, hands them to each `@Concept` that does the checking and returns a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. Use `@Dependency Py Module Wrapper - kept_files` for a file whose whole text the `@Cultivar` can give. All of this runs before any package is installed, so a provider and everything it imports use the standard library alone.
+`@Dependency` calls `needs(source)` on the `@Py Module` of each answering `@Cultivar` with the files of one commit. The `@Cultivar` reads its own requests, hands them to each `@Concept` that does the checking and returns a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. Use `@Dependency Py Module Wrapper - shared_file` for a file an author commits that follows from the declarations, and `@Dependency Py Module Wrapper - kept_file` for a file each copy writes for itself. All of this runs before any package is installed, so a provider and everything it imports use the standard library alone.
 
-`@Dependency - Inspection` and `@Install Dependencies` go through the same needs, so whatever can be repaired is also checked. A request that cannot be read fails the checks that need it, and a `@Cultivar` that cannot answer fails `dependency providers`. Every other check still reports, and an install stops before it writes anything.
+`@Dependency - Inspection` and `@Install Dependencies` go through the same needs, so whatever can be repaired is also checked. Reading a need judges the commit. Checking or preparing a need compares this copy with what the commit asks for. `@CoGrove Gate` reads every need as an install does, so an author hears of a faulty commit before anyone installs it.
+
+A request that cannot be read fails the checks that need it, and a `@Cultivar` that cannot answer fails `dependency providers`. Every other check still reports, and an install stops before it writes anything.
 
 ---
 
@@ -30,11 +32,13 @@ On the file that needs something, use one H2 named `Introduces <Name> Dependenci
 
 The provider gives the groups it accepts and says what each name and body mean. Each group gets an H3, and each entry under it gets an H4. Leave out groups with no entries. A fenced example asks for nothing.
 
+A commit that changes a declaration also carries the files under `@Install Dependencies - What the Author Commits`.
+
 ---
 
 ## While Packages Are in Use
 
-Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. For npm those requests include the `@Ts - Node and Npm Minimums`. Any file can raise a minimum under `@MachineAI - Commands`, so work with npm packages also stops when the `@Command`s of a file cannot be listed or its request for `node` or `npm` cannot be read.
+Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. For npm those requests include the `@Ts - Node and Npm Minimums`. Any shared file can raise a minimum under `@MachineAI - Commands`, so work with npm packages also stops when the `@Command`s of a file cannot be listed or a shared request for `node` or `npm` cannot be read.
 
 Several calls can share the installation until the last one finishes.
 

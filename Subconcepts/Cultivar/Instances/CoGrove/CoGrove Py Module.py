@@ -19,12 +19,12 @@ def _peers(answer: dict) -> set[str]:
 	for entry in dependency_py_module.entries(answer, group=group, names_only=True):
 		match = concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(entry.name)
 		if not match or match[1] == answer["concept"]:
-			raise ValueError(f"{entry.path} needs the reference of another Cultivar, got {entry.name!r}")
+			raise ValueError(f"needs the reference of another Cultivar, got {entry.name!r}")
 		peers.add(match[1])
 	return peers
 
 
-def declared_peers() -> tuple[dict[str, set[str]], list[tuple[str, int, str]]]:
+def declared_peers() -> tuple[dict[str, set[str]], list[dependency_py_module.Problem]]:
 	facets, problems = dependency_py_module.cultivar_answers(_PEERS)
 	declared = {facet["cultivar"]: set() for facet, _ in facets}
 	for facet, answer in facets:
@@ -44,7 +44,7 @@ def declared_peers() -> tuple[dict[str, set[str]], list[tuple[str, int, str]]]:
 def _peers_here() -> dict[str, set[str]]:
 	declared, problems = declared_peers()
 	if problems:
-		raise dependency_py_module.DependencyError("; ".join(f"{path}:{line}: {message}" for path, line, message in problems))
+		raise dependency_py_module.DeclarationError(problems)
 	return declared
 
 

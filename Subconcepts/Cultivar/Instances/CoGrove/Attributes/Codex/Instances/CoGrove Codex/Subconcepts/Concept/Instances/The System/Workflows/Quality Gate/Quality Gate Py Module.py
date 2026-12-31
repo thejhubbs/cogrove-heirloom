@@ -178,7 +178,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 			try:
 				using.enter_context(packages.using())
 			except (OSError, RuntimeError, ValueError) as exc:
-				unavailable[packages] = Finding(path=packages.files[-1], code="packages-unavailable", message=str(exc))
+				unavailable[packages] = Finding(path=packages.lockfile, code="packages-unavailable", message=str(exc))
 
 	results: list[dict] = []
 	findings: list[dict] = []

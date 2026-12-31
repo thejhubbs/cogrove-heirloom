@@ -17,7 +17,7 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 		("Notes.mdai", "### Connectors\n\n#### GMAIL\n\n#### Calendar"),
 	]
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
-		{"path": path, "mdai_heading": "Introduces AIC Dependencies", "answer": text}
+		{"path": path, "line": 5, "mdai_heading": "Introduces AIC Dependencies", "answer": text}
 		for path, text in fixtures
 	])
 	root = py_bootstrap.GROVE_FOLDER_ROOT

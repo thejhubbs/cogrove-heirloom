@@ -16,45 +16,9 @@ One `@Command` with its `name`, `floor`, `systems` and declaring `paths`. `floor
 
 ---
 
-## required
-
-Read what one request says under `@MachineAI - Commands`.
-
-### Use
-
-```
-required(
-	<request>
-)
-```
-
-### Arguments Table
-
-#### request
-
-##### Positional
-
-##### Required
-
-##### Type
-
-dependency_py_module.Requirement
-
-### Returns
-
-#### Type
-
-RequiredCommand
-
-### Raises
-
-`ValueError` naming the file for an invalid program name, a body it cannot read or a name that is no `@Operating System`.
-
----
-
 ## combined
 
-Combine the requests for each program. Keep the highest minimum, each system named and all the paths that ask. One request that names no system makes the program required everywhere.
+Read what each request says under `@MachineAI - Commands` and combine the requests for each program. Keep the highest minimum, each system named and all the paths that ask. One request that names no system makes the program required everywhere.
 
 ### Use
 
@@ -84,7 +48,7 @@ list[RequiredCommand]
 
 ### Raises
 
-`ValueError` naming each file with a request that `## required` cannot read.
+`@Dependency Py Module Wrapper - DeclarationError` for each request with an invalid program name, a body that cannot be read or a name that is no `@Operating System`.
 
 ---
 
@@ -126,48 +90,3 @@ list[dependency_py_module.Requirement]
 #### Type
 
 tuple[str, str]
-
----
-
-## minimums
-
-Give the highest declared minimum for each named program that has one. Only a request for one of those programs can stop the read.
-
-### Use
-
-```
-minimums(
-	<requests>,
-	names=<names>
-)
-```
-
-### Arguments Table
-
-#### requests
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[dependency_py_module.Requirement]
-
-#### names
-
-##### Required
-
-##### Type
-
-tuple[str, ...]
-
-### Returns
-
-#### Type
-
-dict[str, str]
-
-### Raises
-
-`ValueError` naming each file with a request that `## required` cannot read.

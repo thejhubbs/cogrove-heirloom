@@ -10,7 +10,7 @@ Anyone who gets `@Artifact History` can read the versions it holds. A parent tha
 
 ### Kept Out of Shared History
 
-Keep the contents of an `@Artifact` out of shared files and shared commit messages. During `@Grove Maturity - Alpha`, `@Install Dependencies` may write a requirement and what the tool resolves from it to a shared package manifest, lockfile or version file. Leave the name and path of the declaring `@Artifact` and any account it identifies out of those files.
+Keep the contents of an `@Artifact` out of shared files and shared commit messages. During `@Grove Maturity - Alpha`, a resolution under `@Install Dependencies - What the Author Commits` may write a package requirement and what pip or npm resolves from it to a shared package manifest or lockfile. Leave the name and path of the declaring `@Artifact` and any account it identifies out of those files.
 
 ### A Secret Goes in `@Env File`
 

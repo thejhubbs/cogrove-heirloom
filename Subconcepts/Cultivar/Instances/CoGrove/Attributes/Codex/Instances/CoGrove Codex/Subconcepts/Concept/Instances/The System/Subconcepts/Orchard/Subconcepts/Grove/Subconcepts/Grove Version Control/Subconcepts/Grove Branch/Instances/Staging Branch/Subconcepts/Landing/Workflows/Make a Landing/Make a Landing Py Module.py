@@ -84,9 +84,18 @@ def make_a_landing(
 		except RuntimeError as exc:
 			return py_lib_py_module.refused(base, reason=f"Could not read the remote address. Nothing was pushed. {exc}")
 
-	not_installed = _install(base)
-	if not_installed is not None:
-		return not_installed
+	# In a process of its own, since the install can replace the `.venv` this one runs in.
+	try:
+		py_cli_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
+	except (RuntimeError, OSError) as exc:
+		return py_lib_py_module.refused(
+			base,
+			status="install_failed",
+			reason=(
+				f"You have {_count(base)} to land, and `@Install Dependencies` failed, so the "
+				f"`@Quality Gate` did not run and the `@Staging Branch` did not move: {' '.join(py_lib_py_module.said(exc).split())}"
+			),
+		)
 
 	try:
 		changed = readme_py_module.write()
@@ -213,38 +222,6 @@ def _land_on_remote(
 			),
 		}
 	return {**landed, "fetched": True}
-
-
-def _install(base: dict) -> dict | None:
-	# In a process of its own, since the install can replace the `.venv` this one runs in.
-	try:
-		py_cli_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
-	except (RuntimeError, OSError) as exc:
-		said = " ".join(py_lib_py_module.said(exc).split())
-		return py_lib_py_module.refused(
-			base,
-			status="install_failed",
-			reason=(
-				f"You have {_count(base)} to land, and `@Install Dependencies` failed, so the "
-				f"`@Quality Gate` did not run and the `@Staging Branch` did not move: {said}"
-			),
-		)
-	# Nothing was uncommitted before the install, so each file listed now is one the
-	# install wrote from the declarations the `@Staging Changeset` holds.
-	uncommitted = version_control_py_module.uncommitted_paths()
-	if not uncommitted:
-		return None
-	return py_lib_py_module.refused(
-		base,
-		status="install_changed",
-		reason=(
-			f"You have {_count(base)} to land, and `@Install Dependencies` changed files the "
-			"`@Staging Changeset` does not hold, so the `@Quality Gate` did not run and the "
-			"`@Staging Branch` did not move. `@Commit a Writeset` them, then run `@Make a Landing` again: "
-			+ ", ".join(uncommitted)
-		),
-		uncommitted=uncommitted,
-	)
 
 
 def _held_by_remote_quality_gate(base: dict, *, opened: dict, remote_quality_gate: dict) -> dict | None:

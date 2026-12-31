@@ -8,9 +8,9 @@ Once the `@Staging Changeset` from this `@Grove` passes the `@Quality Gate`, lan
 
 The `@Staging Branch` advances only after `@Install Dependencies` succeeds and the `@Staging Changeset` passes the `@Quality Gate`.
 
-The full `@Quality Gate` must name the very commit that is about to land. Before and during the `@Quality Gate`, `@Make a Landing` refuses to proceed if the `@Grove` lacks anything on the `@Staging Branch` or contains anything `@Version Control - Uncommitted`, including files written during installation.
+The full `@Quality Gate` must name the very commit that is about to land. Before and during the `@Quality Gate`, `@Make a Landing` refuses to proceed if the `@Grove` lacks anything on the `@Staging Branch` or contains anything `@Version Control - Uncommitted`.
 
-After installation, `@Make a Landing` writes `@Readme - Grove`. When installation or writing the README changes a file, the file stays in the `@Grove`, ready to commit. The `@Quality Gate` waits for the next run.
+After installation, `@Make a Landing` writes `@Readme - Grove`. When writing the README changes `README.md`, the file stays in the `@Grove`, ready to commit, and the `@Quality Gate` waits for the next run.
 
 ---
 

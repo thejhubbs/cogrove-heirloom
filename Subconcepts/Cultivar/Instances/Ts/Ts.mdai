@@ -30,7 +30,7 @@ For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check the `## Node Modules` of this copy, the minimum of `node` in `.nvmrc` and the path map under `@Ts Module - Resolver`. Write the minimum and the map, and install the locked packages.
+Check the `## Node Modules` of this copy. An install puts the locked packages in place and writes the path map under `@Ts Module - Resolver`. An author commits the `## Lockfile` and the files that carry the `## Node and Npm Minimums`.
 
 ---
 
@@ -50,7 +50,7 @@ Use the npm name, including the scope where it has one. Write a range such as `^
 
 ## Lockfile
 
-`package.json` holds the range of each of the `## Npm Packages`. `package-lock.json` holds one exact version for each of the `## Npm Packages` and for every package they need in turn. The author chooses the versions under `@Install Dependencies - Choosing Versions`. npm starts from the committed choice, so a change to one requirement can leave the other versions as they were.
+`package.json` holds the range of each of the `## Npm Packages`. `package-lock.json` holds one exact version for each of the `## Npm Packages` and for every package they need in turn. The author chooses the versions under `@Install Dependencies - What the Author Commits`. npm starts from the committed choice, so a change to one requirement can leave the other versions as they were.
 
 ---
 
@@ -64,7 +64,7 @@ A new `node_modules/` is complete and checked before it replaces the previous on
 
 ## Node and Npm Minimums
 
-`engines` in `package.json` carries the minimums of `node` and `npm` under `@MachineAI - Commands` to npm. npm holds every install to those minimums, even an install that finds its packages in place. `.nvmrc` carries the minimum of `node` to the `@Remote Quality Gate`.
+`engines` in `package.json` carries the minimums of `node` and `npm` under `@MachineAI - Commands` to npm. npm holds every install to those minimums, even an install that finds its packages in place. `.nvmrc` carries the minimum of `node` to the `@Remote Quality Gate`. A new minimum of `node` needs both `--resolve npm` and `--resolve files`.
 
 ---
 

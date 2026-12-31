@@ -23,18 +23,18 @@ class RequiredCommand:
 	paths: tuple[str, ...]
 
 
-def required(request: dependency_py_module.Requirement) -> RequiredCommand:
+def _required(request: dependency_py_module.Requirement) -> RequiredCommand:
 	if not _NAME.fullmatch(request.name):
-		raise ValueError(f"{request.path} needs a valid command name, got {request.name!r}")
+		raise ValueError(f"needs a valid command name, got {request.name!r}")
 	match = _BODY.fullmatch(request.value.strip())
 	if match is None:
 		raise ValueError(
-			f"{request.path} declares {request.name} with {request.value!r}. "
+			f"declares {request.name} with {request.value!r}. "
 			"Give a lowest version as `>=22.12`, one system as On `@Mac OS`, or both in that order"
 		)
 	floor, system = match.groups()
 	if system and system not in operating_system_py_module.system_names():
-		raise ValueError(f"{request.path} declares {request.name} on `@{system}`, which is no `@Operating System`")
+		raise ValueError(f"declares {request.name} on `@{system}`, which is no `@Operating System`")
 	return RequiredCommand(
 		name=request.name,
 		floor=floor or "",
@@ -48,11 +48,11 @@ def combined(requests: list[dependency_py_module.Requirement]) -> list[RequiredC
 	problems = []
 	for request in requests:
 		try:
-			asked.setdefault(request.name, []).append(required(request))
+			asked.setdefault(request.name, []).append(_required(request))
 		except ValueError as exc:
-			problems.append(str(exc))
+			problems.append((request.path, request.line, str(exc)))
 	if problems:
-		raise ValueError(" | ".join(problems))
+		raise dependency_py_module.DeclarationError(problems)
 	return [_highest(asked[name]) for name in sorted(asked)]
 
 
@@ -64,11 +64,6 @@ def _highest(asked: list[RequiredCommand]) -> RequiredCommand:
 		systems=() if everywhere else tuple(sorted({system for command in asked for system in command.systems})),
 		paths=tuple(dict.fromkeys(path for command in asked for path in command.paths)),
 	)
-
-
-def minimums(requests: list[dependency_py_module.Requirement], *, names: tuple[str, ...]) -> dict[str, str]:
-	wanted = [request for request in requests if request.name in names]
-	return {command.name: command.floor for command in combined(wanted) if command.floor}
 
 
 def _machine_path(root: Path) -> str:
@@ -96,7 +91,9 @@ def _needed_here(command: RequiredCommand) -> bool:
 	try:
 		return not command.systems or not set(command.systems).isdisjoint(operating_system_py_module.detected_systems())
 	except operating_system_py_module.OperatingSystemError as exc:
-		raise ValueError(f"cannot tell whether {command.name} is needed here: {exc} ({', '.join(command.paths)})") from exc
+		raise dependency_py_module.DependencyError(
+			f"cannot tell whether {command.name} is needed here: {exc} ({', '.join(command.paths)})"
+		) from exc
 
 
 def check_commands(root: Path, *, requests: list[dependency_py_module.Requirement]) -> tuple[str, str]:
@@ -107,7 +104,7 @@ def check_commands(root: Path, *, requests: list[dependency_py_module.Requiremen
 		try:
 			(declared,) = combined([request for request in requests if request.name == name])
 			needed = _needed_here(declared)
-		except ValueError as exc:
+		except dependency_py_module.DependencyError as exc:
 			problems.append(str(exc))
 			continue
 		if not needed:

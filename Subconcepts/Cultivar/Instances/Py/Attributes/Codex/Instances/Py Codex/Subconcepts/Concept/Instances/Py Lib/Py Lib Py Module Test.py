@@ -219,7 +219,8 @@ def test_a_label_past_any_edge_is_no_hostname_label(label: str) -> None:
 
 
 # The menu hangs by the door. A guest who is reading it when a new one goes up
-# finishes the old one, and the same menu is not hung twice.
+# finishes the old one, and the same menu is not hung twice. A pointer to the
+# menu in the kitchen is no menu for the door.
 def test_a_reader_finds_the_earlier_file_or_the_new_one(tmp_path: Path) -> None:
 	menu = tmp_path / "door" / "menu.txt"
 	assert py_lib_py_module.write_whole(menu, text="Bread\n")
@@ -230,6 +231,10 @@ def test_a_reader_finds_the_earlier_file_or_the_new_one(tmp_path: Path) -> None:
 	hung = menu.stat()
 	assert not py_lib_py_module.write_whole(menu, text="Cake\n")
 	assert (menu.stat().st_ino, menu.stat().st_mtime_ns) == (hung.st_ino, hung.st_mtime_ns)
+	kitchen = menu.rename(tmp_path / "kitchen.txt")
+	menu.symlink_to(kitchen)
+	assert py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert not menu.is_symlink() and menu.read_bytes() == kitchen.read_bytes() == b"Cake\n"
 
 
 # ...But the new menu does not fit the frame, and the old one stays up.

@@ -1,5 +1,4 @@
 import re
-from collections.abc import Callable
 from pathlib import Path
 
 import cogrove_py_module
@@ -98,17 +97,12 @@ def _silences_concept_references(rel: str, *, text: str | None) -> bool:
 
 def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_module.Finding]:
 	with heading_hook_py_module.one_scan(system_probe_records=system_probe_records):
-		declared, problems = cogrove_py_module.declared_peers()
+		declared, _ = cogrove_py_module.declared_peers()
 	owners = _stem_owners(system_probe_records)
 	names = _programmatic_names(system_probe_records)
 	name_re = _name_pattern(names)
 	facet_cultivars = _facet_cultivars(system_probe_records)
-	findings = [
-		quality_gate_py_module.Finding(
-			path=path, start_line=line, end_line=line, code="cultivar-declaration", message=message,
-		)
-		for path, line, message in problems
-	]
+	findings = []
 	for system_probe_record in system_probe_records:
 		cultivar = system_probe_record.get("cultivar")
 		rel = system_probe_record["path"]
@@ -159,14 +153,19 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 	return findings
 
 
-def _hook_findings(
-	files: quality_gate_py_module.CheckedFiles, *, problems: Callable[[], list[tuple[str, int, str]]], code: str
-) -> list[quality_gate_py_module.Finding]:
-	with heading_hook_py_module.one_scan(system_probe_records=files.records):
+def _dependency_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
+	try:
+		with (
+			py_lib_py_module.one_commit() as source,
+			heading_hook_py_module.one_scan(system_probe_records=files.records),
+		):
+			dependency_py_module.read_commit(source)
+	except dependency_py_module.DeclarationError as exc:
 		return [
-			quality_gate_py_module.Finding(path=path, start_line=line, code=code, message=message)
-			for path, line, message in problems()
+			quality_gate_py_module.Finding(path=path, start_line=line, code="dependency-declaration", message=message)
+			for path, line, message in exc.problems
 		]
+	return []
 
 
 def checks() -> list[quality_gate_py_module.Check]:
@@ -177,12 +176,5 @@ def checks() -> list[quality_gate_py_module.Check]:
 		quality_gate_py_module.Check(
 			name="Declared Use", tier="fast", run=lambda files: _use_findings(files.records)
 		),
-		quality_gate_py_module.Check(
-			name="Heading Hooks", tier="fast",
-			run=lambda files: _hook_findings(files, problems=heading_hook_py_module.disconnected, code="disconnected-section"),
-		),
-		quality_gate_py_module.Check(
-			name="Dependency Declarations", tier="fast",
-			run=lambda files: _hook_findings(files, problems=dependency_py_module.declaration_problems, code="dependency-declaration"),
-		),
+		quality_gate_py_module.Check(name="Dependency Declarations", tier="fast", run=_dependency_findings),
 	]

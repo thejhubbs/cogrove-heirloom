@@ -90,14 +90,6 @@ def _test_failure(failure: dict, *, root: Path) -> _Finding:
 
 def _pip_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	lock = files.root / _LOCKFILE
-	if not lock.is_file():
-		return [
-			_Finding(
-				path=_LOCKFILE,
-				code="lockfile-missing",
-				message=f"{_LOCKFILE} is missing. Run `pycli install_dependencies_py_script --resolve python` and commit it.",
-			)
-		]
 	with tempfile.TemporaryDirectory() as folder:
 		report_file = Path(folder) / "audit.json"
 		result = _tool(

@@ -12,7 +12,7 @@ Reproduced at `ce8cc7c1`. Repeated after the provider move in `1771b23d` and thr
 
 ### Understanding Status
 
-Each program needs all its declarations. An unreadable npm minimum rules out an npm verdict. It leaves Caddy available to check. `node modules` needs the minimums of Node and npm, `node version file` that of Node and `python version files` that of Python. Only `venv` needs the Python packages.
+Each program needs all its declarations. An unreadable npm minimum rules out an npm verdict. It leaves Caddy available to check. `package.json` and `node modules` need the minimums of Node and npm, `.nvmrc` needs that of Node, and `.python-version` and `pyproject.toml` need that of Python. Only `venv` needs the Python packages.
 
 ### Plan Status
 
@@ -20,7 +20,7 @@ Repeat the cases below at `@0 Landing`.
 
 ### Work Status
 
-Implemented on the `@Dev Branch`. `@MachineAI Gate` has a direct check for invalid command declarations. `@Dependency - Inspection` keeps each independent finding. Installation stops before applying repairs when a read fails.
+Implemented on the `@Dev Branch`. `@CoGrove Gate` reads every declaration as an install does and names each faulty one on its line. `@Dependency - Inspection` keeps each independent finding. Installation stops before applying repairs when a read fails.
 
 ### Status Holds Until
 
@@ -38,7 +38,7 @@ A failed read should stop the work that needs the missing answer. Report the fai
 
 ### An install needs trustworthy declarations
 
-Under `@Install Dependencies - Before Writing`, the installer collects the requirements and ignore rules before writing. If it misses an exclusion, rebuilding `.gitignore` from the rest could expose a local file to shared history.
+Under `@Install Dependencies - Before Writing`, the installer reads every requirement and ignore rule before it changes anything, and a resolution reads every request behind the files it writes. If the resolution missed an exclusion, a `.gitignore` built from the rest could expose a local file to shared history.
 
 ### A caller needs the packages it uses
 
@@ -80,7 +80,7 @@ These counts measure which checks could start. The trial skipped the bodies of t
 
 ### After the first repair
 
-At `969e8589`, `@Version Control` had its own read of the earlier exclusion hook. The installer asked for both reads in the same scan and reported errors from either before writing. Callers checking packages or commands asked only for Depends On. `@MachineAI Gate` ran even when no package check could start.
+At `969e8589`, `@Version Control` had its own read of the earlier exclusion hook. The installer asked for both reads in the same scan and reported errors from either before writing. Callers checking packages or commands asked only for Depends On. A `@Quality Gate - Check` of `@MachineAI` for the ignore files ran even when no package check could start.
 
 | Trial | Package verifications reached | Gate checks reached | Schedule reading reached |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ In memory we added `npm >=9` to the application's `@Promise Facet` as in `@What 
 
 With `wrong` in place of `>=10`, the installed checker looked up no programs. A trial that kept all requests for one name together reported both the bad minimum and the missing Caddy. It never accepted npm on the strength of the weaker request alone. Restoring `>=10` let the installed checker run all eight lookups, name both files for npm and report that `9.5` was too old.
 
-A second trial gave `@MachineAI Gate` a direct read of the command declarations, without running the programs. With the package reads still narrowed in memory, the real fast checks then reported just one finding for the bad Caddy minimum at the Depends On heading in `@GroveHost Machine Entry Point`. These two trials preceded the implementation.
+A second trial gave the `@Quality Gate` a direct read of the command declarations, without running the programs. With the package reads still narrowed in memory, the real fast checks then reported just one finding for the bad Caddy minimum at the Depends On heading in `@GroveHost Machine Entry Point`. These two trials preceded the implementation.
 
 ---
 

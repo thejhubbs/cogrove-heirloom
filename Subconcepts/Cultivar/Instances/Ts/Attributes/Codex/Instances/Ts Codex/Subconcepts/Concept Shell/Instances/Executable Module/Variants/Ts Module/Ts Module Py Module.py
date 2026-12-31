@@ -3,13 +3,15 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import py_bootstrap
+
+import dependency_py_module
 import py_lib_py_module
 
 
-_PATH_MAP = ".cache/tsconfig.paths.json"
+PATH_MAP = ".cache/tsconfig.paths.json"
 
 
-def tsconfig_paths(paths: Iterable[str]) -> dict[str, str]:
+def tsconfig_paths(paths: Iterable[str]) -> str:
 	# The caller chooses the files. A saved move can change the editor's
 	# list while a check still needs the names of its own commit.
 	modules: dict[str, str] = {}
@@ -18,13 +20,13 @@ def tsconfig_paths(paths: Iterable[str]) -> dict[str, str]:
 			continue
 		name = py_lib_py_module.identifier_from_concept(Path(rel).stem)
 		if name in modules:
-			raise RuntimeError(f"duplicate Programmatic Name {name!r}: {modules[name]} and {rel}")
+			why = f"duplicate Programmatic Name {name!r}: {modules[name]} and {rel}"
+			raise dependency_py_module.DeclarationError([(rel, None, why)])
 		modules[name] = rel
 
 	aliases = {name: ["../" + modules[name]] for name in sorted(modules)}
-	return {_PATH_MAP: json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n"}
+	return json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n"
 
 
 def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
-	for name, text in tsconfig_paths(paths).items():
-		py_lib_py_module.write_whole(root / name, text=text)
+	py_lib_py_module.write_whole(root / PATH_MAP, text=tsconfig_paths(paths))

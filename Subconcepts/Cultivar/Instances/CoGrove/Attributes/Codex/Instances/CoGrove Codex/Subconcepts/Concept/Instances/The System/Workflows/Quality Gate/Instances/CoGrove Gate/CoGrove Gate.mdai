@@ -1,5 +1,5 @@
 # CoGrove Gate
 
-The `@Quality Gate` `@Instance` of `@CoGrove` checks that no file breaks the shape of `@The System`, that each `@Cultivar` declares every `@Cultivar` it uses under `@Cultivar - Uses` and that every section written for a `@Heading Hook` is collected.
+The `@Quality Gate` `@Instance` of `@CoGrove` checks that no file breaks the shape of `@The System`, that each `@Cultivar` declares every `@Cultivar` it uses under `@Cultivar - Uses` and that an install would accept the commit. An install accepts a commit when every section written for a `@Heading Hook` is collected, every declaration can be read and every file under `@Install Dependencies - What the Author Commits` agrees with the declarations.
 
 ---

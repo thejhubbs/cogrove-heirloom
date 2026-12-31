@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+import dependency_py_module
 import ts_module_py_module
 
 
@@ -44,9 +45,10 @@ def test_only_modules_in_cultivars_appear_in_programmatic_name_order(tmp_path: P
 def test_a_collision_reports_both_paths_and_preserves_the_map(tmp_path: Path) -> None:
 	ts_module_py_module.write_tsconfig_paths(tmp_path, paths=[_BOOK])
 	other = _MOVED.replace("First Book", "First_Book")
-	with pytest.raises(RuntimeError) as error:
+	with pytest.raises(dependency_py_module.DeclarationError) as error:
 		ts_module_py_module.write_tsconfig_paths(tmp_path, paths=[other, _BOOK])
-	assert all(word in str(error.value) for word in ("first_book_ts_module", _BOOK, other))
+	((path, line, why),) = error.value.problems
+	assert (path, line) == (_BOOK, None) and all(word in why for word in ("first_book_ts_module", _BOOK, other))
 	assert _aliases(tmp_path) == {"first_book_ts_module": ["../" + _BOOK]}
 
 

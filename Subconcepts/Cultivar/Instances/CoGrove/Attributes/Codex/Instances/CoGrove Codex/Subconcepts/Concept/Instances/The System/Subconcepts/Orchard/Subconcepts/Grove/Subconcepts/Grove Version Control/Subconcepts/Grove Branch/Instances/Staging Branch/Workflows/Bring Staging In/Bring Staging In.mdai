@@ -54,7 +54,7 @@ While the merge is open, `@Bring Staging In` leaves all other edits in the `@Gro
 
 ## Whatever Arrives Is Installed
 
-Whether the merge finishes immediately or after conflict resolution, `@Bring Staging In` runs `@Install What Arrived` before releasing the merge lock. The result names each file an installation step leaves `@Version Control - Uncommitted`.
+Whether the merge finishes immediately or after conflict resolution, `@Bring Staging In` runs `@Install What Arrived` before releasing the merge lock.
 
 ---
 

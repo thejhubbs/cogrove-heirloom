@@ -369,11 +369,11 @@ def _merge_theirs(root: Path) -> None:
 def _with_header(name: str, *, groups: str) -> str:
 	headers = {
 		".gitignore": (
-			"# pycli install_dependencies_py_script writes this file whole from Version Control / Ignores on shared files.",
+			"# pycli install_dependencies_py_script --resolve files writes this file whole from Version Control / Ignores on shared files.",
 			"# An ignore line of your own goes in .git/info/exclude.",
 		),
 		".ignore": (
-			"# pycli install_dependencies_py_script writes this file whole from Keep Searchable on shared files.",
+			"# pycli install_dependencies_py_script --resolve files writes this file whole from Keep Searchable on shared files.",
 			"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
 		),
 	}

@@ -24,7 +24,7 @@ Deferred to `@Grove Maturity - Beta`
 
 ### Status Holds Until
 
-`@The User` of the `@Heirloom` agreed to wait. No `@Artifact` in use here adds a package, narrows a version range or raises a minimum in a shared file.
+`@The User` of the `@Heirloom` agreed to wait. No `@Artifact` in use here adds a package or narrows a version range.
 
 At `@Grove Maturity - Beta`, follow someone setting up a `@Grove` on their own. Revisit sooner if a real `@Artifact` calls for any of those changes, even if the installed version already satisfies it.
 
@@ -42,7 +42,7 @@ At `@Grove Maturity - Beta`, follow someone setting up a `@Grove` on their own. 
 
 ### A Shared Commit Stands on Its Own
 
-Under `@Install Dependencies - Choosing Versions`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
+Under `@Install Dependencies - What the Author Commits`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
 
 ### Each Copy Meets Its Own Requirements
 
@@ -58,7 +58,7 @@ At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`.
 
 In an in-memory trial, pip accepted the installed versions with either set of requirements. The check of the `@Py - Lockfile` rejected the shared lock in the copy with the extra declaration. Changing only the `# declared:` line to include both ranges made the other copy reject the lock. Neither copy needed a different package.
 
-`@Install Dependencies - Choosing Versions` takes declarations from both histories. An extra npm requirement can change the shared `package.json`. A higher `@Py - Python Minimum` can change `.python-version` and `pyproject.toml` even when the packages stay the same.
+A resolution under `@Install Dependencies - What the Author Commits` takes package requirements from both histories, so an extra npm requirement can change the shared `package.json`. A minimum under `@MachineAI - Commands` reaches a shared file only from a shared file. An `@Artifact` that raises the minimum of Python holds the `@Machine` it is on to that number and leaves `.python-version` and `pyproject.toml` alone.
 
 At `b90db636` we repeated the two readings on one installed copy with a test `@Artifact` and without it. Only `venv` changed. It named the extra declaration and the lock whose set no longer matched. Removing the declaration restored all twelve answers without reinstalling anything. The provider change preserves the choice above.
 

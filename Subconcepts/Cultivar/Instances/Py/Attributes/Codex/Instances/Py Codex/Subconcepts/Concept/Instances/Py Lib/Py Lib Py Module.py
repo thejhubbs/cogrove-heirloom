@@ -96,7 +96,7 @@ def grove_path(path: Path) -> str:
 
 def write_whole(path: Path, *, text: str) -> bool:
 	data = text.encode("utf-8")
-	if path.is_file() and path.read_bytes() == data:
+	if path.is_file() and not path.is_symlink() and path.read_bytes() == data:
 		return False
 	path.parent.mkdir(parents=True, exist_ok=True)
 	# Moved into place once it is finished, so no reader finds half of it. A

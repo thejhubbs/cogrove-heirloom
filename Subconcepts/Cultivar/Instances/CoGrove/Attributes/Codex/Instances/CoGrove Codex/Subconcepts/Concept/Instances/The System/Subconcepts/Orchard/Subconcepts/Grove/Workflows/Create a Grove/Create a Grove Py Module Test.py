@@ -303,27 +303,18 @@ def test_plant_from_a_work_grove_starts_at_the_commit_that_folder_holds(tmp_path
 	assert (sandbox / ".git").is_dir()
 
 
-def test_plant_installs_once_and_names_what_the_install_changed(tmp_path: Path, monkeypatch) -> None:
+def test_plant_installs_once(tmp_path: Path, monkeypatch) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
-	head = _read("rev-parse", "HEAD", root=source)
 	sandbox = tmp_path / "Sandbox"
 	calls: list[tuple[str, Path, list[str]]] = []
 
 	def install(name: str, *, root: Path, args=()) -> dict:
 		calls.append((name, root, list(args)))
-		# A tracked file changed, a new file, and one git ignores.
-		(root / ".gitignore").write_text(".env\nsecret/\n.venv/\n", encoding="utf-8")
-		(root / "requirements.lock").write_text("lock", encoding="utf-8")
-		(root / ".venv").mkdir()
-		(root / ".venv/pyvenv.cfg").write_text("", encoding="utf-8")
 		return {"ok": True, "steps": [], "findings": []}
 
-	planted = _plant(source, sandbox=sandbox, monkeypatch=monkeypatch, run_py_script=install)
+	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch, run_py_script=install)
 	# The commit the new `@Grove` starts from chooses its own steps.
 	assert calls == [("install_what_arrived_py_script", sandbox, [])]
-	# Its author commits what the install changed, as after an update.
-	assert planted["left_changed"] == [".gitignore", "requirements.lock"]
-	assert _read("rev-parse", "HEAD", root=sandbox) == head
 
 
 def test_a_step_that_is_left_keeps_the_new_grove_and_is_said_as_after_an_update(tmp_path: Path, monkeypatch, capsys) -> None:

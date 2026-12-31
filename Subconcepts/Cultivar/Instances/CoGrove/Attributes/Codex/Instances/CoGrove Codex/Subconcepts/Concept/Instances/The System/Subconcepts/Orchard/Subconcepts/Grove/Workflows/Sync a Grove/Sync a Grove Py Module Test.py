@@ -351,15 +351,8 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 	arrived = orchard.land("a-new-concept", files={"theirs.txt": "theirs"})
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
 	heirloom_was = _refs(orchard.heirloom)
-	_write(orchard.grove / "draft.txt", text="my own")
-
-	def heat(name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
-		_write(root / "oven.txt", text="hot")
-		return orchard.run_py_script(name, root=root, args=args)
-
-	monkeypatch.setattr(py_cli_py_module, "run_py_script", heat)
 	result = sync_a_grove_py_module.sync_a_grove(folder=orchard.grove)
-	assert (result["status"], result["folder"], result["left_changed"]) == ("brought_in", str(orchard.grove), ["oven.txt"])
+	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
 	assert result["head"] == _head(orchard.grove)
 	assert _parents(orchard.grove) == [mine, arrived]
 	assert orchard.arrived_in == [orchard.grove]

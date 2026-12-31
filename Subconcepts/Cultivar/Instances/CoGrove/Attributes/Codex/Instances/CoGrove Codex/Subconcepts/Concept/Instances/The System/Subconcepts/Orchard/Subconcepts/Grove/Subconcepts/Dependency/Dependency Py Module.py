@@ -1,7 +1,7 @@
 import fcntl
 import time
 from collections.abc import Callable, Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
@@ -17,10 +17,26 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode, normalize_
 _MANAGES = "`@Dependency - Provides a Heading Hook - Manages Dependencies`"
 _DECLARATIONS = "dependency declarations"
 _PROVIDERS = "dependency providers"
+# One thing wrong with a commit: its file, a line of it, and what is wrong there. Only a text without a line names the file.
+Problem = tuple[str, int | None, str]
 
 
 class DependencyError(RuntimeError):
 	pass
+
+
+class DeclarationError(DependencyError):
+	def __init__(self, problems: list[Problem], *, advice: str = "") -> None:
+		self.problems = problems
+		said = " | ".join(why if line is None else f"{path}:{line}: {why}" for path, line, why in problems)
+		super().__init__(f"{said}. {advice}" if advice else said)
+
+
+def unresolved(file: str, *, problem: str, choice: str) -> DeclarationError:
+	return DeclarationError([(
+		file, None, f"{problem}. Have the author run pycli install_dependencies_py_script --resolve {choice} "
+		"and commit what it writes with the pages that ask for it.",
+	)])
 
 
 # ---------------------------------------------------------------------------
@@ -33,9 +49,8 @@ _CHANGING = "The packages in this folder are changing. Try again after installat
 
 @dataclass(frozen=True, kw_only=True)
 class PackageSet:
-	name: str
-	files: tuple[str, ...]
-	choose: Callable[..., None]
+	folder: str
+	lockfile: str
 	problem: Callable[[Path], str | None]
 
 	@contextmanager
@@ -62,11 +77,7 @@ class PackageSet:
 			yield changing
 
 	def _verify(self, root: Path) -> None:
-		try:
-			problem = self.problem(root)
-		except ValueError as exc:
-			raise DependencyError(str(exc)) from exc
-		if problem:
+		if problem := self.problem(root):
 			raise DependencyError(f"{problem}. Run pycli install_dependencies_py_script.")
 
 
@@ -103,20 +114,21 @@ def _package_locks(root: Path) -> Iterator[tuple[TextIO, TextIO]]:
 # What a provider looks after
 # ---------------------------------------------------------------------------
 
-@dataclass(frozen=True, kw_only=True)
-class Repair:
-	shared: Callable[[], list[str]] = lambda: []
-	stage: Callable[[], None] = lambda: None
-	apply: Callable[[ExitStack], list[str]] = lambda undo: []
-	changes_packages: bool = False
+# Puts what was prepared in its place and names what changed.
+Repair = Callable[[], list[str]]
 
 
 @dataclass(frozen=True, kw_only=True)
 class Need[Declared]:
 	name: str
-	check: Callable[[Declared], tuple[str, str]]
+	# The commit. `read` refuses one that cannot be read or does not fit itself.
+	# `resolve` gives the text of each file an author commits, and `choice` is their word for it after `--resolve`.
 	read: Callable[[], Declared] = lambda: None
-	prepare: Callable[[Declared, Path], Repair] = lambda declared, folder: Repair()
+	choice: str | None = None
+	resolve: Callable[[Path], dict[str, str]] = lambda folder: {}
+	# This copy. `prepare` gives a repair where the copy lacks what the commit asks for.
+	check: Callable[[Declared], tuple[str, str]] = lambda declared: ("ok", "the commit has it right")
+	prepare: Callable[[Declared, Path], Repair | None] = lambda declared, folder: None
 	packages: PackageSet | None = None
 
 
@@ -124,76 +136,68 @@ def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
 	try:
 		return source.read_text(source.root / name)
 	except FileNotFoundError as exc:
-		raise DependencyError(f"{name} is missing at {source.commit[:12]}") from exc
+		raise DeclarationError([(name, None, f"{name} is missing at {source.commit[:12]}")]) from exc
 	except UnicodeDecodeError as exc:
-		raise DependencyError(f"Cannot read {name} as UTF-8: {exc}") from exc
-
-
-@contextmanager
-def replacing(path: Path, *, folder: Path) -> Iterator[None]:
-	# venv launchers keep absolute paths. Build at the final name and put
-	# the previous installation back if either package manager refuses.
-	previous = folder / ("previous-" + path.name)
-	if path.exists() or path.is_symlink():
-		path.rename(previous)
-	try:
-		yield
-	except BaseException:
-		if path.exists() or path.is_symlink():
-			path.rename(folder / ("failed-" + path.name))
-		if previous.exists() or previous.is_symlink():
-			previous.rename(path)
-		raise
+		raise DeclarationError([(name, None, f"Cannot read {name} as UTF-8: {exc}")]) from exc
 
 
 # ---------------------------------------------------------------------------
-# Files whose whole text a provider can give
+# A file that follows from the declarations
 # ---------------------------------------------------------------------------
 
-def stale_files(root: Path, *, expected: dict[str, str]) -> list[str]:
-	stale = []
-	for name, text in expected.items():
-		path = root.resolve() / name
-		if path.resolve() != path or (path.exists() and not path.is_file()):
-			raise DependencyError(f"{name} must be a regular file in {root}")
-		if not path.is_file() or path.read_bytes().splitlines() != text.encode("utf-8").splitlines():
-			stale.append(name)
-	return stale
+def shared_file(
+	source: py_lib_py_module.CommittedFiles, *, file: str, text: Callable[[str], str], choice: str = "files",
+) -> Need:
+	# `text` is given what the file holds, because lines beside the declared ones can be its author's own.
+	def read() -> None:
+		held = committed(source, name=file) if file in source.paths else ""
+		if text(held) != held:
+			raise unresolved(file, problem=f"{file} is out of step with the declarations", choice=choice)
+
+	def resolve(_: Path) -> dict[str, str]:
+		try:
+			held = (source.root / file).read_text(encoding="utf-8")
+		except (FileNotFoundError, UnicodeDecodeError):
+			held = ""
+		return {file: text(held)}
+
+	return Need(name=file, read=read, choice=choice, resolve=resolve)
 
 
-def _write_files(root: Path, *, expected: dict[str, str]) -> list[str]:
-	stale = stale_files(root, expected=expected)
-	for name in stale:
-		py_lib_py_module.write_whole(root / name, text=expected[name])
-	return stale
+def kept_file(source: py_lib_py_module.CommittedFiles, *, file: str, text: Callable[[], str]) -> Need:
+	path = source.root.resolve() / file
 
+	def in_place(expected: str) -> bool:
+		# A file the commit holds belongs to its author.
+		if file in source.paths:
+			return True
+		if path.resolve() != path or path.is_dir():
+			raise DependencyError(f"{file} must be a regular file in {source.root}")
+		return path.is_file() and path.read_bytes() == expected.encode("utf-8")
 
-def kept_files(root: Path, *, name: str, expected: Callable[[], dict[str, str]], shared: bool = True) -> Need:
-	def check(texts: dict[str, str]) -> tuple[str, str]:
-		stale = ", ".join(stale_files(root, expected=texts))
-		if not stale:
-			return "ok", ", ".join(texts) or "no file to keep"
-		if shared:
-			return "fail", (
-				f"{stale} out of date. Run pycli install_dependencies_py_script "
-				"in the author's `@Grove` and commit the updated files."
-			)
-		return "warn", f"{stale} missing or different from what an install writes. Run pycli install_dependencies_py_script to write it."
+	def check(expected: str) -> tuple[str, str]:
+		if in_place(expected):
+			return "ok", "in place"
+		return "warn", "missing or different from what an install writes. Run pycli install_dependencies_py_script."
 
-	def prepare(texts: dict[str, str], folder: Path) -> Repair:
-		return Repair(
-			shared=lambda: stale_files(root, expected=texts) if shared else [],
-			apply=lambda _: _write_files(root, expected=texts),
-		)
+	def prepare(expected: str, _: Path) -> Repair:
+		def write() -> list[str]:
+			# A repair before this one can have replaced the folder around the file.
+			if in_place(expected):
+				return []
+			py_lib_py_module.write_whole(path, text=expected)
+			return [file]
 
-	return Need(name=name, read=expected, check=check, prepare=prepare)
+		return write
+
+	return Need(name=file, read=text, check=check, prepare=prepare)
 
 
 # ---------------------------------------------------------------------------
 # Every provider
 # ---------------------------------------------------------------------------
 
-def cultivar_answers(hook: str) -> tuple[list[tuple[dict, dict | None]], list[tuple[str, int, str]]]:
+def cultivar_answers(hook: str) -> tuple[list[tuple[dict, dict | None]], list[Problem]]:
 	facets = {
 		record["path"]: record for record in heading_hook_py_module.records()
 		if record.get("parent_concept") == "Cultivar" and record.get("concept_kind") == "instance"
@@ -213,8 +217,9 @@ def cultivar_answers(hook: str) -> tuple[list[tuple[dict, dict | None]], list[tu
 	return [(facet, answers.get(path)) for path, facet in facets.items()], problems
 
 
-def declaration_problems() -> list[tuple[str, int, str]]:
+def _connected() -> None:
 	facets, problems = cultivar_answers(_MANAGES)
+	problems = [*heading_hook_py_module.disconnected(), *problems]
 	for facet, answer in facets:
 		cultivar = facet["cultivar"]
 		offered = MdaiFile.from_text(facet["text"]).get_mdai_heading(
@@ -222,18 +227,10 @@ def declaration_problems() -> list[tuple[str, int, str]]:
 		)
 		if offered is not None and answer is None:
 			problems.append((facet["path"], offered.line, f"Nobody reads these requests until {cultivar} answers {_MANAGES}"))
-	return problems
-
-
-def _connected() -> None:
-	problems = [
-		f"{path}:{line}: {why}" for path, line, why in [*heading_hook_py_module.disconnected(), *declaration_problems()]
-	]
 	if problems:
-		raise DependencyError(
-			f"{' | '.join(problems)}. If this came with an update, its steps are under \"Action needed\" "
-			"in the summary of each `@Landing` that arrived."
-		)
+		raise DeclarationError(problems, advice=(
+			"If this came with an update, its steps are under \"Action needed\" in the summary of each `@Landing` that arrived."
+		))
 
 
 def needs(source: py_lib_py_module.CommittedFiles) -> list[Need]:
@@ -250,19 +247,29 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[Need]:
 		_MANAGES, respond=lambda section: heading_hook_py_module.consumer_module(section).needs(source), problem=unusable,
 	)
 	found = [need for answer in answers if not answer.error for need in answer.value]
+	return [Need(name=_DECLARATIONS, read=_connected), Need(name=_PROVIDERS, read=lambda: _refuse_failed(answers)), *found]
 
-	def answered() -> None:
-		unreachable = [_problem(answer) for answer in answers if answer.error]
-		if unreachable:
-			raise DependencyError(" | ".join(unreachable))
-		if not found:
-			raise DependencyError(f"No Cultivar answered {_MANAGES}")
 
-	return [
-		Need(name=_DECLARATIONS, read=_connected, check=lambda _: ("ok", "every request reaches its provider")),
-		Need(name=_PROVIDERS, read=answered, check=lambda _: ("ok", "every provider answers")),
-		*found,
-	]
+def connected_needs(source: py_lib_py_module.CommittedFiles) -> list[Need]:
+	requests, providers, *found = needs(source)
+	# A file can match every declaration and still look wrong while one of them reaches nobody.
+	requests.read()
+	providers.read()
+	return found
+
+
+def read_commit(source: py_lib_py_module.CommittedFiles) -> list[tuple[Need, object]]:
+	# An install stops at these problems before it changes anything, and the `@Quality Gate` names each on its line.
+	declared = []
+	problems = []
+	for need in connected_needs(source):
+		try:
+			declared.append((need, need.read()))
+		except DeclarationError as exc:
+			problems.extend(exc.problems)
+	if problems:
+		raise DeclarationError(list(dict.fromkeys(problems)))
+	return declared
 
 
 def _checked(need: Need) -> dict:
@@ -322,18 +329,17 @@ class Requirement:
 	line: int
 
 
-class DeclarationError(ValueError):
-	def __init__(self, failures: list[heading_hook_py_module.Response]) -> None:
-		self.failures = failures
-		super().__init__(" | ".join(_problem(response) for response in failures))
-
-
-def _problem(response: heading_hook_py_module.Response) -> str:
-	if response.section is None:
-		return f"Could not collect {response.reference}. Check the hook and that git ls-files works here. {response.error}"
-	path = response.section["path"]
-	detail = response.error if path in response.error else f"{path}: {response.error}"
-	return f"{response.reference}: {detail}"
+def _refuse_failed(responses: list[heading_hook_py_module.Response]) -> None:
+	problems = []
+	for response in responses:
+		if response.section is None:
+			raise DependencyError(
+				f"Could not collect {response.reference}. Check the hook and that git ls-files works here. {response.error}"
+			)
+		if response.error:
+			problems.append((response.section["path"], response.section["line"], response.error))
+	if problems:
+		raise DeclarationError(problems)
 
 
 def _title(hook: str) -> str:
@@ -342,28 +348,26 @@ def _title(hook: str) -> str:
 
 def _section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 	title = _title(hook)
-	path = answer["path"]
 	if normalize_mdai_heading(answer["mdai_heading"]) != normalize_mdai_heading(title):
-		raise ValueError(f"{path} must name the section {title}")
+		raise ValueError(f"must name the section {title}")
 	try:
 		document = MdaiFile.from_text(f"# Requirements\n\n---\n\n## {title}\n\n{answer['answer']}\n")
 		return document.get_mdai_heading(title)
 	except MdaiError as exc:
-		raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
+		raise ValueError(f"has an invalid {title} section. {exc}") from exc
 
 
 def group(answer: dict, *, hook: str, kinds: tuple[str, ...], kind: str) -> MdaiHeadingNode | None:
-	path = answer["path"]
 	section = _section(answer, hook=hook)
 	if section.mdai_heading_body_text or not section.mdai_headings:
-		raise ValueError(f"{path} needs an H3 for each kind of requirement under {section.mdai_heading}")
+		raise ValueError(f"needs an H3 for each kind of requirement under {section.mdai_heading}")
 	allowed = {name.casefold() for name in kinds}
 	found = None
 	for heading in section.mdai_headings:
 		title = normalize_mdai_heading(heading.mdai_heading)
 		selected = title == kind.casefold()
 		if heading.level != 3 or title not in allowed or (selected and found is not None):
-			raise ValueError(f"{path} has an unexpected or repeated H3 {heading.mdai_heading!r}. Use one of {', '.join(kinds)}")
+			raise ValueError(f"has an unexpected or repeated H3 {heading.mdai_heading!r}. Use one of {', '.join(kinds)}")
 		if selected:
 			found = heading
 	return found
@@ -378,37 +382,34 @@ def read_group[Entry](
 	# A caller writing into a second folder must never install the requirements
 	# of the first. Each `@Grove` runs its own collector.
 	if root.resolve() != py_bootstrap.GROVE_FOLDER_ROOT.resolve():
-		raise ValueError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
+		raise DependencyError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
 
 	def respond(answer: dict) -> list[Entry]:
 		selected = group(answer, hook=hook, kinds=kinds, kind=kind)
 		return [] if selected is None else read(answer, selected)
 
 	responses = heading_hook_py_module.ask(hook, respond=respond)
-	failures = [response for response in responses if response.error]
-	if failures:
-		raise DeclarationError(failures)
+	_refuse_failed(responses)
 	return [item for response in responses for item in response.value]
 
 
 def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -> list[Requirement]:
-	path = answer["path"]
 	kind = CONCEPT_REFERENCE_RE.sub(r"\1", group.mdai_heading)
 	if group.mdai_heading_body_text or not group.mdai_headings:
-		raise ValueError(f"{path} needs one H4 per name under {kind}")
+		raise ValueError(f"needs one H4 per name under {kind}")
 	found = []
 	names = set()
 	for child in group.mdai_headings:
 		name = child.mdai_heading.strip()
 		value = child.mdai_heading_body_text
 		if child.level != 4 or child.mdai_headings or not name:
-			raise ValueError(f"{path} needs an H4 with a valid name under {kind}, got {name!r}")
+			raise ValueError(f"needs an H4 with a valid name under {kind}, got {name!r}")
 		if normalize_mdai_heading(name) in names:
-			raise ValueError(f"{path} repeats {name!r} under {kind}")
+			raise ValueError(f"repeats {name!r} under {kind}")
 		names.add(normalize_mdai_heading(name))
 		if value and names_only:
-			raise ValueError(f"{path} must leave {name!r} empty under {kind}")
-		found.append(Requirement(name=name, value=value, path=path, line=answer.get("line", 1)))
+			raise ValueError(f"must leave {name!r} empty under {kind}")
+		found.append(Requirement(name=name, value=value, path=answer["path"], line=answer["line"]))
 	return found
 
 

@@ -15,13 +15,13 @@ def test_a_broken_minimum_holds_only_that_program_until_repaired(tmp_path: Path,
 	monkeypatch.setenv("PATH", str(tmp_path))
 	_npm_answering(tmp_path, exit_code=0, said="10.1.0")
 	status, detail = command_py_module.check_commands(tmp_path, requests=broken)
-	assert status == "fail" and "Tools.mdai declares npm" in detail
+	assert status == "fail" and "declares npm" in detail
 	assert "caddy not found on PATH (Web.mdai)" in detail
 	assert "node not found on PATH (Tools.mdai)" in detail
 	assert not (tmp_path / "asked").exists()
-	assert command_py_module.minimums(broken, names=("node",)) == {"node": "22"}
-	with pytest.raises(ValueError, match="Tools.mdai declares npm"):
-		command_py_module.minimums(broken, names=("node", "npm"))
+	with pytest.raises(dependency_py_module.DeclarationError, match="Tools.mdai:.: declares npm") as raised:
+		command_py_module.combined(broken)
+	assert [(path, line) for path, line, _ in raised.value.problems] == [("Tools.mdai", 1)]
 	repaired = web + _asked("Tools", commands={"npm": ">=11", "node": ">=22"})
 	status, detail = command_py_module.check_commands(tmp_path, requests=repaired)
 	assert status == "fail"
@@ -45,8 +45,9 @@ def test_each_command_is_held_to_its_highest_floor_with_each_file_that_declares_
 
 @pytest.mark.parametrize("body", ["22.12", "^22", "Mac OS", "On Mac OS", "On `@Mac OS` >=22", "On `@Mac OS`\n\nOn `@Ubuntu OS`"])
 def test_a_body_that_gives_no_version_or_system_is_refused(body: str) -> None:
-	with pytest.raises(ValueError, match="Alpha.mdai declares node with .* or both in that order"):
-		command_py_module.combined(_asked("Alpha", commands={"node": body}))
+	with pytest.raises(dependency_py_module.DeclarationError, match="Alpha.mdai:.: declares node with .* or both in that order") as raised:
+		command_py_module.combined(_asked("Alpha", commands={"node": body, "npm": body}))
+	assert "declares npm" in str(raised.value)
 
 
 # The studio rings a bell in its own way on a Mac. Every other machine works without the program.
@@ -89,8 +90,6 @@ def test_one_file_that_asks_everywhere_outweighs_the_systems_of_the_others() -> 
 	assert (asked.systems, asked.floor) == (("Mac OS", "Ubuntu OS"), "24")
 	(asked,) = command_py_module.combined(mac + ubuntu + _asked("Desk", commands={"node": ">=22"}))
 	assert (asked.systems, asked.floor) == ((), "24")
-	anywhere = _asked("Desk", commands={"npm": ""})
-	assert command_py_module.minimums(mac + anywhere, names=("node", "npm")) == {"node": "24"}
 
 
 def test_a_name_that_is_no_system_holds_only_that_program(tmp_path: Path, monkeypatch) -> None:
@@ -99,7 +98,7 @@ def test_a_name_that_is_no_system_holds_only_that_program(tmp_path: Path, monkey
 	requests = _asked("Studio", commands={"bell": "On `@Grove`", "loom": ""})
 	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
 	assert status == "fail" and "loom not found" in detail
-	assert "Studio.mdai declares bell on `@Grove`, which is no `@Operating System`" in detail
+	assert "Studio.mdai:1: declares bell on `@Grove`, which is no `@Operating System`" in detail
 
 
 def test_an_unknown_machine_holds_only_the_programs_of_one_system(tmp_path: Path, monkeypatch) -> None:
