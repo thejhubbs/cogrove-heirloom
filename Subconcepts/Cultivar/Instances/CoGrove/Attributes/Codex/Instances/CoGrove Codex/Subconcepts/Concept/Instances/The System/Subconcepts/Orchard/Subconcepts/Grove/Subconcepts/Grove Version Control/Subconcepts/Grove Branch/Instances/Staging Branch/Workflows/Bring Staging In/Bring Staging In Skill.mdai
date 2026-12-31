@@ -42,9 +42,11 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 #### What Arrived
 
-Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true.
+Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings`, `artifacts_wanted` and `left_changed` even when `ok` is true.
 
 Finish as `@Install What Arrived - What Is Left Is Said` describes. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
+
+A folder in `stranded_artifacts` can hold an `@Artifact` that `artifacts_wanted` names. After moving what such a folder holds, fill in each `@Artifact` still missing with `@The User` as described in `@Set Up a Grove Skill`.
 
 Review the files in `left_changed`. Use `@Commit a Writeset` for changes the installation made from committed declarations. A lockfile that disagrees with the declarations needs an author under `@Install Dependencies - Choosing Versions`.
 

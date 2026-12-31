@@ -20,7 +20,7 @@ If many changes have landed, the download and the installation that follows can 
 
 ### Exit 0
 
-The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `synced` or `current`.
+The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `brought_in` or `current`.
 
 ### Exit 1
 
@@ -30,23 +30,21 @@ For every other status, the result also includes `error` with the same value as 
 
 Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
 
-In the `synced` and `unfinished` results, `was` identifies the local commit before the update. The `commits` and `files` fields count the incoming commits and the files they changed.
+In the `brought_in` and `unfinished` results, `was` identifies the local commit before the update. The `commits` and `files` fields count the incoming commits and the files they changed.
 
 `landings` lists the `commit` and `title` of each incoming `@Landing`, newest first. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
-`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files. `artifacts_wanted` lists each `@Artifact` that `@The System` names but the updated `@Heirloom` lacks. Each path in `artifacts_wanted` is relative to the root of the `@Heirloom`. If the installer could not report the list or read a template, `artifacts_wanted` is empty and `artifacts_error` explains why.
+`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files.
 
-The `steps` field follows `@Install What Arrived Py Script Wrapper - Returns`. Each `command_line` runs in the `@Heirloom`.
+`@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`. Each `command_line` runs in the `@Heirloom`. A tracked file in `left_changed` would block the next sync.
 
-`findings` lists the `name`, `status` and `detail` of each check from `@Dependency - Inspection` that is new or changed after the `@Heirloom - Channel` advances and whose status is not `ok`. If the checks did not run before the update, `findings` includes every check whose status is not `ok`.
-
-`left_changed` lists each tracked file still changed after installation. Changes to tracked files would block the next sync.
+`findings` keeps the warnings and failures that are new or changed since the check before the `@Heirloom - Channel` advanced. If that check did not run, `findings` keeps them all.
 
 ---
 
 ## Status Table
 
-### synced
+### brought_in
 
 #### Ok
 
@@ -74,7 +72,7 @@ The `@Heirloom - Channel` advanced, but at least one step is `failed` or `held`.
 
 #### Keys
 
-The same fields as `synced`, plus `reason`, which lists each remaining `@Command - Line` in order.
+The same fields as `brought_in`, plus `reason`, which lists each remaining `@Command - Line` in order.
 
 ### not_as_cloned
 
@@ -96,7 +94,7 @@ The installation is still in use under `@Sync Heirloom - Before a Change of Pack
 
 `reason`.
 
-### blocked
+### in_the_way
 
 #### Means
 

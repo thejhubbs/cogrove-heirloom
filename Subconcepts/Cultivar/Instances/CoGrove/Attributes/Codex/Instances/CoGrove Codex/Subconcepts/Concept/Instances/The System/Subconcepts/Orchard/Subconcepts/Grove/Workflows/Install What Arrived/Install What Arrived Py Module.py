@@ -28,6 +28,8 @@ _CHECK_FLAG = "--check"
 # usually ends with its cause, so a cut keeps more of the end than the start.
 _REASON = 400
 _REASON_START = _REASON // 3
+# What the result of an update takes over from the installer's report.
+_TAKEN_OVER = ("steps", "findings", "artifacts_wanted", "artifacts_error")
 
 
 def step(name: str, *, command_line: str, state: str, reason: str | None = None, **extra: object) -> dict:
@@ -187,8 +189,7 @@ def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
 	arrived = install_in_updated_grove(root=root)
 	report = {
 		**result,
-		"steps": arrived["steps"],
-		"findings": arrived["findings"],
+		**{key: arrived[key] for key in _TAKEN_OVER if key in arrived},
 		# Leave out unfinished work already in the folder when the step started.
 		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
 	}

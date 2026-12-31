@@ -68,9 +68,9 @@ def sync_heirloom() -> dict:
 		return parted
 	if remote == head:
 		return {**base, "ok": True, "status": "current"}
-	blocked = _in_the_way(base, old=head, new=remote)
-	if blocked is not None:
-		return blocked
+	in_the_way = _in_the_way(base, old=head, new=remote)
+	if in_the_way is not None:
+		return in_the_way
 
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
@@ -177,7 +177,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 		return None
 	return _refused(
 		base,
-		status="blocked",
+		status="in_the_way",
 		reason=(
 			f"The newer `@Heirloom` tracks {_count(len(in_the_way), noun='file')} at a path where this "
 			"folder holds an untracked file. An untracked file is never "
@@ -192,40 +192,21 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 # ---------------------------------------------------------------------------
 
 def _carried(base: dict, *, old: str, changed: list[str], before: list[dict]) -> dict:
-	root = py_bootstrap.GROVE_FOLDER_ROOT
 	head = version_control_py_module.current_commit()
-	report = {
+	report = install_what_arrived_py_module.install_after_merge({
 		**base,
+		"ok": True,
+		"status": "brought_in",
 		"was": old,
 		"head": head,
 		"commits": version_control_py_module.commit_count(since=old, until=head),
 		"files": len(changed),
 		"landings": grove_version_control_py_module.landings(since=old, until=head),
 		"versions": _versions(old=old, new=head),
-		"stranded_artifacts": grove_version_control_py_module.stranded_artifacts(
-			old_head=old, head=head
-		),
-	}
-	arrived = install_what_arrived_py_module.install_in_updated_grove(root=root)
-	report.update(
-		artifacts_wanted=arrived.get("artifacts_wanted", []),
-		steps=arrived["steps"],
-		# What the folder lacked before the move is no news, and stays with `@The User` as it was.
-		findings=[found for found in arrived["findings"] if found not in before],
-		# A tracked file a step wrote, which the next sync would refuse over.
-		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
-	)
-	if "artifacts_error" in arrived:
-		report["artifacts_error"] = arrived["artifacts_error"]
-	elif "artifacts_wanted" not in arrived:
-		report["artifacts_error"] = "The installer returned no list of missing `@Artifact`s."
-	if arrived["ok"]:
-		return {**report, "ok": True, "status": "synced"}
-	return _refused(
-		report,
-		status="unfinished",
-		reason=f"The `@Heirloom` moved to {head[:8]} on `{base['version_control_branch']}`. {arrived['reason']}",
-	)
+		"stranded_artifacts": grove_version_control_py_module.stranded_artifacts(old_head=old, head=head),
+	})
+	# What the folder lacked before the move is no news, and stays with `@The User` as it was.
+	return {**report, "findings": [found for found in report["findings"] if found not in before]}
 
 
 def _versions(*, old: str, new: str) -> list[str]:

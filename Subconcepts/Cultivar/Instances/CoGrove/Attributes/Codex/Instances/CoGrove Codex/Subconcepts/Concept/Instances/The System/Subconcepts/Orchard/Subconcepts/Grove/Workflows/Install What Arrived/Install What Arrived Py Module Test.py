@@ -294,11 +294,14 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_cleanly(bakery: _Grove, test_grove: Path) -> None:
 	held = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="held", reason="no flour")
 	finding = {"name": "flour", "status": "warn", "detail": "none left"}
-	bakery.gives[_ARRIVED] = {**install_what_arrived_py_module.verdict([held]), "findings": [finding]}
+	wanted = [f"{_BAKERY}/Bread List/Artifacts/Bread List Artifact/Bread List Artifact.mdai"]
+	bakery.gives[_ARRIVED] = {
+		**install_what_arrived_py_module.verdict([held]), "findings": [finding], "artifacts_wanted": wanted,
+	}
 	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"})
 	assert result["status"] == "unfinished" and not result["ok"]
 	assert "pycli heat" in result["reason"]
-	assert result["steps"] == [held] and result["findings"] == [finding]
+	assert result["steps"] == [held] and result["findings"] == [finding] and result["artifacts_wanted"] == wanted
 	assert bakery.ran == [_ARRIVED]
 
 

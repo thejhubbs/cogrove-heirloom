@@ -99,7 +99,7 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 The `fast_forward` flag says whether the folder advanced to the incoming commit without a merge commit. The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
 
-`@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
 ### unfinished
 

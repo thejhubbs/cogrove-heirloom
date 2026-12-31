@@ -266,7 +266,7 @@ dict
 
 ## install_after_merge
 
-When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result of the merge with `steps`, `findings` and `left_changed` added. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other merge result as it is.
+When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result with `left_changed` added, and with `steps`, `findings` and `artifacts_wanted` as `@Install What Arrived Py Script Wrapper - Returns` gives them. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other result as it is.
 
 `left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
 
@@ -285,7 +285,7 @@ install_after_merge(
 
 ##### Description
 
-What `@Grove Version Control Py Module Wrapper - merge_in` or `@Grove Version Control Py Module Wrapper - conclude_merge_in` returned.
+The result of an update in the form `@Grove Version Control Py Module Wrapper - merge_in` gives it.
 
 ##### Positional
 

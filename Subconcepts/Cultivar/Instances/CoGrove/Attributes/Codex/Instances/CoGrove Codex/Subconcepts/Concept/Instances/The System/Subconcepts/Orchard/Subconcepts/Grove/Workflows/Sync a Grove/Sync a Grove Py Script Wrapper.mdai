@@ -164,7 +164,7 @@ The current `@Version Control Branch` now contains the `@Heirloom` commit and no
 
 #### Keys
 
-The result describes what arrived under `### The Report`. The fields `fast_forward`, `changed` and `stranded_artifacts` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+The result describes what arrived under `### The Report`. The fields `fast_forward`, `changed` and `stranded_artifacts` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 
 ### unfinished
 

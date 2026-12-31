@@ -52,7 +52,7 @@ On any other refusal, nothing moved. Explain `reason` in plain words and leave t
 
 ### Finish What It Left
 
-On both `unfinished` and `synced`, finish in the `@Heirloom` as `@Install What Arrived - What Is Left Is Said` describes. If a step fails again, tell `@The User` why and continue. Leave an issue that was there before the sync for `@The User` to resolve.
+On both `unfinished` and `brought_in`, finish in the `@Heirloom` as `@Install What Arrived - What Is Left Is Said` describes. If a step fails again, tell `@The User` why and continue. Leave an issue that was there before the sync for `@The User` to resolve.
 
 Then address each issue the sync names.
 
@@ -70,7 +70,7 @@ Moving the contents of a folder in `stranded_artifacts` supplies any missing `@A
 
 #### left_changed
 
-Each entry names a tracked file an installation step changed. Under `@Sync Heirloom - Only an Heirloom Left as Cloned`, the next sync will refuse to proceed while the file differs. Name each file to `@The User` and leave it alone unless they direct otherwise.
+Each entry names a file an installation step changed or added. Under `@Sync Heirloom - Only an Heirloom Left as Cloned`, the next sync will refuse to proceed while a tracked file differs. Name each file to `@The User` and leave it alone unless they direct otherwise.
 
 ### Offer Each `@Grove`
 
