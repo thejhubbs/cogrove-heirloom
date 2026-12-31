@@ -11,6 +11,7 @@ import py_bootstrap
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
 import py_cli_py_module
+import py_lib_py_module
 import py_py_module
 import system_probe_py_module
 
@@ -296,7 +297,7 @@ def _evaluate_one(
 		error = f"Timed out after {timeout_seconds:g} seconds."
 	except Exception as exc:
 		status = STATUS_ERROR
-		error = str(exc) or type(exc).__name__
+		error = py_lib_py_module.said(exc)
 	duration_ms = int((time.monotonic() - start) * 1000)
 
 	_update_row(
@@ -350,7 +351,7 @@ def _run_tick(
 					"concept": sched.concept,
 					"py_cli_command": sched.py_cli_command,
 					"outcome": STATUS_ERROR,
-					"error": str(exc) or type(exc).__name__,
+					"error": py_lib_py_module.said(exc),
 				}
 			)
 	return {
@@ -381,7 +382,7 @@ def tick(
 		)
 	except Exception as exc:
 		duration_ms = int((time.monotonic() - start) * 1000)
-		_write_tick(now, duration_ms=duration_ms, error=str(exc) or type(exc).__name__)
+		_write_tick(now, duration_ms=duration_ms, error=py_lib_py_module.said(exc))
 		raise
 	_write_tick(now, duration_ms=int((time.monotonic() - start) * 1000), error=None)
 	return result

@@ -7,6 +7,7 @@ import dependency_py_module
 import heading_hook_py_module
 import orchard_py_module
 import py_cli_py_module
+import py_lib_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 
@@ -24,28 +25,24 @@ _PY_SCRIPT = "install_what_arrived_py_script"
 _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK_FLAG = "--check"
-# How long the words of a `@Command - Run` run before they are cut. A message
+# How long a reason runs before it is cut. What a failed `@Command - Run` says
 # usually ends with its cause, so a cut keeps more of the end than the start.
-_SAID = 400
-_SAID_START = _SAID // 3
+_REASON = 400
+_REASON_START = _REASON // 3
 
 
 def step(name: str, *, command_line: str, state: str, reason: str | None = None, **extra: object) -> dict:
 	taken: dict = {"step": name, "state": state, "command_line": command_line}
 	if reason is not None:
-		taken["reason"] = reason
+		taken["reason"] = _in_one_line(reason)
 	return {**taken, **extra}
 
 
-def said(exc: BaseException) -> str:
-	return _short_reason(str(exc).strip() or type(exc).__name__)
-
-
-def _short_reason(reason: str) -> str:
+def _in_one_line(reason: str) -> str:
 	words = " ".join(reason.split())
-	if len(words) <= _SAID:
+	if len(words) <= _REASON:
 		return words
-	return f"{words[:_SAID_START]} ... {words[_SAID_START - _SAID:]}"
+	return f"{words[:_REASON_START]} ... {words[_REASON_START - _REASON:]}"
 
 
 # ---------------------------------------------------------------------------
@@ -72,9 +69,7 @@ def _step_problem(steps: object) -> str | None:
 
 def _failed(response: heading_hook_py_module.Response) -> dict:
 	name = response.section["concept"] if response.section is not None else response.reference
-	return step(
-		name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error)
-	)
+	return step(name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=response.error)
 
 
 def install_concepts() -> list[dict]:
@@ -131,7 +126,7 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 			findings = dependency_py_module.findings(checked)
 		except ValueError as exc:
 			checked = None
-			check.update(state=FAILED, reason=said(exc))
+			check.update(state=FAILED, reason=str(exc))
 	steps = [dependencies, *concepts, check]
 	report = {
 		**verdict(steps),
@@ -160,7 +155,7 @@ def _run(name: str, *, py_script: str, root: Path, args: tuple[str, ...] = ()) -
 	try:
 		payload = py_cli_py_module.run_py_script(py_script, root=root, args=args)
 	except (RuntimeError, OSError) as exc:
-		return None, step(name, command_line=command_line, state=FAILED, reason=said(exc))
+		return None, step(name, command_line=command_line, state=FAILED, reason=py_lib_py_module.said(exc))
 	return payload, step(name, command_line=command_line, state=DONE)
 
 

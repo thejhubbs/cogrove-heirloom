@@ -236,6 +236,15 @@ def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch:
 	assert held == [b"what it held, and longer", b""]
 
 
+# Some exceptions carry no words, and the name of the type stands in for them.
+@pytest.mark.parametrize(
+	("exc", "said"),
+	[(RuntimeError("the oven is cold\n"), "the oven is cold"), (TimeoutError(), "TimeoutError"), (ValueError(" "), "ValueError")],
+)
+def test_what_an_exception_said(exc: Exception, said: str) -> None:
+	assert py_lib_py_module.said(exc) == said
+
+
 # A `@Command` is run for real here: this Python, which every `@Machine` that runs
 # a test has.
 def test_a_command_run_reads_what_it_is_given_on_standard_input() -> None:

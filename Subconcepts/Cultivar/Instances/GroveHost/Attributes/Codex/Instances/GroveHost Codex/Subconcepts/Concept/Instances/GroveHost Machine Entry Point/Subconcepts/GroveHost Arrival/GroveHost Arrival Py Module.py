@@ -35,7 +35,7 @@ def install() -> list[dict]:
 			synced.get("detail") or "no `@GroveHost Machine Entry Point - Site Config` landed, or Caddy did not reload"
 		)
 	except RuntimeError as exc:
-		synced, refused = {}, install_what_arrived_py_module.said(exc)
+		synced, refused = {}, py_lib_py_module.said(exc)
 	if refused is not None:
 		return [
 			_step("grovehost_sites", command_line=sites_line, state=_FAILED, reason=refused),
@@ -75,7 +75,7 @@ def _program(synced: dict, *, grove: Path, target: str, heirloom: Path, command_
 	try:
 		restarted = py_cli_py_module.run_py_script(_RESTART, root=heirloom, args=["--primary-grove", target])
 	except RuntimeError as exc:
-		return _step(name, command_line=command_line, state=_FAILED, reason=install_what_arrived_py_module.said(exc), unit=unit)
+		return _step(name, command_line=command_line, state=_FAILED, reason=py_lib_py_module.said(exc), unit=unit)
 	if not restarted.get("running"):
 		return _step(name, command_line=command_line, state=_FAILED, reason=f"{unit} was restarted and is not running", unit=unit)
 	return _step(name, command_line=command_line, state=_DONE, unit=unit)

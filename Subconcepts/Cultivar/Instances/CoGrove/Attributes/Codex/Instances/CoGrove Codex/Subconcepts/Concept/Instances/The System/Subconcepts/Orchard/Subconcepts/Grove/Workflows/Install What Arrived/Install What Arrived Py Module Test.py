@@ -179,7 +179,6 @@ def test_a_long_reason_keeps_its_start_and_its_cause(monkeypatch: pytest.MonkeyP
 	assert reason.startswith("Could not save Subconcepts/Bakery/Oven")
 	assert reason.endswith("Tray 3.mdai: Author identity unknown")
 	assert " ... " in reason
-	assert install_what_arrived_py_module.said(RuntimeError(message)) == reason
 
 
 # A broken report from the oven cannot keep the shelf out of the installation report.

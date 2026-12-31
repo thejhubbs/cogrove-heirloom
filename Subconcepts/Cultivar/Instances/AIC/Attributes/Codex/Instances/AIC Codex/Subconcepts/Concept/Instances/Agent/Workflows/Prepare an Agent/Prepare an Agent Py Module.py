@@ -43,7 +43,7 @@ def _bundle_named_file(path: Path, *, source: CommittedFiles, files: _BundleFile
 	except FileNotFoundError:
 		return
 	except (OSError, RuntimeError, UnicodeError) as exc:
-		warnings.append(f"Reading {path} failed: {_said(exc)}")
+		warnings.append(f"Reading {path} failed: {py_lib_py_module.said(exc)}")
 		return
 	if text.strip():
 		if path.stem in files:
@@ -56,7 +56,7 @@ def _bundle_orchard(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		place, orchard = orchard_py_module.orchard_place()
 	except Exception as exc:
-		warnings.append(f"Could not determine the `@Orchard - Place` of this `@Grove`. {_said(exc)}")
+		warnings.append(f"Could not determine the `@Orchard - Place` of this `@Grove`. {py_lib_py_module.said(exc)}")
 		return
 	payload["orchard"] = {"place": place, "path": None if orchard is None else str(orchard)}
 	if orchard is None:
@@ -66,14 +66,10 @@ def _bundle_orchard(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		source = CommittedFiles(root=orchard)
 	except (OSError, RuntimeError, ValueError) as exc:
-		warnings.append(f"Reading the last commit of {orchard} failed: {_said(exc)}")
+		warnings.append(f"Reading the last commit of {orchard} failed: {py_lib_py_module.said(exc)}")
 		return
 	for path in (promise_facet, orchard_py_module.charter_path(orchard)):
 		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-
-
-def _said(exc: Exception) -> str:
-	return str(exc) or type(exc).__name__
 
 
 def _acted_on_first(payload: dict) -> dict:
@@ -96,7 +92,7 @@ class _ReadingSource:
 			snapshot = artifact_history_py_module.snapshot()
 			self._artifacts = {path: data for path in snapshot.paths() if (data := snapshot.read_bytes(path)) is not None}
 		except (OSError, RuntimeError, ValueError) as exc:
-			warnings.append(f"Reading `@Artifact History` failed: {_said(exc)}")
+			warnings.append(f"Reading `@Artifact History` failed: {py_lib_py_module.said(exc)}")
 			self._artifacts = {}
 		self._files = self._shared | self._artifacts
 
@@ -124,7 +120,7 @@ def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFil
 		if not lines:
 			raise ValueError("No readings listed")
 	except (MdaiError, OSError, RuntimeError, ValueError) as exc:
-		warnings.append(f"Reading `@Prepare an Agent Py Script Wrapper - Autoload` failed: {_said(exc)}")
+		warnings.append(f"Reading `@Prepare an Agent Py Script Wrapper - Autoload` failed: {py_lib_py_module.said(exc)}")
 		return {}
 
 	files: _BundleFiles = {}
@@ -147,7 +143,7 @@ def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFil
 				raise ValueError("Repeated entry")
 			files[name] = value
 		except (MdaiError, OSError, RuntimeError, ValueError) as exc:
-			warnings.append(f"Cannot read {line} in `## Autoload`: {_said(exc)}")
+			warnings.append(f"Cannot read {line} in `## Autoload`: {py_lib_py_module.said(exc)}")
 	return files
 
 
@@ -166,7 +162,7 @@ def _bundle_harness(
 			text = source.read_text(source.named(harness.name))
 			files[f"{harness.stem} - At Startup"] = _part(text, mdai_heading_path=["At Startup"])
 	except (MdaiError, OSError, RuntimeError) as exc:
-		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
+		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {py_lib_py_module.said(exc)}")
 
 
 @artifact_history_py_module.one_snapshot()

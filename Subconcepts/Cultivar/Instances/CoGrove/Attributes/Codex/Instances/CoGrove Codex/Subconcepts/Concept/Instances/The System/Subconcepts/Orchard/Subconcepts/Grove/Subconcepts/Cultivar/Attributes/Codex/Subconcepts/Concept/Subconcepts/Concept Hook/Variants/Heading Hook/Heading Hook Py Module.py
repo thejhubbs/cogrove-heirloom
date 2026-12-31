@@ -222,10 +222,6 @@ class Response:
 	error: str | None = None
 
 
-def _message(exc: Exception) -> str:
-	return str(exc).strip() or type(exc).__name__
-
-
 @artifact_history_py_module.one_snapshot()
 def ask(
 	heading_hook: str,
@@ -237,7 +233,7 @@ def ask(
 	try:
 		sections = collect(heading_hook, shared_promise_facets_at=shared_promise_facets_at)
 	except Exception as exc:
-		return [Response(reference=heading_hook, error=_message(exc))]
+		return [Response(reference=heading_hook, error=py_lib_py_module.said(exc))]
 
 	responses = []
 	for section in sections:
@@ -246,6 +242,6 @@ def ask(
 			value = respond(section)
 			error = problem(value) if problem is not None else None
 		except Exception as exc:
-			error = _message(exc)
+			error = py_lib_py_module.said(exc)
 		responses.append(Response(reference=heading_hook, section=section, value=value, error=error))
 	return responses

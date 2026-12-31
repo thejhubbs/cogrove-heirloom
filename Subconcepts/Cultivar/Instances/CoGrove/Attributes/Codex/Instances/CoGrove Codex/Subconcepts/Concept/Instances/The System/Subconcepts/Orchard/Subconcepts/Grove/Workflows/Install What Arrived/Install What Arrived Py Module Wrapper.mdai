@@ -104,6 +104,10 @@ str
 
 #### reason
 
+##### Description
+
+Held in one line of at most 400 characters. A longer one keeps its first third and the rest of its length from the end, where the cause usually is, with a mark where the middle was cut.
+
 ##### Type
 
 str | None
@@ -129,38 +133,6 @@ object
 #### Type
 
 dict
-
----
-
-## said
-
-What an exception says, in one line of at most 400 characters. A longer message keeps its first third and the rest of its length from the end, where the cause usually is, with a mark where the middle was cut.
-
-### Use
-
-```
-said(
-	<exc>
-)
-```
-
-### Arguments Table
-
-#### exc
-
-##### Positional
-
-##### Required
-
-##### Type
-
-BaseException
-
-### Returns
-
-#### Type
-
-str
 
 ---
 

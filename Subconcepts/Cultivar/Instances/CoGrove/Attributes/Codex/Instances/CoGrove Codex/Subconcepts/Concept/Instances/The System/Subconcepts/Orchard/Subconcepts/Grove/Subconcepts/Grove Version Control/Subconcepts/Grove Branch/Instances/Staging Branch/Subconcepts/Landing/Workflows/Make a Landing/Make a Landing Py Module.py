@@ -220,7 +220,7 @@ def _install(base: dict) -> dict | None:
 	try:
 		py_cli_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	except (RuntimeError, OSError) as exc:
-		said = " ".join(str(exc).split()) or type(exc).__name__
+		said = " ".join(py_lib_py_module.said(exc).split())
 		return _refused(
 			base,
 			status="install_failed",

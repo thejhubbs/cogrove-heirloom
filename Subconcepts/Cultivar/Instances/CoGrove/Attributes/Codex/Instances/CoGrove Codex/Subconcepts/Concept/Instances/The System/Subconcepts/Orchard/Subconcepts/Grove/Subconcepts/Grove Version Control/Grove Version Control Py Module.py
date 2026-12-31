@@ -358,7 +358,7 @@ def merge_in(
 		aborted = _abort_own(old_head=head, incoming=commit, root=root)
 		if not isinstance(exc, Exception):
 			raise
-		raise RuntimeError(f"{_said(exc)}. {aborted}") from exc
+		raise RuntimeError(f"{py_lib_py_module.said(exc)}. {aborted}") from exc
 
 
 def conclude_merge_in(
@@ -421,7 +421,7 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 			return "No merge of this run was left open."
 		version_control_merge_py_module.abort_merge(root=root)
 	except Exception as exc:  # noqa: BLE001 - said beside the error that led here
-		return f"The merge it opened may still be open: {_said(exc)}"
+		return f"The merge it opened may still be open: {py_lib_py_module.said(exc)}"
 	return "The merge it had opened was aborted."
 
 
@@ -467,7 +467,3 @@ def _merge_conflict(base: dict, *, label: str, conflicts: list[str]) -> dict:
 
 def _opening(label: str) -> str:
 	return label[:1].upper() + label[1:]
-
-
-def _said(exc: BaseException) -> str:
-	return str(exc) or type(exc).__name__

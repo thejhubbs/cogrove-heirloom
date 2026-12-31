@@ -90,9 +90,41 @@ str
 
 ---
 
+## said
+
+What an exception says, to give back in a report. The name of its type where it says nothing.
+
+### Use
+
+```
+said(
+	<exc>
+)
+```
+
+### Arguments Table
+
+#### exc
+
+##### Positional
+
+##### Required
+
+##### Type
+
+BaseException
+
+### Returns
+
+#### Type
+
+str
+
+---
+
 ## run_main
 
-Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits `{"error": str(exc)}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through.
+Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits what `said` gives for it as `{"error": …}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through.
 
 ### Use
 

@@ -40,6 +40,10 @@ def emit_error(message: str) -> None:
 	emit_json({"error": message})
 
 
+def said(exc: BaseException) -> str:
+	return str(exc).strip() or type(exc).__name__
+
+
 def run_main(main: Callable[[], int | None]) -> int:
 	# Backstop for the exit-code contract: an exception the `@Py Script` or
 	# the `@Py Service` did not anticipate still leaves as `{"error": ...}`
@@ -49,7 +53,7 @@ def run_main(main: Callable[[], int | None]) -> int:
 		code = main()
 	except Exception as exc:
 		traceback.print_exc()
-		emit_error(str(exc) or type(exc).__name__)
+		emit_error(said(exc))
 		return 1
 	return 0 if code is None else code
 

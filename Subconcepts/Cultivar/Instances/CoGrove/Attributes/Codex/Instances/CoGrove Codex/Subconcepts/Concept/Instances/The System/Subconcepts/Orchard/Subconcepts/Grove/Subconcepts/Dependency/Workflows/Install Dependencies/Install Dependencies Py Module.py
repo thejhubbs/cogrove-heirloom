@@ -13,10 +13,6 @@ import py_lib_py_module
 import version_control_py_module
 
 
-def _said(exc: Exception) -> str:
-	return str(exc) or type(exc).__name__
-
-
 def _check_shared_files(
 	repairs: list[dependency_py_module.Repair], *, source: py_lib_py_module.CommittedFiles, problems: Iterable[str] = ()
 ) -> None:
@@ -26,7 +22,7 @@ def _check_shared_files(
 		try:
 			changes.extend(repair.shared())
 		except Exception as exc:
-			found.append(_said(exc))
+			found.append(py_lib_py_module.said(exc))
 	if changes and _in_heirloom(source.root):
 		found.append(
 			f"An `@Heirloom` keeps its shared files as committed, and this install would change {', '.join(changes)}. "
@@ -47,7 +43,7 @@ def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[s
 			try:
 				repairs.append(need.prepare(need.read(), folder))
 			except Exception as exc:
-				problems.append(_said(exc))
+				problems.append(py_lib_py_module.said(exc))
 	_check_shared_files(repairs, source=source, problems=problems)
 	for repair in repairs:
 		repair.stage()

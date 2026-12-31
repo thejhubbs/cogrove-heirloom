@@ -323,10 +323,9 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 			raise RuntimeError("`@Artifact History` returned no commit")
 		return {"paths": private, "committed": head}
 	except Exception as exc:
-		reason = str(exc) or type(exc).__name__
 		return {
 			"paths": private,
-			"error": f"`@Artifact History` did not commit {', '.join(private)}: {reason}. Retry these paths with `@Commit a Writeset`.",
+			"error": f"`@Artifact History` did not commit {', '.join(private)}: {py_lib_py_module.said(exc)}. Retry these paths with `@Commit a Writeset`.",
 		}
 
 

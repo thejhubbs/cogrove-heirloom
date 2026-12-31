@@ -80,7 +80,7 @@ def read_after_update() -> dict:
 		skill = files.named("Start a Session Skill.mdai")
 		report["files"] = {skill.stem: files.read_text(skill)}
 	except (OSError, ValueError, RuntimeError) as exc:
-		problems.append(f"Reading `@Start a Session Skill` failed: {_said(exc)}")
+		problems.append(f"Reading `@Start a Session Skill` failed: {py_lib_py_module.said(exc)}")
 	return report
 
 
@@ -99,7 +99,7 @@ def _raised_problems() -> dict:
 def _without_new_process(exc: Exception) -> dict:
 	# A broken install can keep the new process from starting. The skill
 	# explaining how to settle it is still available through `@Version Control`.
-	problems = [f"Collecting the problems each `@Concept` raises failed: {_said(exc)}"]
+	problems = [f"Collecting the problems each `@Concept` raises failed: {py_lib_py_module.said(exc)}"]
 	try:
 		commit = version_control_py_module.current_commit()
 		paths = version_control_py_module.tracked_paths(commit=commit)
@@ -109,7 +109,7 @@ def _without_new_process(exc: Exception) -> dict:
 			raise FileNotFoundError(path)
 		return {"problems": problems, "files": {Path(path).stem: text}}
 	except (OSError, ValueError, RuntimeError) as failed:
-		problems.append(f"Reading `@Start a Session Skill` failed: {_said(failed)}")
+		problems.append(f"Reading `@Start a Session Skill` failed: {py_lib_py_module.said(failed)}")
 		return {"problems": problems}
 
 
@@ -120,17 +120,13 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 		if version_control_branch_py_module.current_version_control_branch() != grove_version_control_py_module.DEV_BRANCH:
 			return
 	except Exception as exc:
-		warnings.append(f"Reading which folder this is failed: {_said(exc)}")
+		warnings.append(f"Reading which folder this is failed: {py_lib_py_module.said(exc)}")
 		return
 	payload["bring_staging_in"] = _bring_staging_in()
 	try:
 		payload["version"] = grove_version_control_py_module.current_version()
 	except Exception as exc:
-		warnings.append(f"Reading the version of this `@Grove` failed: {_said(exc)}")
-
-
-def _said(exc: Exception) -> str:
-	return str(exc) or type(exc).__name__
+		warnings.append(f"Reading the version of this `@Grove` failed: {py_lib_py_module.said(exc)}")
 
 
 def _bring_staging_in() -> dict:
@@ -141,7 +137,7 @@ def _bring_staging_in() -> dict:
 			time.sleep(_TURN_POLL_SECONDS)
 			result = bring_staging_in_py_module.bring_staging_in()
 	except Exception as exc:
-		return {"ok": False, "status": "failed", "reason": f"The `@Staging Branch` was not brought in: {_said(exc)}"}
+		return {"ok": False, "status": "failed", "reason": f"The `@Staging Branch` was not brought in: {py_lib_py_module.said(exc)}"}
 	return result
 
 
@@ -154,7 +150,7 @@ def start_a_session() -> dict:
 		if codebases:
 			report["tended_codebases"] = codebases
 	except OSError as exc:
-		warnings.append(f"Reading each `@Tended Codebase` failed: {_said(exc)}")
+		warnings.append(f"Reading each `@Tended Codebase` failed: {py_lib_py_module.said(exc)}")
 	updated = _raised_problems()
 	warnings.extend(updated["problems"])
 	if "files" in updated:
