@@ -1,9 +1,11 @@
+import json
 import subprocess
 from pathlib import Path
 
 import pytest
 
 import discard_a_trial_work_grove_py_module
+import discard_a_trial_work_grove_py_script
 import plant_a_work_grove_py_module
 import retire_a_work_grove_py_module
 
@@ -160,7 +162,7 @@ def test_a_folder_left_over_is_named_and_left_alone(grove: Path) -> None:
 
 #     ...But the name is that of a `@Work Grove` for one piece of work.
 def test_a_work_grove_that_is_no_trial_is_left_alone(grove: Path) -> None:
-	with pytest.raises(discard_a_trial_work_grove_py_module.DiscardATrialWorkGroveError, match="work/beta, which is no trial"):
+	with pytest.raises(RuntimeError, match="work/beta, which is no trial"):
 		discard_a_trial_work_grove_py_module.discard("beta", root=grove)
 
 	assert (grove / ".worktrees/beta").is_dir()
@@ -168,10 +170,10 @@ def test_a_work_grove_that_is_no_trial_is_left_alone(grove: Path) -> None:
 
 
 #     ...But the name is none a `@Work Grove` can take, or names nothing.
-def test_what_is_not_a_trial_is_refused(grove: Path) -> None:
-	with pytest.raises(discard_a_trial_work_grove_py_module.DiscardATrialWorkGroveError, match="not a `@Work Grove` name"):
-		discard_a_trial_work_grove_py_module.discard("Not A Slug", root=grove)
-	with pytest.raises(discard_a_trial_work_grove_py_module.DiscardATrialWorkGroveError, match="no `@Trial Work Grove` named gamma"):
+def test_what_is_not_a_trial_is_refused(grove: Path, capsys: pytest.CaptureFixture[str]) -> None:
+	assert discard_a_trial_work_grove_py_script.main(["Not A Slug"]) == 1
+	assert "not a `@Work Grove` name" in json.loads(capsys.readouterr().out)["error"]
+	with pytest.raises(RuntimeError, match="no `@Trial Work Grove` named gamma"):
 		discard_a_trial_work_grove_py_module.discard("gamma", root=grove)
 
 
@@ -203,7 +205,7 @@ def test_a_planted_trial_is_discarded(grove: Path, stand_in_for_work_grove_insta
 
 # ...Passed to `@Retire a Work Grove`, it is left alone.
 def test_a_retire_leaves_a_trial_alone(grove: Path) -> None:
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="another `@Version Control Branch` than work/alpha"):
+	with pytest.raises(RuntimeError, match="another `@Version Control Branch` than work/alpha"):
 		retire_a_work_grove_py_module.retire("alpha", root=grove)
 
 	assert _trial(grove).is_dir()

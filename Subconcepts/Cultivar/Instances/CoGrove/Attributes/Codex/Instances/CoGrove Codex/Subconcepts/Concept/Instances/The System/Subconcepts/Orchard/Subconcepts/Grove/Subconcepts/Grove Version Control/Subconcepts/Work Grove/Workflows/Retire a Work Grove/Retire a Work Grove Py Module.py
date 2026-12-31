@@ -21,20 +21,11 @@ _WORK_GROVE_ONLY = "work_grove_only"
 _CHANGED = "changed"
 
 
-class RetireAWorkGroveError(RuntimeError):
-	pass
-
-
 def _names(name: str, *, root: Path | None) -> dict:
-	try:
-		work_grove_branch = work_grove_py_module.work_grove_branch(name)
-		folder = work_grove_py_module.work_grove_folder(name, root=root)
-	except ValueError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
 	return {
 		"name": name,
-		"work_grove_branch": work_grove_branch,
-		"work_grove": str(folder),
+		"work_grove_branch": work_grove_py_module.work_grove_branch(name),
+		"work_grove": str(work_grove_py_module.work_grove_folder(name, root=root)),
 		"primary_grove_folder": str(py_lib_py_module.primary_grove_folder(root=root)),
 	}
 
@@ -151,7 +142,7 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 	base = _names(name, root=root)
 	folder = Path(base["work_grove"])
 	if not folder.is_dir():
-		raise RetireAWorkGroveError(f"there is no `@Work Grove` at {folder}")
+		raise RuntimeError(f"there is no `@Work Grove` at {folder}")
 	grove = Path(base["primary_grove_folder"])
 	differences = _differences(grove=grove, folder=folder)
 	return {
@@ -171,7 +162,7 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
 	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	if staging is None:
-		raise RetireAWorkGroveError("The `@Staging Branch` is missing")
+		raise RuntimeError("The `@Staging Branch` is missing")
 	return [
 		{"sha": held, "subject": title}
 		for held, title in version_control_py_module.commits(since=staging, until=commit, root=grove)
@@ -277,11 +268,8 @@ def _delete_work_grove_branch(*, grove: Path, work_grove_branch: str) -> str | N
 	if commit is None:
 		return None
 	if _missing_from_staging_branch(grove=grove, commit=commit):
-		raise RetireAWorkGroveError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
-	try:
-		version_control_branch_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
-	except RuntimeError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
+		raise RuntimeError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
+	version_control_branch_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
 	return commit
 
 
@@ -291,7 +279,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	grove = Path(base["primary_grove_folder"])
 	work_grove_branch = base["work_grove_branch"]
 	if version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
-		raise RetireAWorkGroveError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
+		raise RuntimeError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
 	if work_grove_py_module.runs_inside(folder, root=root):
 		return py_lib_py_module.refused(
 			base,
@@ -302,17 +290,14 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 			),
 		)
 
-	try:
-		registered = version_control_worktree_py_module.registered_worktrees(root=grove)
-	except RuntimeError as exc:
-		raise RetireAWorkGroveError(str(exc)) from exc
+	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != work_grove_branch:
-		raise RetireAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
+		raise RuntimeError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
 	if not is_registered and version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is None:
 		if folder.exists():
 			return _left_over(base, folder=folder, work_grove_branch_deleted=None)
-		raise RetireAWorkGroveError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
+		raise RuntimeError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
 
 	# A folder that is gone, or no longer a worktree, is a retire a rerun
 	# finishes: only the `@Work Grove - Branch` is left to check.

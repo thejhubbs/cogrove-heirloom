@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -7,6 +8,7 @@ import pytest
 import artifact_history_py_module
 import plant_a_work_grove_py_module
 import retire_a_work_grove_py_module
+import retire_a_work_grove_py_script
 import work_grove_py_module
 
 
@@ -251,12 +253,12 @@ def test_a_folder_left_over_is_named_and_left_alone(grove: Path) -> None:
 	assert _git("branch", "--list", "work/*", root=grove) == ""
 
 
-def test_what_is_not_a_work_grove_is_refused(grove: Path) -> None:
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="not a `@Work Grove` name"):
-		retire_a_work_grove_py_module.retire("Not A Slug", root=grove)
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="no `@Work Grove` named beta"):
+def test_what_is_not_a_work_grove_is_refused(grove: Path, capsys: pytest.CaptureFixture[str]) -> None:
+	assert retire_a_work_grove_py_script.main(["Not A Slug"]) == 1
+	assert "not a `@Work Grove` name" in json.loads(capsys.readouterr().out)["error"]
+	with pytest.raises(RuntimeError, match="no `@Work Grove` named beta"):
 		retire_a_work_grove_py_module.retire("beta", root=grove)
-	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="no `@Work Grove` at"):
+	with pytest.raises(RuntimeError, match="no `@Work Grove` at"):
 		retire_a_work_grove_py_module.artifact_differences("beta", root=grove)
 
 

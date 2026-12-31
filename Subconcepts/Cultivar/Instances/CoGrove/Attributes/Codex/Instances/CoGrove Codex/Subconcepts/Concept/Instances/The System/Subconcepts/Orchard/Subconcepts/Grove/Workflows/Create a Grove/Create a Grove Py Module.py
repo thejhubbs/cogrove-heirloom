@@ -31,10 +31,6 @@ _NEXT = (
 )
 
 
-class CreateAGroveError(RuntimeError):
-	pass
-
-
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
@@ -48,15 +44,15 @@ def _inside(path: Path, *, ancestor: Path) -> bool:
 def _validate_destination(*, source: Path | None, destination: Path) -> None:
 	# A source that is a link has no folder to check.
 	if source is not None and not orchard_py_module.is_grove(source):
-		raise CreateAGroveError(
+		raise RuntimeError(
 			f"{source} is not a `@Grove` (no {' + '.join(orchard_py_module.GROVE_MARKERS)})"
 		)
 	resolved = destination.resolve()
 	if not resolved.name:
-		raise CreateAGroveError(f"{destination} has no folder name")
+		raise RuntimeError(f"{destination} has no folder name")
 	url_name = py_lib_py_module.url_name_from_concept(resolved.name)
 	if not py_lib_py_module.is_hostname_label(url_name):
-		raise CreateAGroveError(
+		raise RuntimeError(
 			f"{destination} has a name that makes no hostname; its Url Name, "
 			f"`{url_name}`, has to be 1 to 63 ASCII letters, digits and hyphens, "
 			"with a hyphen at neither end"
@@ -68,40 +64,37 @@ def _validate_destination(*, source: Path | None, destination: Path) -> None:
 			if grove.parent != resolved.parent or grove == resolved:
 				continue
 			if py_lib_py_module.url_name_from_concept(grove.name) == url_name:
-				raise CreateAGroveError(
+				raise RuntimeError(
 					f"{destination} takes the hostname `{url_name}`, which the `@Grove` "
 					f"at {grove} holds; each `@Grove` of an `@Orchard` has its own"
 				)
 	if source is not None and _inside(destination, ancestor=source):
-		raise CreateAGroveError(
+		raise RuntimeError(
 			f"{destination} is inside the source `@Grove`; "
 			"py_bootstrap would find the nested copy"
 		)
 	if source is not None and _inside(source, ancestor=destination):
-		raise CreateAGroveError(f"{destination} contains the source `@Grove`")
+		raise RuntimeError(f"{destination} contains the source `@Grove`")
 	for ancestor in resolved.parents:
 		if orchard_py_module.is_grove(ancestor):
-			raise CreateAGroveError(
+			raise RuntimeError(
 				f"{destination} is inside the `@Grove` at {ancestor}; "
 				"a `@Grove` never nests"
 			)
 	if destination.exists():
 		if not destination.is_dir():
-			raise CreateAGroveError(f"{destination} exists and is not a folder")
+			raise RuntimeError(f"{destination} exists and is not a folder")
 		if any(destination.iterdir()):
-			raise CreateAGroveError(f"{destination} exists and is not empty")
+			raise RuntimeError(f"{destination} exists and is not empty")
 
 
 def _require_clean(source: Path) -> None:
 	# Untracked files block too: they never travel, but they mean someone is
 	# mid-change, and a plant starts from a commit, so it takes nothing that
 	# is not committed yet.
-	try:
-		listing = version_control_py_module.describe_uncommitted(root=source)
-	except RuntimeError as exc:
-		raise CreateAGroveError(str(exc)) from exc
+	listing = version_control_py_module.describe_uncommitted(root=source)
 	if listing:
-		raise CreateAGroveError(
+		raise RuntimeError(
 			f"{source.name} has uncommitted changes; `@Commit a Writeset` them or let the "
 			f"work in progress finish before planting:\n{listing}"
 		)
@@ -117,24 +110,18 @@ def _step(message: str) -> None:
 
 def _start_from_source(*, source: Path | str, destination: Path) -> str:
 	_step(f"{destination.name}: starting from the commit {version_control_remote_py_module.repository_name(str(source))} holds")
-	try:
-		commit = version_control_repository_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
-		if commit is None:
-			raise CreateAGroveError("The source holds no commit")
-		for name in (_MAIN_BRANCH, _STAGING_BRANCH):
-			version_control_branch_py_module.create_branch(name, commit=commit, root=destination)
-		# The new `@Grove` counts its own releases and landings.
-		version_control_py_module.make_tag(_FIRST_TAG, commit=commit, root=destination)
-		return commit
-	except RuntimeError as exc:
-		raise CreateAGroveError(str(exc)) from exc
+	commit = version_control_repository_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
+	if commit is None:
+		raise RuntimeError("The source holds no commit")
+	for name in (_MAIN_BRANCH, _STAGING_BRANCH):
+		version_control_branch_py_module.create_branch(name, commit=commit, root=destination)
+	# The new `@Grove` counts its own releases and landings.
+	version_control_py_module.make_tag(_FIRST_TAG, commit=commit, root=destination)
+	return commit
 
 
 def _commit_what_the_install_wrote(*, destination: Path) -> None:
-	try:
-		paths = version_control_py_module.uncommitted_paths(root=destination)
-	except RuntimeError as exc:
-		raise CreateAGroveError(str(exc)) from exc
+	paths = version_control_py_module.uncommitted_paths(root=destination)
 	if not paths:
 		return
 	py_cli_py_module.run_py_script(
@@ -152,7 +139,7 @@ def _commit_what_the_install_wrote(*, destination: Path) -> None:
 def _move_test(*, destination: Path) -> dict:
 	moved = destination.with_name(destination.name + _MOVE_SUFFIX)
 	if moved.exists():
-		raise CreateAGroveError(f"{moved} is in the way of the move test")
+		raise RuntimeError(f"{moved} is in the way of the move test")
 	_step(f"{destination.name}: move test")
 	try:
 		os.replace(destination, moved)
@@ -202,12 +189,9 @@ def plant(
 	destination.mkdir(parents=True, exist_ok=True)
 	commit = _start_from_source(source=source, destination=destination)
 	if folder is None or not orchard_py_module.is_heirloom(root=folder):
-		try:
-			version_control_remote_py_module.add_remote(
-				version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
-			)
-		except RuntimeError as exc:
-			raise CreateAGroveError(str(exc)) from exc
+		version_control_remote_py_module.add_remote(
+			version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
+		)
 
 	dependencies = py_cli_py_module.run_py_script("install_dependencies_py_script", root=destination)
 	_commit_what_the_install_wrote(destination=destination)

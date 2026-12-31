@@ -74,14 +74,8 @@ dict
 
 ### Raises
 
-`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or contains `@Version Control - Uncommitted` work, new files included and ignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when `@Version Control` refuses a step of the start, or when `<name>~moved` is in the way of the move test. `RuntimeError` when a step in the new `@Grove` fails, carrying that step's `error`. Progress and the children's stderr go to stderr.
+`RuntimeError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or contains `@Version Control - Uncommitted` work, new files included and ignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when `@Version Control` refuses a step of the start, when `<name>~moved` is in the way of the move test, or when a step in the new `@Grove` fails, carrying that step's `error`. Progress and the children's stderr go to stderr.
 
 ### Move Test
 
 With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_agent_py_script` runs there through `@Py CLI Py Module Wrapper - run_command` with the caller’s launcher, and the `@Grove` is renamed back. The check removes the bundle it requested. `move_test` gives `ok`, the `command_line` that ran there and, on failure, `error`. A rename the filesystem refuses is reported there. Without the test, `move_test` is `{"skipped": true}`.
-
----
-
-## CreateAGroveError
-
-A `RuntimeError`.

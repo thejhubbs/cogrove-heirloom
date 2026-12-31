@@ -67,23 +67,23 @@ def _make_committed_grove(folder: Path) -> Path:
 
 def test_validate_destination_refuses_nesting_and_clutter(tmp_path: Path) -> None:
 	source = _make_grove(tmp_path / "Base")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="not a `@Grove`"):
+	with pytest.raises(RuntimeError, match="not a `@Grove`"):
 		create_a_grove_py_module._validate_destination(source=tmp_path / "nowhere", destination=tmp_path / "X")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
+	with pytest.raises(RuntimeError, match="inside the source"):
 		create_a_grove_py_module._validate_destination(source=source, destination=source / "Nested/X")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="contains the source"):
+	with pytest.raises(RuntimeError, match="contains the source"):
 		create_a_grove_py_module._validate_destination(source=source, destination=tmp_path)
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
+	with pytest.raises(RuntimeError, match="inside the source"):
 		create_a_grove_py_module._validate_destination(source=source, destination=source)
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="no folder name"):
+	with pytest.raises(RuntimeError, match="no folder name"):
 		create_a_grove_py_module._validate_destination(source=source, destination=Path(tmp_path.anchor))
 	other = _make_grove(tmp_path / "Other")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="never nest"):
+	with pytest.raises(RuntimeError, match="never nest"):
 		create_a_grove_py_module._validate_destination(source=source, destination=other / "Inner")
 	busy = tmp_path / "Busy"
 	busy.mkdir(parents=True)
 	(busy / "file").write_text("", encoding="utf-8")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="not empty"):
+	with pytest.raises(RuntimeError, match="not empty"):
 		create_a_grove_py_module._validate_destination(source=source, destination=busy)
 	empty = tmp_path / "Empty"
 	empty.mkdir()
@@ -94,13 +94,13 @@ def test_validate_destination_refuses_nesting_and_clutter(tmp_path: Path) -> Non
 def test_require_clean_refuses_untracked_and_modified_but_not_ignored(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Source")
 	(source / "untracked.txt").rename(source / "in progress.txt")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match=r"\?\? in progress\.txt"):
+	with pytest.raises(RuntimeError, match=r"\?\? in progress\.txt"):
 		create_a_grove_py_module._require_clean(source)
 	(source / "in progress.txt").unlink()
 	assert (source / ".env").is_file()
 	create_a_grove_py_module._require_clean(source)
 	(source / "tracked.txt").write_text("edited", encoding="utf-8")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match=r" M tracked\.txt"):
+	with pytest.raises(RuntimeError, match=r" M tracked\.txt"):
 		create_a_grove_py_module._require_clean(source)
 
 
@@ -142,7 +142,7 @@ def test_move_test_leaves_a_file_outside_the_cache_alone(tmp_path: Path, monkeyp
 
 def test_plant_validates_before_writing(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
+	with pytest.raises(RuntimeError, match="inside the source"):
 		create_a_grove_py_module.plant(source / "Nested/Sandbox", source=source)
 	assert not (source / "Nested").exists()
 
@@ -399,7 +399,7 @@ def test_plant_commits_nothing_when_the_install_changed_no_tracked_file(tmp_path
 
 def test_plant_refuses_a_dirty_source_before_writing(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="uncommitted changes"):
+	with pytest.raises(RuntimeError, match="uncommitted changes"):
 		create_a_grove_py_module.plant(tmp_path / "Sandbox", source=source)
 	assert not (tmp_path / "Sandbox").exists()
 
@@ -407,7 +407,7 @@ def test_plant_refuses_a_dirty_source_before_writing(tmp_path: Path) -> None:
 def test_plant_refuses_a_name_that_makes_no_hostname(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	with pytest.raises(
-		create_a_grove_py_module.CreateAGroveError,
+		RuntimeError,
 		match="makes no hostname; its Url Name, `sand!box`, has to be 1 to 63",
 	):
 		create_a_grove_py_module.plant(tmp_path / "Sand!box", source=source)
@@ -429,7 +429,7 @@ def test_plant_refuses_a_hostname_another_grove_of_the_orchard_holds(tmp_path: P
 	planted = _make_grove(groves / "Tea Shop")
 	for name, holder in (("tea_shop", planted), ("TEA-SHOP", planted)):
 		with pytest.raises(
-			create_a_grove_py_module.CreateAGroveError,
+			RuntimeError,
 			match=re.escape(f"which the `@Grove` at {holder} holds"),
 		):
 			create_a_grove_py_module.plant(groves / name, source=heirloom)
@@ -449,5 +449,5 @@ def test_plant_goes_ahead_past_a_folder_of_its_hostname_that_is_no_grove(tmp_pat
 def test_plant_refuses_a_grove_at_the_destination_as_a_folder_in_the_way(tmp_path: Path) -> None:
 	heirloom = _make_committed_grove(orchard_py_module.heirloom_folder(tmp_path / "Orchard"))
 	standing = _make_grove(orchard_py_module.groves_folder(tmp_path / "Orchard") / "Sandbox")
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="exists and is not empty"):
+	with pytest.raises(RuntimeError, match="exists and is not empty"):
 		create_a_grove_py_module.plant(standing, source=heirloom)

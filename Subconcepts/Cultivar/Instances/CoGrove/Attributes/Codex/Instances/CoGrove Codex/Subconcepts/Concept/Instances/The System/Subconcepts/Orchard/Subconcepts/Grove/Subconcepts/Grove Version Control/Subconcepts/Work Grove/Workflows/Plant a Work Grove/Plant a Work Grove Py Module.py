@@ -24,10 +24,6 @@ _ENV_FILE = ".env"
 _MARKER = ".commit"
 
 
-class PlantAWorkGroveError(RuntimeError):
-	pass
-
-
 def _step(message: str) -> None:
 	print(message, file=sys.stderr)
 
@@ -43,29 +39,29 @@ def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: 
 		else version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	)
 	if start is None:
-		raise PlantAWorkGroveError(f"{source} has no `@Staging Branch`, which the `@Work Grove` starts from")
+		raise RuntimeError(f"{source} has no `@Staging Branch`, which the `@Work Grove` starts from")
 	if folder.resolve() in registered:
 		if registered[folder.resolve()].version_control_branch != work_grove_branch:
-			raise PlantAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}")
+			raise RuntimeError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}")
 		if not folder.is_dir():
-			raise PlantAWorkGroveError(f"{folder} is registered and gone. Retire this `@Work Grove` before planting again.")
+			raise RuntimeError(f"{folder} is registered and gone. Retire this `@Work Grove` before planting again.")
 		held = version_control_branch_py_module.branch_commit(work_grove_branch, root=grove)
 		common = version_control_py_module.common_commit(left=held, right=start, root=grove) if held else None
 		if held is None or common is None:
-			raise PlantAWorkGroveError(f"Cannot find the starting commit of {work_grove_branch}")
+			raise RuntimeError(f"Cannot find the starting commit of {work_grove_branch}")
 		pycli_launcher.read_entry(folder, commit=held)
 		return common, True
 	if folder.exists():
-		raise PlantAWorkGroveError(f"{folder} is in the way and is not a `@Work Grove`")
+		raise RuntimeError(f"{folder} is in the way and is not a `@Work Grove`")
 	if version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is not None:
-		raise PlantAWorkGroveError(f"{work_grove_branch} already exists with no `@Work Grove`. Choose another name")
+		raise RuntimeError(f"{work_grove_branch} already exists with no `@Work Grove`. Choose another name")
 	# Once opened, the branch keeps this commit even after the source moves on.
 	# Check it before planting a folder its install cannot run in.
 	try:
 		pycli_launcher.read_entry(source, commit=start)
 	except RuntimeError as exc:
 		origin = "HEAD" if trial else _STAGING_BRANCH
-		raise PlantAWorkGroveError(f"Cannot plant from {origin} in {source}. {exc}") from exc
+		raise RuntimeError(f"Cannot plant from {origin} in {source}. {exc}") from exc
 	_step(f"{folder.name}: opening {work_grove_branch} at {start}")
 	version_control_worktree_py_module.open_worktree(folder, name=work_grove_branch, commit=start, root=grove)
 	return start, False
@@ -99,7 +95,7 @@ def _copy_missing(*, source: Path, target: Path) -> bool:
 def _local(folder: Path, *, path: str) -> Path:
 	target = folder / path
 	if not target.is_relative_to(folder) or ".." in target.parts:
-		raise PlantAWorkGroveError(f"Cannot copy outside {folder}: {path}")
+		raise RuntimeError(f"Cannot copy outside {folder}: {path}")
 	return target
 
 
@@ -123,7 +119,7 @@ def _stage_snapshot(*, source: Path, commit: str, stage: Path) -> tuple[list[str
 			continue
 		data = snapshot.read_bytes(path)
 		if data is None:
-			raise PlantAWorkGroveError(f"The snapshot lacks {path}")
+			raise RuntimeError(f"The snapshot lacks {path}")
 		target = _local(stage, path=path)
 		target.parent.mkdir(parents=True, exist_ok=True)
 		py_lib_py_module.write_closed(target, content=data)
@@ -214,16 +210,16 @@ def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
 		folder is None or folder != work_grove_py_module.work_grove_folder(name, root=root)
 		or version_control_branch_py_module.current_version_control_branch(root=folder) != work_grove_py_module.work_grove_branch(name)
 	):
-		raise PlantAWorkGroveError(f"Refresh from inside the `@Work Grove` named {name}.")
+		raise RuntimeError(f"Refresh from inside the `@Work Grove` named {name}.")
 	source = py_lib_py_module.primary_grove_folder(root=folder)
 	cache = artifact_history_py_module.snapshot_folder(root=folder)
 	_local(folder, path=cache.relative_to(folder).as_posix())
 	if not cache.exists():
-		raise PlantAWorkGroveError(
+		raise RuntimeError(
 			f"This `@Work Grove` has no snapshot at {cache}. Run plant_a_work_grove_py_script {name} again to take one."
 		)
 	if not (cache / _MARKER).is_file():
-		raise PlantAWorkGroveError(f"The snapshot at {cache} is incomplete.")
+		raise RuntimeError(f"The snapshot at {cache} is incomplete.")
 	before = artifact_history_py_module.snapshot(root=folder)
 	commit = version_control_py_module.current_commit(root=folder)
 	refreshed = []
@@ -277,24 +273,18 @@ def _dev_branch_ahead(grove: Path) -> int | None:
 
 def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 	began = time.monotonic()
-	try:
-		work_grove_branch = work_grove_py_module.trial_work_grove_branch(name) if trial else work_grove_py_module.work_grove_branch(name)
-		folder = work_grove_py_module.work_grove_folder(name, root=root)
-	except ValueError as exc:
-		raise PlantAWorkGroveError(str(exc)) from exc
+	work_grove_branch = work_grove_py_module.trial_work_grove_branch(name) if trial else work_grove_py_module.work_grove_branch(name)
+	folder = work_grove_py_module.work_grove_folder(name, root=root)
 	grove = py_lib_py_module.primary_grove_folder(root=root)
 	# A `@Trial Work Grove` takes what the `@Folder` it is planted from holds. Any other
 	# `@Work Grove` takes what the `@Staging Branch` holds, and what is
 	# `@Grove Version Control Standard - Left Undone by a Merge` from the `@Grove`.
 	source = version_control_worktree_py_module.worktree_root(root=root) if trial else grove
 	if source is None:
-		raise PlantAWorkGroveError("Could not find the source folder")
-	try:
-		start, resumed = _add_worktree(
-			grove=grove, folder=folder, work_grove_branch=work_grove_branch, source=source, trial=trial
-		)
-	except RuntimeError as exc:
-		raise PlantAWorkGroveError(str(exc)) from exc
+		raise RuntimeError("Could not find the source folder")
+	start, resumed = _add_worktree(
+		grove=grove, folder=folder, work_grove_branch=work_grove_branch, source=source, trial=trial
+	)
 
 	try:
 		_step(f"{name}: copying {_ENV_FILE} and each @Artifact")
@@ -305,11 +295,9 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		arrived = install_what_arrived_py_module.install_in_updated_grove(root=folder)
 		if not arrived["ok"]:
 			raise RuntimeError(arrived["reason"])
-	# RuntimeError covers `@Plant a Work Grove Py Module Wrapper - PlantAWorkGroveError`,
-	# a failed install, and a failed listing.
 	except (RuntimeError, OSError) as exc:
 		again = f"plant_a_work_grove_py_script {name}" + (" --trial" if trial else "")
-		raise PlantAWorkGroveError(
+		raise RuntimeError(
 			f"{exc}\nThe `@Work Grove` at {folder} is half planted; {again} again finishes it."
 		) from exc
 

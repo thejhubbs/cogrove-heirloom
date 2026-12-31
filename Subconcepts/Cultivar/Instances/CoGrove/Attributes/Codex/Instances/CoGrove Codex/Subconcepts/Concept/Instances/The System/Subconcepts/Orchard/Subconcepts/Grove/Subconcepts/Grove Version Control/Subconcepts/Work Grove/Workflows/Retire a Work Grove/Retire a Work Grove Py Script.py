@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
 			result = retire_a_work_grove_py_module.artifact_differences(args.name)
 		else:
 			result = retire_a_work_grove_py_module.retire(args.name, settled=args.settled)
-	except (RuntimeError, OSError) as exc:
+	except (ValueError, RuntimeError, OSError) as exc:
 		emit_error(str(exc))
 		return 1
 

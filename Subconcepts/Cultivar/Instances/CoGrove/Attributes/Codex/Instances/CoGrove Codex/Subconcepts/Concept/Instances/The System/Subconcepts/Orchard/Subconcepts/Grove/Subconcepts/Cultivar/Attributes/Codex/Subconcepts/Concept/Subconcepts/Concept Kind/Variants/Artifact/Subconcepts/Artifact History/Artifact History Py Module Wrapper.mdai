@@ -549,7 +549,7 @@ list[dict]
 
 ### Raises
 
-`ValueError` for a path that is not an `@Artifact`. `NotHere` in a `@Work Grove`.
+`ValueError` in a `@Work Grove`, and for a path that is not an `@Artifact`.
 
 ---
 
@@ -619,13 +619,7 @@ str
 
 ### Raises
 
-`ValueError` for a path that is not an `@Artifact`, a commit `@Artifact History` does not hold, or a path that commit does not hold. `NotHere` in a `@Work Grove`. `RuntimeError` when a `@Version Control` operation fails.
-
----
-
-## NotHere
-
-A `ValueError`: Only the `@Grove - Primary` can list the history or restore a version.
+`ValueError` in a `@Work Grove`, and for a path that is not an `@Artifact`, a commit `@Artifact History` does not hold, or a path that commit does not hold. `RuntimeError` when a `@Version Control` operation fails.
 
 ---
 

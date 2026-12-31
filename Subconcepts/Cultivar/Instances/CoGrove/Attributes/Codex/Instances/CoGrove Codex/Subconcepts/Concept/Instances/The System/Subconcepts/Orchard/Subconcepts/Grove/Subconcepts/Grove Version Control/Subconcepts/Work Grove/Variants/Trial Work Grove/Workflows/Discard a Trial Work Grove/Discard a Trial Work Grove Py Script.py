@@ -10,7 +10,7 @@ def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 	try:
 		result = discard_a_trial_work_grove_py_module.discard(args.name)
-	except (RuntimeError, OSError) as exc:
+	except (ValueError, RuntimeError, OSError) as exc:
 		emit_error(str(exc))
 		return 1
 

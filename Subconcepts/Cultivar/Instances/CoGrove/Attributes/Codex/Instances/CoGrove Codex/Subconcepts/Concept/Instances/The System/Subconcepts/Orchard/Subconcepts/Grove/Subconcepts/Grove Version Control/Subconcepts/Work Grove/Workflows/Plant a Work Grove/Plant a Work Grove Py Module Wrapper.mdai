@@ -82,11 +82,11 @@ dict
 
 ### Raises
 
-`plant` raises `PlantAWorkGroveError` before writing anything if `name` is invalid for a `@Work Grove`, the `@Grove - Primary` lacks the `@Staging Branch` needed for an ordinary `@Work Grove`, the expected `@Version Control Branch` exists without its `@Work Grove` or something else occupies the `@Folder`.
+`plant` raises `ValueError` if `name` is invalid for a `@Work Grove`. `plant` raises `RuntimeError` before writing anything if the `@Grove - Primary` lacks the `@Staging Branch` needed for an ordinary `@Work Grove`, the expected `@Version Control Branch` exists without its `@Work Grove` or something else occupies the `@Folder`.
 
-The launcher checks `py_entry.py` at the starting commit before opening a new `@Work Grove`. On a rerun it checks the current commit there. A missing or unrecognized entry raises `PlantAWorkGroveError` before copying settings.
+The launcher checks `py_entry.py` at the starting commit before opening a new `@Work Grove`. On a rerun it checks the current commit there. A missing or unrecognized entry raises `RuntimeError` before copying settings.
 
-`PlantAWorkGroveError` includes the error from any step that fails after the `@Work Grove` exists and explains how to finish by rerunning `plant`. What the `@Work Grove` still lacks comes back under `findings` without an exception.
+The `RuntimeError` of a step that fails after the `@Work Grove` exists includes the error of that step and explains how to finish by rerunning `plant`. What the `@Work Grove` still lacks comes back under `findings` without an exception.
 
 ---
 
@@ -141,10 +141,4 @@ dict
 
 ### Raises
 
-`PlantAWorkGroveError` outside the named `@Work Grove` or when its snapshot is incomplete. `ValueError` for an invalid name. `RuntimeError` or `OSError` when a read or write fails.
-
----
-
-## PlantAWorkGroveError
-
-`PlantAWorkGroveError` is a `RuntimeError`.
+`ValueError` for an invalid name. `RuntimeError` outside the named `@Work Grove` or when its snapshot is incomplete. `RuntimeError` or `OSError` when a read or write fails.

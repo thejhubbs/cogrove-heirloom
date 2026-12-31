@@ -323,7 +323,7 @@ def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch
 	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
 		artifact_history_py_module.snapshot()
 	assert not (grove / ".git" / "artifacts").exists()
-	with pytest.raises(artifact_history_py_module.NotHere):
+	with pytest.raises(ValueError, match="in the `@Grove - Primary` alone"):
 		artifact_history_py_module.log(_NOTE)
 
 

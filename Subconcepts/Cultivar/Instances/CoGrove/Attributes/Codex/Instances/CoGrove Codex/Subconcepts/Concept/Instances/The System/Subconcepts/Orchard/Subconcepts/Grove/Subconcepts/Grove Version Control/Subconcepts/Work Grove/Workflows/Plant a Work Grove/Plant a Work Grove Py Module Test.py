@@ -131,7 +131,7 @@ def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
 ) -> None:
 	with monkeypatch.context() as patch:
 		_install_fails(patch)
-		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted.*again finishes it"):
+		with pytest.raises(RuntimeError, match="half planted.*again finishes it"):
 			plant_a_work_grove_py_module.plant("alpha", root=grove)
 
 	work_grove = grove / ".worktrees/alpha"
@@ -151,7 +151,7 @@ def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
 
 def test_a_grove_with_no_staging_branch_is_refused_before_anything_is_written(grove: Path, steps: list) -> None:
 	_git("branch", "-m", "staging", "trunk", root=grove)
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="no `@Staging Branch`"):
+	with pytest.raises(RuntimeError, match="no `@Staging Branch`"):
 		plant_a_work_grove_py_module.plant("alpha", root=grove)
 	assert not (grove / ".worktrees").exists()
 	assert _git("branch", "--list", "work/*", root=grove) == ""
@@ -166,7 +166,7 @@ def test_an_older_staging_entry_stops_before_opening_a_work_grove(test_grove: Pa
 	version_control_branch_py_module.create_branch("staging", commit=older)
 	entry.write_bytes(current)
 	version_control_py_module.commit_paths([entry.name], message="Update dev alone")
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="staging.*py_entry.py") as stopped:
+	with pytest.raises(RuntimeError, match="staging.*py_entry.py") as stopped:
 		plant_a_work_grove_py_module.plant("alpha", root=test_grove)
 	assert str(test_grove) in str(stopped.value)
 	assert not (test_grove / ".worktrees").exists()
@@ -175,13 +175,13 @@ def test_an_older_staging_entry_stops_before_opening_a_work_grove(test_grove: Pa
 
 
 def test_what_is_in_the_way_is_refused(grove: Path, steps: list) -> None:
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="not a `@Work Grove` name"):
+	with pytest.raises(ValueError, match="not a `@Work Grove` name"):
 		plant_a_work_grove_py_module.plant("Not A Slug", root=grove)
 	_git("branch", "work/taken", "staging", root=grove)
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="already exists"):
+	with pytest.raises(RuntimeError, match="already exists"):
 		plant_a_work_grove_py_module.plant("taken", root=grove)
 	(grove / ".worktrees/busy").mkdir(parents=True)
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="in the way"):
+	with pytest.raises(RuntimeError, match="in the way"):
 		plant_a_work_grove_py_module.plant("busy", root=grove)
 	assert steps == []
 
@@ -281,7 +281,7 @@ def test_a_refresh_respects_edits_on_both_sides_and_only_uses_committed_files(gr
 	assert not (work / gone).exists()
 	assert (grove / card).read_text() == "primary draft"
 	assert artifact_history_py_module.snapshot(root=work).read_text(note) == "updated"
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="inside"):
+	with pytest.raises(RuntimeError, match="inside"):
 		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=grove)
 
 
@@ -356,7 +356,7 @@ def test_a_rerun_finishes_a_half_planted_trial_where_it_started(
 	started = _git("rev-parse", "dev", root=grove)
 	with monkeypatch.context() as patch:
 		_install_fails(patch)
-		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted.*alpha --trial again finishes it"):
+		with pytest.raises(RuntimeError, match="half planted.*alpha --trial again finishes it"):
 			plant_a_work_grove_py_module.plant("alpha", trial=True, root=grove)
 
 	_write(grove / f"{_KEPT}/Later.mdai", text="# Later\n")
@@ -383,9 +383,9 @@ def test_a_name_holds_one_kind_of_work_grove(grove: Path, steps: list) -> None:
 	plant_a_work_grove_py_module.plant("beta", trial=True, root=grove)
 	steps.clear()
 
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="another `@Version Control Branch` than trial/alpha"):
+	with pytest.raises(RuntimeError, match="another `@Version Control Branch` than trial/alpha"):
 		plant_a_work_grove_py_module.plant("alpha", trial=True, root=grove)
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="another `@Version Control Branch` than work/beta"):
+	with pytest.raises(RuntimeError, match="another `@Version Control Branch` than work/beta"):
 		plant_a_work_grove_py_module.plant("beta", root=grove)
 	assert steps == []
 
@@ -393,7 +393,7 @@ def test_a_name_holds_one_kind_of_work_grove(grove: Path, steps: list) -> None:
 def test_a_rerun_reports_what_the_first_run_left_behind(grove: Path, steps: list, monkeypatch) -> None:
 	with monkeypatch.context() as patch:
 		_install_fails(patch)
-		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted"):
+		with pytest.raises(RuntimeError, match="half planted"):
 			plant_a_work_grove_py_module.plant("alpha", root=grove)
 	# A later private commit adds nothing to the account of the first run.
 	_write(grove / f"{_FRESH}/Artifacts/Later/Later.mdai", text="# Later\n")
@@ -465,7 +465,7 @@ def test_a_work_grove_without_a_snapshot_says_so_until_a_rerun_takes_one(grove: 
 
 	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
 		artifact_history_py_module.snapshot(root=work)
-	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="no snapshot"):
+	with pytest.raises(RuntimeError, match="no snapshot"):
 		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
 
 	_write(grove / note, text="committed since")

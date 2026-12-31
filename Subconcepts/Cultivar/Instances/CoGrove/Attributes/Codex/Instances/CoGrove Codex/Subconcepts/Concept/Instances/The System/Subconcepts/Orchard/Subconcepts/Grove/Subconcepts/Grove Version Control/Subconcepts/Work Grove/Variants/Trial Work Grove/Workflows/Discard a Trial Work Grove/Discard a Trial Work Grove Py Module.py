@@ -6,10 +6,6 @@ import version_control_worktree_py_module
 import work_grove_py_module
 
 
-class DiscardATrialWorkGroveError(RuntimeError):
-	pass
-
-
 def _left_over(base: dict, *, folder: Path, trial_work_grove_branch_deleted: str | None) -> dict:
 	return py_lib_py_module.refused(
 		base,
@@ -28,21 +24,15 @@ def _delete_trial_work_grove_branch(name: str, *, grove: Path) -> str | None:
 	commit = version_control_branch_py_module.branch_commit(name, root=grove)
 	if commit is None:
 		return None
-	try:
-		version_control_branch_py_module.delete_branch(name, expected=commit, root=grove)
-	except RuntimeError as exc:
-		raise DiscardATrialWorkGroveError(str(exc)) from exc
+	version_control_branch_py_module.delete_branch(name, expected=commit, root=grove)
 	return commit
 
 
 def discard(name: str, *, root: Path | None = None) -> dict:
-	try:
-		trial_work_grove_branch = work_grove_py_module.trial_work_grove_branch(name)
-		folder = work_grove_py_module.work_grove_folder(name, root=root)
-		grove = py_lib_py_module.primary_grove_folder(root=root)
-		registered = version_control_worktree_py_module.registered_worktrees(root=grove)
-	except (ValueError, RuntimeError) as exc:
-		raise DiscardATrialWorkGroveError(str(exc)) from exc
+	trial_work_grove_branch = work_grove_py_module.trial_work_grove_branch(name)
+	folder = work_grove_py_module.work_grove_folder(name, root=root)
+	grove = py_lib_py_module.primary_grove_folder(root=root)
+	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	base = {"name": name, "trial_work_grove_branch": trial_work_grove_branch, "work_grove": str(folder), "primary_grove_folder": str(grove)}
 	if work_grove_py_module.runs_inside(folder, root=root):
 		return py_lib_py_module.refused(
@@ -56,13 +46,13 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != trial_work_grove_branch:
-		raise DiscardATrialWorkGroveError(
+		raise RuntimeError(
 			f"{folder} is a `@Work Grove` on {registered[folder].version_control_branch or 'no `@Version Control Branch`'}, which is no trial; it is left alone"
 		)
 	if not is_registered and version_control_branch_py_module.branch_commit(trial_work_grove_branch, root=grove) is None:
 		if folder.exists():
 			return _left_over(base, folder=folder, trial_work_grove_branch_deleted=None)
-		raise DiscardATrialWorkGroveError(
+		raise RuntimeError(
 			f"there is no `@Trial Work Grove` named {name}: no folder at {folder} and no {trial_work_grove_branch}"
 		)
 

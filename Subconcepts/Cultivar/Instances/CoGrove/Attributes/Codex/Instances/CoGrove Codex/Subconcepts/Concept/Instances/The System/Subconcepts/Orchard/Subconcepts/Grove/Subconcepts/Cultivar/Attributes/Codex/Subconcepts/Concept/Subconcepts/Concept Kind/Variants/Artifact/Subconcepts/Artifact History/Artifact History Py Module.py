@@ -14,10 +14,6 @@ import version_control_py_module
 _HISTORY_FOLDER = "artifacts"
 
 
-class NotHere(ValueError):
-	pass
-
-
 class NoSnapshot(RuntimeError):
 	pass
 
@@ -404,7 +400,7 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 
 def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory:
 	if py_lib_py_module.is_work_grove(root=root):
-		raise NotHere(
+		raise ValueError(
 			"`@Artifact History` is kept in the `@Grove - Primary` alone; "
 			"run this from there"
 		)
