@@ -117,7 +117,7 @@ def _advisory_findings(report: dict, *, lock_text: str) -> list[_Finding]:
 	lines = _lock_lines(lock_text)
 	findings: list[_Finding] = []
 	for dependency in report.get("dependencies", []):
-		line = lines.get(_normalized(dependency["name"]))
+		line = lines.get(py_py_module.distribution_name(dependency["name"]))
 		for vuln in dependency.get("vulns", []):
 			fixed = ", ".join(vuln.get("fix_versions") or []) or "no fixed release"
 			findings.append(
@@ -132,17 +132,12 @@ def _advisory_findings(report: dict, *, lock_text: str) -> list[_Finding]:
 	return findings
 
 
-def _normalized(name: str) -> str:
-	# Package names compare as PEP 503 writes them, which is how pip-audit gives them.
-	return re.sub(r"[-_.]+", "-", name).lower()
-
-
 def _lock_lines(lock_text: str) -> dict[str, int]:
 	lines: dict[str, int] = {}
 	for number, line in enumerate(lock_text.splitlines(), start=1):
 		name = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*==", line)
 		if name:
-			lines[_normalized(name.group(1))] = number
+			lines[py_py_module.distribution_name(name.group(1))] = number
 	return lines
 
 

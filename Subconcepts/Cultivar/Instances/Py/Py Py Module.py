@@ -60,7 +60,7 @@ def _declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
 	)
 
 
-def _normalize_pip_name(name: str) -> str:
+def distribution_name(name: str) -> str:
 	return re.sub(r"[-_.]+", "-", name).lower()
 
 
@@ -99,7 +99,7 @@ def _requirement_tokens(declarations: list[dependency_py_module.Requirement]) ->
 
 
 def _add_specifier(specifiers: dict[str, list[str]], *, name: str, specifier: str) -> None:
-	bucket = specifiers.setdefault(_normalize_pip_name(name), [])
+	bucket = specifiers.setdefault(distribution_name(name), [])
 	if specifier and specifier not in bucket:
 		bucket.append(specifier)
 
@@ -130,7 +130,7 @@ def _python_pins(text: str, *, declarations: list[dependency_py_module.Requireme
 			f"{_LOCKFILE_NAME} does not match the declarations. Required here: {_describe_declarations(declarations)}"
 		)
 	pins = _pinned_versions(text)
-	missing = {_normalize_pip_name(item.name) for item in declarations} - pins.keys()
+	missing = {distribution_name(item.name) for item in declarations} - pins.keys()
 	if missing:
 		raise DependencyError(
 			f"{_LOCKFILE_NAME} holds no version of {', '.join(sorted(missing))}. Required here: {_describe_declarations(declarations)}"
@@ -154,7 +154,7 @@ def _pinned_versions(text: str) -> dict[str, str]:
 			rf"{_PIP_VERSION}(?:\+[\w.-]+)?", version, re.IGNORECASE
 		):
 			raise DependencyError(f"{_LOCKFILE_NAME} needs one exact version per line, found {line!r}")
-		key = _normalize_pip_name(name)
+		key = distribution_name(name)
 		if key in pins:
 			raise DependencyError(f"{_LOCKFILE_NAME} names {name} twice")
 		pins[key] = version
@@ -310,7 +310,7 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 	if result.returncode:
 		raise DependencyError((result.stderr or f"{python} exited {result.returncode}").strip())
 	return {
-		_normalize_pip_name(name): version
+		distribution_name(name): version
 		for name, version in json.loads(result.stdout).items()
 	}
 
@@ -318,7 +318,7 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[dependency_py_module.Requirement]) -> str | None:
 	if reason := _venv_problem(root):
 		required = ", ".join(
-			f"{item.name}=={pins[_normalize_pip_name(item.name)]} ({item.path})" for item in declarations
+			f"{item.name}=={pins[distribution_name(item.name)]} ({item.path})" for item in declarations
 		)
 		return f"{reason}. Required here: {required}" if required else reason
 	python = py_entry.venv_python(root)
@@ -335,7 +335,7 @@ def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[depe
 			problem = f"installed at {present[name]}, locked at {pins[name]}"
 		else:
 			continue
-		files = [item.path for item in declarations if _normalize_pip_name(item.name) == name]
+		files = [item.path for item in declarations if distribution_name(item.name) == name]
 		problems.append(f"{name} {problem}" + (f" ({', '.join(dict.fromkeys(files))})" if files else ""))
 	if problems:
 		return ", ".join(problems)
