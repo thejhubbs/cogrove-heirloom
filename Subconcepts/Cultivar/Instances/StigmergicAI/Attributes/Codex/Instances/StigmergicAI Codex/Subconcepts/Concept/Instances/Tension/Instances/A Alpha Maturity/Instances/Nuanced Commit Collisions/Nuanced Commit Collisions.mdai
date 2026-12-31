@@ -148,6 +148,8 @@ At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a He
 
 At `89adf11a` the checks passed until we committed the link. Deleting it on disk left them unable to start until we committed the deletion. We found no tracked symbolic link in the release. At `00f54bcf`, `@The User` left the rule open until we need one.
 
+`@Quality Gate Py Module` now reads each file as the commit holds it. A committed link reaches the checks as a file that holds the path of its target. Which links are allowed is still open.
+
 ### 6b. Two Writers for the Editor Map
 
 At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_probe_py_script --on-disk --refresh-ts-paths` put the new path in `.cache/tsconfig.paths.json`. Before commit, `@Install Dependencies` put back the missing old path. Refreshing again restored the new path. We checked the map outside the editor.

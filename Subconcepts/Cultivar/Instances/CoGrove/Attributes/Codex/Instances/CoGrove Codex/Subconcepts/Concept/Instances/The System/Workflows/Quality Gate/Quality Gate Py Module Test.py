@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
+import py_bootstrap
+
 import artifact_history_py_module
 import dependency_py_module
 import mdai_linter_py_module
@@ -286,6 +288,22 @@ def test_each_check_keeps_the_same_versions_after_another_commit(
 	for payload in (older, newer):
 		cached = results_folder / payload["commit"] / payload["artifact_commit"] / "fast.json"
 		assert json.loads(cached.read_bytes()) == payload
+
+
+# `pycli` runs the gate from a copy of the commit that holds no links. To `@Git` a link is
+# a file that holds the path of its target.
+def test_a_committed_link_reaches_the_checks(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	(test_grove / "latest.md").symlink_to("README.md")
+	commit = version_control_py_module.commit_paths(["latest.md"], message="Point to the newest page")
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", commit)
+	read: list[str] = []
+
+	def check(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
+		read.append((files.root / "latest.md").read_text())
+		return []
+
+	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="read", tier="fast", run=check))})
+	assert quality_gate_py_module.run(tier="fast")["ok"] and read == ["README.md"]
 
 
 def test_a_missing_work_snapshot_cannot_give_a_clean_verdict(

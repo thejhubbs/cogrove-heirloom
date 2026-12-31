@@ -21,7 +21,6 @@ import dependency_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import system_probe_py_module
-import version_control_py_module
 
 
 _TIERS = ("fast", "full")
@@ -78,11 +77,7 @@ def checked_files() -> Iterator[CheckedFiles]:
 			if data is None:
 				raise RuntimeError(f"Cannot read committed {path}")
 			private[path] = data
-		if py_bootstrap.CALL_COMMIT == source.commit and py_bootstrap.CODE_FOLDER != source.root:
-			shared = {path: (py_bootstrap.CODE_FOLDER / path).read_bytes() for path in source.paths}
-		else:
-			shared = version_control_py_module.files_at(commit=source.commit, root=source.root)
-		shared = {path: data for path, data in shared.items() if not py_lib_py_module.is_artifact_path(path)}
+		shared = {path: data for path, data in source.read_all().items() if not py_lib_py_module.is_artifact_path(path)}
 		# A tool may write a map or a cache. Keep that and the private files
 		# out of the folder Python is still importing from.
 		with TemporaryDirectory(prefix="quality-gate-") as folder:
