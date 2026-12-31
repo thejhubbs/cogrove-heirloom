@@ -20,7 +20,7 @@ The `name` stays the same across releases, so a caller can tell a new finding fr
 
 ## Repair
 
-What an install would change for one `## Need`. `shared()` names the shared files it would write. `stage()` gets the replacement ready while the current installation stays in use. `apply(undo)` makes the change, enters on the `ExitStack` whatever must be put back if a later repair fails and names what it replaced. Set `changes_packages` when the change needs the installed packages to itself. A repair with nothing to do keeps every default.
+What an install would change for one `## Need`. `shared()` names the shared files it would write. `stage()` gets the replacement ready while the current installation stays in use. `apply(undo)` makes the change, enters on the `ExitStack` whatever must be put back if the install fails later and names what it replaced. Set `changes_packages` when the change needs the installed packages to itself. A repair with nothing to do keeps every default.
 
 ---
 

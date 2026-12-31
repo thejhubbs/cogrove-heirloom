@@ -20,7 +20,7 @@ Resolution leaves the working installation alone. A saved declaration that reach
 
 The installer reads every need and prepares its repair before it changes anything. If any of that fails, the installer reports every failure together and stops. A section that reaches no provider counts as a failure, since a lost ignore rule could put a private path into shared history.
 
-An install also stops where a repair would replace a saved or staged change to a shared file. The installer looks at those files again once the packages are ready and the running calls have finished, since a draft can arrive while it waits.
+An install also stops where a repair would replace a saved or staged change to a shared file. The installer looks at those files again once the packages are ready and the running calls have finished, since a draft can arrive while it waits. When a commit with other versions arrives during the install, the previous packages stay in place, and the next install takes those versions.
 
 ---
 

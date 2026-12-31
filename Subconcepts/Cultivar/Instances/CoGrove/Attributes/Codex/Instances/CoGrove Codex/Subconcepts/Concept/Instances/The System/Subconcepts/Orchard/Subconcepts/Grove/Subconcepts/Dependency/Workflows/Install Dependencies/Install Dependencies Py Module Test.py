@@ -112,7 +112,7 @@ def test_an_install_protects_a_draft_then_writes_both_ignore_files(library: Path
 	assert installer.install(library)["changed"] == []
 
 
-# But the author saves the draft while npm is fetching the packages.
+# But the author saves the draft while the install waits for its turn.
 def test_a_draft_saved_during_the_install_is_also_protected(
 	library: Path, monkeypatch: pytest.MonkeyPatch, python_in_step,
 ) -> None:
@@ -122,16 +122,57 @@ def test_a_draft_saved_during_the_install_is_also_protected(
 		_write(library, files=_ignore_files(library)), message="Keep the exclusions", root=library,
 	)
 	ignored = library / ".gitignore"
-	run_npm = ts._run_npm
+	changing_packages = dependency_py_module.changing_packages
 
-	def fetch(folder: Path, *, args: list[str]) -> None:
+	def wait(root: Path):
 		ignored.write_text("# Draft\n")
-		run_npm(folder, args=args)
+		return changing_packages(root)
 
-	monkeypatch.setattr(ts, "_run_npm", fetch)
+	monkeypatch.setattr(dependency_py_module, "changing_packages", wait)
 	with pytest.raises(DependencyError, match=r"Writing \.gitignore would replace"):
 		installer.install(library)
 	assert ignored.read_text() == "# Draft\n" and not (library / "node_modules").exists()
+
+
+# But the author commits the next version while the install waits for its turn.
+def test_an_install_never_puts_an_earlier_version_over_a_new_commit(
+	library: Path, monkeypatch: pytest.MonkeyPatch, python_in_step,
+) -> None:
+	_ask(library, file="Reader", npm_packages={"vitest": "^5.0.3"})
+	_keep(library)
+	changing_packages = dependency_py_module.changing_packages
+
+	def wait(root: Path):
+		_ask(library, file="Reader", npm_packages={"vitest": "^5.1.0"})
+		version_control_py_module.commit_paths(_choices(library), message="Choose the next version", root=library)
+		return changing_packages(root)
+
+	with monkeypatch.context() as patch, pytest.raises(DependencyError, match=r"changed package-lock\.json, package\.json during"):
+		patch.setattr(dependency_py_module, "changing_packages", wait)
+		installer.install(library)
+	assert not (library / "node_modules").exists() and not (library / ".venv/bin/pycli_launcher.py").exists()
+	assert "node_modules" in installer.install(library)["changed"]
+	assert (library / "node_modules/installed").read_text() == _package_json(library)
+
+
+# But the author commits the next version while pip fetches the one before it.
+def test_a_commit_during_the_fetch_leaves_the_previous_environment(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
+	_keep(library)
+	held = library / ".venv/bin/previous"
+	held.write_text("still here\n")
+
+	def fetch(root: Path, **_: object) -> None:
+		(root / ".venv/bin").mkdir(parents=True)
+		lock = root / "requirements.lock"
+		lock.write_text(lock.read_text().replace("croniter==1.0", "croniter==1.1"))
+		version_control_py_module.commit_paths([lock.name], message="Choose the next version", root=root)
+
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: "stale")
+	monkeypatch.setattr(python, "_install_python", fetch)
+	with pytest.raises(DependencyError, match=r"changed requirements\.lock during"):
+		installer.install(library)
+	assert held.read_text() == "still here\n"
 
 
 # But one of the two ignore files is a link to something private.

@@ -35,11 +35,21 @@ def _check_shared_files(
 		_protect_drafts(source, names=changes)
 
 
+def _check_versions(source: py_lib_py_module.CommittedFiles, *, files: set[str]) -> None:
+	head = version_control_py_module.current_commit(root=source.root)
+	newer = files.intersection(version_control_py_module.changed_paths(old=source.commit, new=head, root=source.root))
+	if newer:
+		raise DependencyError(f"A commit changed {', '.join(sorted(newer))} during this install. Run it again.")
+
+
 def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[str]:
 	repairs = []
 	problems = []
+	versions: set[str] = set()
 	with heading_hook_py_module.one_scan():
 		for need in dependency_py_module.needs(source):
+			if need.packages is not None:
+				versions.update(need.packages.files)
 			try:
 				repairs.append(need.prepare(need.read(), folder))
 			except Exception as exc:
@@ -52,9 +62,13 @@ def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[s
 	with ExitStack() as undo:
 		if any(repair.changes_packages for repair in repairs):
 			undo.enter_context(dependency_py_module.changing_packages(source.root))
-		# A draft can arrive while preparing a replacement or waiting for other users.
+		# A commit or a draft can arrive while preparing a replacement or waiting for other users.
+		_check_versions(source, files=versions)
 		_check_shared_files(repairs, source=source)
-		return [name for repair in repairs for name in repair.apply(undo)]
+		changed = [name for repair in repairs for name in repair.apply(undo)]
+		# pip fetches while it is applied, which gives a commit time to arrive as well.
+		_check_versions(source, files=versions)
+		return changed
 
 
 def install(root: Path | None = None) -> dict:
