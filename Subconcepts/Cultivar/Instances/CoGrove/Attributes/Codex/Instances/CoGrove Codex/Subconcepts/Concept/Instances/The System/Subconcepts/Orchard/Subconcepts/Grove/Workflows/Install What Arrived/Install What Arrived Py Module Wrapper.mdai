@@ -334,9 +334,9 @@ str | None
 
 ## install_after_merge
 
-Install what an update brought in. If an earlier update was left unfinished under `@Install What Arrived - After an Update Was Cut Off`, the result becomes `brought_in` and says what arrived since the noted commit, even when this update itself was `current`.
+Install what an update brought in. If an earlier update was left unfinished under `@Install What Arrived - After an Update Was Cut Off`, every result except `merge_open` says what arrives since the noted commit, and `current` becomes `brought_in`.
 
-When `status` is `brought_in`, pass the result through `## install_in_updated_grove`. Return any other result as it is.
+When `status` is `brought_in`, pass the result through `## install_in_updated_grove`. Return any other result without installing.
 
 ### Use
 

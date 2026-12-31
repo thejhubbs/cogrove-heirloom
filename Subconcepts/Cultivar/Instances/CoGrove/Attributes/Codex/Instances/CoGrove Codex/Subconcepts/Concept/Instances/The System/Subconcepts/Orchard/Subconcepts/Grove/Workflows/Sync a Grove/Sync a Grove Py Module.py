@@ -69,8 +69,8 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	root, base, address = found
 	head, commit = base["head"], version_control_remote_py_module.source_commit(address, root=root)
 	# A sync that was cut off never said what it brought in, so the next one does.
-	taken = install_what_arrived_py_module.unfinished_since(until=head, root=root) or head
-	arriving = grove_version_control_py_module.arriving(commit, head=taken, root=root)
+	was = install_what_arrived_py_module.unfinished_since(until=head, root=root) or head
+	arriving = grove_version_control_py_module.arriving(commit, head=was, root=root)
 	base, since = {**base, "commit": commit}, arriving["since"]
 	if since is None:
 		return _no_shared_history(base)

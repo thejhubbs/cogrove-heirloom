@@ -215,14 +215,11 @@ def unfinished_since(*, until: str, root: Path | None = None) -> str | None:
 
 
 def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
-	if result["status"] not in ("current", "brought_in"):
-		return result
 	# Asked of the commit the folder held before this update.
-	since = unfinished_since(until=result.get("was", result["head"]), root=root)
-	if since is not None:
+	was = unfinished_since(until=result.get("was", result["head"]), root=root)
+	if was is not None and result["status"] != "merge_open":
 		# The update that was cut off never said what it brought in.
-		arriving = grove_version_control_py_module.arriving(result["commit"], head=since, root=root)
-		result = grove_version_control_py_module.brought_in({**result, **arriving}, old_head=since, root=root)
-	if result["status"] == "current":
-		return result
-	return install_in_updated_grove(result, root=root)
+		result = {**result, **grove_version_control_py_module.arriving(result["commit"], head=was, root=root)}
+		if result["status"] in ("current", "brought_in"):
+			result = grove_version_control_py_module.brought_in(result, old_head=was, root=root)
+	return install_in_updated_grove(result, root=root) if result["status"] == "brought_in" else result

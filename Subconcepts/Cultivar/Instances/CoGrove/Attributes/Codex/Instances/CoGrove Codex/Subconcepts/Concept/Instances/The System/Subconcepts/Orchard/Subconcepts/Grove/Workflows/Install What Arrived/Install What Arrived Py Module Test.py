@@ -350,6 +350,25 @@ def test_an_update_that_brings_more_says_what_the_one_cut_off_brought_as_well(ba
 	assert (result["was"], result["files"], _titles(result)) == (installed, 2, ["Deliver spelt", "Deliver rye"])
 
 
+# The spelt would land on the baker's own bread, so this update stops before it brings anything in.
+def test_an_update_that_stops_says_what_the_one_cut_off_brought_as_well(bakery: _Grove, test_grove: Path) -> None:
+	installed = version_control_py_module.current_commit()
+	install_what_arrived_py_module.install_what_arrived()
+	_deliver(test_grove, bread="rye")
+	head = version_control_py_module.current_commit()
+	_deliver(test_grove, bread="spelt")
+	spelt = version_control_py_module.current_commit()
+	_git("reset", "-q", "--hard", head, root=test_grove)
+	bakery.ran.clear()
+	stopped = {**_update("conflict"), **grove_version_control_py_module.arriving(spelt, head=head)}
+	assert _titles(stopped) == ["Deliver spelt"]
+	result = install_what_arrived_py_module.install_after_merge(stopped)
+	assert (result["status"], result["since"], _titles(result)) == ("conflict", installed, ["Deliver spelt", "Deliver rye"])
+	# A merge somebody left open keeps this update from looking at anything.
+	assert install_what_arrived_py_module.install_after_merge(_update("merge_open")) == _update("merge_open")
+	assert bakery.ran == []
+
+
 # The bakery last installed on another branch, which holds the rye already. This
 # branch gets the rye only now.
 def test_on_another_branch_the_account_starts_where_the_two_parted(bakery: _Grove, test_grove: Path) -> None:
@@ -424,7 +443,7 @@ def test_without_a_noted_commit_nothing_is_left_to_finish(bakery: _Grove, test_g
 # What an update reports before anything is installed.
 def _update(status: str) -> dict:
 	head = version_control_py_module.current_commit()
-	return {"ok": status != "conflict", "status": status, "head": head, "commit": head}
+	return {"ok": status in ("current", "brought_in"), "status": status, "head": head, "commit": head}
 
 
 def _titles(result: dict) -> list[str]:
