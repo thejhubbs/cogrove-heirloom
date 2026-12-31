@@ -484,18 +484,27 @@ def test_a_merge_another_opened_is_never_taken_for_its_own(
 	assert _head(grove) == head
 
 
+# Git refuses the commit, or somebody stops the run once git has opened the merge.
+@pytest.mark.parametrize(("step", "cause", "said"), [
+	("finish_merge", RuntimeError, "boom. The merge it had opened was aborted"),
+	("finish_merge", KeyboardInterrupt, "boom"),
+	("begin_merge", KeyboardInterrupt, "boom"),
+])
 def test_a_run_that_raises_aborts_the_merge_it_opened(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
+	grove: Path, monkeypatch: pytest.MonkeyPatch, step: str, cause: type[BaseException], said: str,
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
 	head = _head(grove)
+	begin_merge = version_control_merge_py_module.begin_merge
 
-	def fails(base: dict, **_: object) -> dict:
-		raise RuntimeError("git commit failed: boom")
+	def fails(*args: object, **named: object) -> None:
+		if step == "begin_merge":
+			begin_merge(*args, **named)
+		raise cause("boom")
 
-	monkeypatch.setattr(grove_version_control_py_module, "_conclude", fails)
-	with pytest.raises(RuntimeError, match="boom. The merge it had opened was aborted"):
+	monkeypatch.setattr(version_control_merge_py_module, step, fails)
+	with pytest.raises(cause, match=said):
 		bring_staging_in_py_module.bring_staging_in()
 	assert not version_control_py_module.merge_in_progress()
 	assert _head(grove) == head

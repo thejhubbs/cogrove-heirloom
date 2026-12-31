@@ -301,20 +301,23 @@ def merge_in(
 	if conflicts and not open_merge:
 		return _merge_conflict(base, label=label, conflicts=conflicts)
 
-	version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
 	try:
-		return _settle(
-			base,
-			label=label,
-			old_head=head,
-			open_merge=open_merge,
-			root=root,
-		)
-	except BaseException as exc:
-		aborted = _abort_own(old_head=head, incoming=commit, root=root)
-		if not isinstance(exc, Exception):
-			raise
-		raise RuntimeError(f"{py_lib_py_module.said(exc)}. {aborted}") from exc
+		version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
+		try:
+			return _settle(
+				base,
+				label=label,
+				old_head=head,
+				open_merge=open_merge,
+				root=root,
+			)
+		except Exception as exc:
+			aborted = _abort_own(old_head=head, incoming=commit, root=root)
+			raise RuntimeError(f"{py_lib_py_module.said(exc)}. {aborted}") from exc
+	except KeyboardInterrupt:
+		# A stop waits for `git`, so the merge can be open before `begin_merge` returns.
+		_abort_own(old_head=head, incoming=commit, root=root)
+		raise
 
 
 def conclude_merge_in(

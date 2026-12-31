@@ -60,7 +60,7 @@ The locked versions are installed and no others. If a locked version can no long
 
 Each `@Grove` keeps its Python packages in a `.venv` of its own, made with the Python of the `@Machine`. The first install needs the part of Python that makes an environment, which an `@Operating System` can ship as a separate `@Command - Package`.
 
-An environment is built again when it was made in another folder, when its Python will not start or when its packages differ from the `## Lockfile`. The programs in `.venv` hold its full path, so the new environment is built where it will stay. The previous environment is set aside meanwhile and comes back if the install fails.
+An environment is built again when it was made in another folder, when its Python will not start or when its packages differ from the `## Lockfile`. The programs in `.venv` hold its full path, so the new environment is built where it will stay. The previous environment is set aside meanwhile and comes back if the install fails or is stopped.
 
 Beside its Python, `.venv` holds the `@Py CLI` launcher of the commit. A `@Py CLI - Command` can then start long after the call that set it up is gone, as `@Py CLI - Starting a New Call` describes.
 

@@ -1,4 +1,8 @@
+import os
+import signal
 import subprocess
+import sys
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -25,6 +29,38 @@ def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: P
 	assert git_py_module.run("rev-parse", "nowhere").returncode != 0
 	with pytest.raises(RuntimeError, match="git rev-parse failed"):
 		git_py_module.read("rev-parse", "nowhere")
+
+
+_KEEPS_A_LETTER = """
+import sys
+from pathlib import Path
+import py_bootstrap
+import git_py_module
+from py_lib_py_module import run_main
+
+def main():
+	git_py_module.run("hash-object", "-w", "--", "letter", seconds=SECONDS, root=Path.cwd())
+
+sys.exit(run_main(main))
+"""
+
+
+# Git is taking in a letter when somebody stops the call. The launcher passes the stop on to git
+# as well. Only an exchange with a remote has a time limit.
+@pytest.mark.skipif(os.name != "posix", reason="A stop can be held back on Unix")
+@pytest.mark.parametrize(("seconds", "kept"), [("None", True), ("60", False)])
+def test_a_stop_waits_for_git_but_not_for_a_remote(grove: Path, seconds: str, kept: bool) -> None:
+	os.mkfifo(grove / "letter")
+	with subprocess.Popen(
+		[sys.executable, "-c", _KEEPS_A_LETTER.replace("SECONDS", seconds)], cwd=grove, start_new_session=True,
+		env={**os.environ, "PYTHONPATH": str(py_bootstrap.CODE_FOLDER)}, stderr=subprocess.DEVNULL,
+	) as call:
+		with suppress(BrokenPipeError), (grove / "letter").open("w") as letter:
+			os.killpg(call.pid, signal.SIGTERM)
+			letter.write("Dear reader")
+		assert call.wait(timeout=20)
+	name = subprocess.run(["git", "hash-object", "--stdin"], input="Dear reader", capture_output=True, text=True).stdout.strip()
+	assert (git_py_module.run("cat-file", "-e", name).returncode == 0) is kept
 
 
 # A caller that ran git itself would have to change if another system took its place.

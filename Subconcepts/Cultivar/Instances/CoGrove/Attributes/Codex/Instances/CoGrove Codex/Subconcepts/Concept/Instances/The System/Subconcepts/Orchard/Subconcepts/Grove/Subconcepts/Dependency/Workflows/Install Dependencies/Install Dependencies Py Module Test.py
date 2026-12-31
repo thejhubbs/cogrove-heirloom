@@ -237,20 +237,20 @@ def test_a_failed_install_restores_the_previous_environment(library: Path, monke
 	assert lock.read_bytes() == chosen and held.read_text() == "still here\n"
 
 
-# But the new environment is ready when the npm packages cannot take their place.
-def test_a_later_failure_also_restores_the_previous_environment(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+# But the install is stopped once the new environment is ready.
+def test_a_stopped_install_also_restores_the_previous_environment(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	_ask(library, file="Press", npm_packages={"vitest": "^5.0.3"})
 	_keep(library)
 	held = library / ".venv/bin/previous"
 	held.write_text("still here\n")
 
-	def refuse(path: Path, *, folder: Path) -> None:
-		raise DependencyError(f"cannot move {path.name}")
+	def stop(path: Path, *, folder: Path) -> None:
+		raise KeyboardInterrupt
 
 	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: "stale")
 	monkeypatch.setattr(python, "_install_python", lambda root, **kwargs: (root / ".venv/bin").mkdir(parents=True))
-	monkeypatch.setattr(ts, "replacing", refuse)
-	with pytest.raises(DependencyError, match="cannot move node_modules"):
+	monkeypatch.setattr(ts, "replacing", stop)
+	with pytest.raises(KeyboardInterrupt):
 		installer.install(library)
 	assert held.read_text() == "still here\n"
 

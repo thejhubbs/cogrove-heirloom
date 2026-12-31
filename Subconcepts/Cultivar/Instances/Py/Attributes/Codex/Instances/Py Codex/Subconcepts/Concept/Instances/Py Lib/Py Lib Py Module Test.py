@@ -1,4 +1,5 @@
 import os
+import signal
 import stat
 import subprocess
 import sys
@@ -273,6 +274,45 @@ def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch:
 )
 def test_what_an_exception_said(exc: Exception, said: str) -> None:
 	assert py_lib_py_module.said(exc) == said
+
+
+_BAKING = """
+import sys, time
+from pathlib import Path
+import py_bootstrap
+from py_lib_py_module import run_main
+
+def main():
+	dough = Path("dough")
+	dough.touch()
+	try:
+		print("baking", flush=True)
+		time.sleep(60)
+	except KeyboardInterrupt:
+		print("clearing", flush=True)
+		time.sleep(0.2)
+		dough.unlink()
+		raise
+
+sys.exit(run_main(main))
+"""
+
+
+# The dough is out when the baker is called away. A shutdown reaches a call
+# directly and through its launcher, and the second signal finds it clearing.
+@pytest.mark.skipif(os.name != "posix", reason="These signals exist on Unix")
+@pytest.mark.parametrize("name", ["SIGTERM", "SIGHUP"])
+def test_a_stopped_call_undoes_what_is_underway(tmp_path: Path, name: str) -> None:
+	(tmp_path / "bake.py").write_text(_BAKING, encoding="utf-8")
+	with subprocess.Popen(
+		[sys.executable, "bake.py"], cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(py_bootstrap.CODE_FOLDER)},
+		stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+	) as call:
+		for said, stop in (("baking", signal.Signals[name]), ("clearing", signal.SIGTERM)):
+			assert call.stdout.readline().strip() == said
+			call.send_signal(stop)
+		assert call.wait(timeout=20)
+	assert not (tmp_path / "dough").exists()
 
 
 # A `@Command` is run for real here: this Python, which every `@Machine` that runs

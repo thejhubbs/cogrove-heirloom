@@ -76,7 +76,7 @@ None
 
 ##### Description
 
-How long to wait for an answer. Omit it to wait until `git` is done.
+How long to wait for an answer. Omit it to wait until `git` is done. A stop then waits as well, since a `git` that ends halfway leaves half of the files moved.
 
 ##### Type
 

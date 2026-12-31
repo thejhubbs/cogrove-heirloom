@@ -1,6 +1,9 @@
 import os
 import re
+import signal
 import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path, PurePosixPath
 
 import py_bootstrap
@@ -46,17 +49,34 @@ def _start(
 	*args: str, data: bytes | None = None, env: dict[str, str] | None = None,
 	seconds: int | None = None, root: Path | None = None,
 ) -> subprocess.CompletedProcess[bytes]:
+	# A stop reaches `git` as well, and one that ends halfway leaves half of the
+	# files moved. Only an exchange with a remote has a time limit. It ends at once.
+	stops = _held_stops() if seconds is None else nullcontext()
 	# Binary pipes keep line endings intact in filenames, file contents and
 	# NUL-separated path lists. A long list can travel over stdin in one call.
 	try:
-		return subprocess.run(
-			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
-			capture_output=True, input=data, env={**os.environ, **(env or {})}, timeout=seconds,
-		)
+		with stops:
+			return subprocess.run(
+				["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
+				capture_output=True, input=data, env={**os.environ, **(env or {})}, timeout=seconds,
+			)
 	except subprocess.TimeoutExpired:
 		raise RuntimeError(f"git {args[0]} gave no answer in {seconds} seconds") from None
 	except OSError as exc:
 		raise RuntimeError(f"Could not run Git: {exc}") from None
+
+
+@contextmanager
+def _held_stops() -> Iterator[None]:
+	if os.name != "posix":
+		yield
+		return
+	# A program started meanwhile holds them back too. The stop arrives here afterwards.
+	before = signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+	try:
+		yield
+	finally:
+		signal.pthread_sigmask(signal.SIG_SETMASK, before)
 
 
 def files_at(*, commit: str, history: Path | None = None, root: Path | None = None) -> dict[str, bytes]:
