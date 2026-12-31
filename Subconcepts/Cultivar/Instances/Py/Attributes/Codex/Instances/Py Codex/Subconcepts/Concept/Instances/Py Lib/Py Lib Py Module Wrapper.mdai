@@ -229,7 +229,7 @@ str
 
 ## run_main
 
-Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits what `said` gives for it as `{"error": …}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through. The first SIGTERM or SIGHUP raises `KeyboardInterrupt`, so a stopped call can still put back what it had set aside.
+Call `main()` and return its exit code (`None` counts as `0`). Any `Exception` it raises prints its traceback to stderr, emits what `said` gives for it as `{"error": …}`, and returns `1`, per `@Executable Script - CLI-Tool-First Contract`. `@Py File Standard - Entry point` says which file ends on it. `SystemExit` and `KeyboardInterrupt` pass through. The first SIGINT, SIGTERM or SIGHUP raises `KeyboardInterrupt`, and later ones are ignored, so a stopped call can still put back what it had set aside.
 
 ### Use
 

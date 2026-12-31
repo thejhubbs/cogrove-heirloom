@@ -34,7 +34,6 @@ def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: P
 
 
 _KEEPS_A_LETTER = """
-import signal
 import sys
 from pathlib import Path
 import py_bootstrap
@@ -42,8 +41,6 @@ import git_py_module
 from py_lib_py_module import run_main
 
 def main():
-	# A test run in the background hands down an ignored Ctrl-C.
-	signal.signal(signal.SIGINT, signal.default_int_handler)
 	git_py_module.run("hash-object", "-w", "--", "letter", seconds=SECONDS, root=Path.cwd())
 
 sys.exit(run_main(main))

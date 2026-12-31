@@ -339,9 +339,10 @@ sys.exit(run_main(main))
 
 
 # The dough is out when the baker is called away. A shutdown reaches a call
-# directly and through its launcher, and the second signal finds it clearing.
+# directly and through its launcher, and somebody who pressed Ctrl-C can close
+# the terminal too. The second signal finds the baker clearing.
 @pytest.mark.skipif(os.name != "posix", reason="These signals exist on Unix")
-@pytest.mark.parametrize("name", ["SIGTERM", "SIGHUP"])
+@pytest.mark.parametrize("name", ["SIGINT", "SIGTERM", "SIGHUP"])
 def test_a_stopped_call_undoes_what_is_underway(tmp_path: Path, name: str) -> None:
 	(tmp_path / "bake.py").write_text(_BAKING, encoding="utf-8")
 	with subprocess.Popen(

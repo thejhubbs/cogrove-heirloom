@@ -59,22 +59,24 @@ def said(exc: BaseException) -> str:
 	return str(exc).strip() or type(exc).__name__
 
 
+def _answer_stops(answer: Callable | signal.Handlers) -> None:
+	for stop in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+		signal.signal(stop, answer)
+
+
 def _interrupt(_signum: int, _frame: object) -> None:
-	# `pycli` passes on a signal that can reach this process directly as well.
-	# A second one must not break into the undo.
-	for stop in (signal.SIGTERM, signal.SIGHUP):
-		signal.signal(stop, signal.SIG_IGN)
+	# The first stop counts. Another one must not break into the undo.
+	_answer_stops(signal.SIG_IGN)
 	raise KeyboardInterrupt
 
 
 def run_main(main: Callable[[], int | None]) -> int:
 	if os.name == "posix":
-		# A stop lets a call put back what it had set aside, as Ctrl-C does.
-		# Only after an interrupt does Python give the program it waits for a
-		# moment to end. After any other exception it kills the program, and a
-		# killed program leaves its locks behind.
-		for stop in (signal.SIGTERM, signal.SIGHUP):
-			signal.signal(stop, _interrupt)
+		# A stop lets a call put back what it had set aside. Only after a
+		# `KeyboardInterrupt` does Python give the program it waits for a
+		# moment to end. After any other exception it kills the program, and
+		# a killed program leaves its locks behind.
+		_answer_stops(_interrupt)
 	# Backstop for the exit-code contract: an exception the `@Py Script` or
 	# the `@Py Service` did not anticipate still leaves as `{"error": ...}`
 	# with exit 1. The traceback goes to stderr, which the contract leaves
