@@ -1,6 +1,6 @@
 # Install a CoGrove IDE Extension Py Script Wrapper
 
-Prepare the local map under `@Ts Module - Resolver` from the chosen commit, build `@CoGrove IDE Extension` beside the running code, write `dist/cogrove-ide.vsix` in the working copy of the extension and install it into the `@IDE` through the `@IDE - CLI`, replacing any installed copy and removing `local.mdai-ide`, the id it had before it was renamed. With `--uninstall`, remove it instead.
+Prepare the local map under `@Ts Module - Resolver` from the chosen commit, build `@CoGrove IDE Extension` beside the running code, write `dist/cogrove-ide.vsix` in the working copy of the extension and install it into the `@IDE` through `@IDE Extension Management`, replacing any installed copy. With `--uninstall`, remove it instead.
 
 ---
 
@@ -34,13 +34,13 @@ One JSON document on stdout; tool output on stderr. Exit 0 on success, 1 on `{er
 ### Success
 
 ```json
-{ "status": "installed", "editor": "<IDE CLI>", "extension_id": "local.cogrove-ide", "vsix": "<CoGrove IDE Extension folder>/dist/cogrove-ide.vsix", "removed": ["local.mdai-ide"] }
+{ "status": "installed", "editor": "<IDE CLI>", "extension_id": "local.cogrove-ide", "vsix": "<CoGrove IDE Extension folder>/dist/cogrove-ide.vsix" }
 ```
 
 ### Failure
 
 ```json
-{ "error": "`<IDE CLI>` not found on PATH" }
+{ "error": "Could not run <IDE CLI>: <reason>" }
 ```
 
 ---
