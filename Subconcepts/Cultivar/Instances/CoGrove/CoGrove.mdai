@@ -67,7 +67,7 @@ things outside the `@Cultivar - Ecosystem` but inside the `@Folder` are the shed
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check the current repository under `@Grove Version Control`, the commit author, `@Remote Repository - Forge Sign-In` and whether each declared peer belongs to the `@Cultivar - Ecosystem`. The `@CoGrove Gate` also checks each use against those declarations.
+Check the current repository under `@Grove Version Control`, the commit author, `@Remote Repository - Forge Sign-In` and whether each declared peer belongs to the `@Cultivar - Ecosystem`.
 
 ---
 
@@ -75,9 +75,7 @@ Check the current repository under `@Grove Version Control`, the commit author, 
 
 ### Introduces `@CoGrove` Dependencies
 
-On the `@Promise Facet` of each `@Cultivar`, give the H3 `` `@Cultivar`s `` and an H4 holding the `@Concept Reference` of each peer the `@Cultivar` uses. Each peer appears once.
-
-Before checking the `@Cultivar - Ecosystem`, collect the declarations. An unreadable list or an absent peer fails the check and names the file.
+On the `@Promise Facet` of each `@Cultivar`, give the H3 `` `@Cultivar`s `` and an H4 holding the `@Concept Reference` of each peer the `@Cultivar` uses.
 
 ---
 

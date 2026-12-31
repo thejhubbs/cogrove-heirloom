@@ -44,9 +44,7 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true.
 
-On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
-
-Follow `@Install What Arrived - What Is Left Is Said - What the Author Asks For`. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
+Finish as `@Install What Arrived - What Is Left Is Said` describes. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
 
 Review the files in `left_changed`. Use `@Commit a Writeset` for changes the installation made from committed declarations. A lockfile that disagrees with the declarations needs an author under `@Install Dependencies - Choosing Versions`.
 

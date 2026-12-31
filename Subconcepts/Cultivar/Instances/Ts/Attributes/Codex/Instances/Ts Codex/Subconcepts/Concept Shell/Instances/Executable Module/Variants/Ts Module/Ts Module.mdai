@@ -20,7 +20,7 @@ Per `@Concept - Programmatic Name`: `import { functionName } from "mdai_heading_
 
 The `tsconfig.json` at the `@Grove` `@Folder - Root` extends `.cache/tsconfig.paths.json`. The compiler, esbuild and Vitest resolve each programmatic name from the same `compilerOptions.paths` entry, a single path relative to that map.
 
-`@Install Dependencies` seeds the ignored map. The editor refreshes it from saved names when the folder opens and on changes. `@Ts Gate` and `@Install a CoGrove IDE Extension` each build their own map from the names in the copy they use.
+`@Install Dependencies` writes the ignored map from the names in the commit. The editor refreshes it from saved names when the folder opens and on changes, so a `@Ts Module` that is saved and not yet committed gives a warning under `@Dependency - Inspection`. `@Ts Gate` and `@Install a CoGrove IDE Extension` each build their own map from the names in the copy they use.
 
 Each refresh follows the moves in the files the caller chose. A duplicate name stops the refresh and leaves the previous map intact.
 

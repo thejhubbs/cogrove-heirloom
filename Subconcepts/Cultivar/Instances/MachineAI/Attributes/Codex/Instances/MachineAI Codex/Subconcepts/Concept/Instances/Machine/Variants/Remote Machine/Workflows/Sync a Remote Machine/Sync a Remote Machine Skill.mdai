@@ -48,7 +48,7 @@ Install any required `@Command` upgrades between the checks. Without those upgra
 
 In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to advance the open `@Main Branch` from the local id you reviewed to the incoming id `@The User` approved. If `@Version Control` refuses, leave the server copy intact. Explain to `@The User` what changed on the server and recommend whether to bring those changes back to the `@Machine - Local` for a `@Landing` or discard them.
 
-After the update, run `pycli install_what_arrived_py_script` on the `@Remote Machine` and resolve each step that returns a `reason`. The server copy stays on the `@Main Branch`, so leave the warning about the `@Dev Branch` alone.
+After the update, run `pycli install_what_arrived_py_script` on the `@Remote Machine` and finish as `@Install What Arrived - What Is Left Is Said` describes. The server copy stays on the `@Main Branch`, so leave the warning about the `@Dev Branch` alone.
 
 ### Verify the Deployment
 

@@ -46,18 +46,6 @@ str
 
 ## Returns
 
-With `--check`, exit 0 gives a JSON report with `root`, `checks` and `ok`. Each check gives `name`, `status` (`ok`, `warn` or `fail`) and `detail`. Any failed check makes `ok` false. A report with failed checks is still a successful inspection.
+Exit 0 gives JSON. With `--check` it is the report of `@Dependency Py Module Wrapper - inspect`, even where a check failed. Without options it is the result of `@Install Dependencies Py Module Wrapper - install` with that report under `check`. With `--resolve` it is the result of `@Install Dependencies Py Module Wrapper - resolve`.
 
-Without options, exit 0 gives the result of `@Install Dependencies Py Module Wrapper - install` and the same report under `check` after installation. With `--resolve`, exit 0 gives the result of `@Install Dependencies Py Module Wrapper - resolve`.
-
-Exit 1 gives `{ "error": "<message>" }` if the report could not be built, the selected operation failed or both options were given. A failed install keeps the committed choices. A failed resolution leaves the previous installation in place.
-
----
-
-## Inspection
-
-```
-pycli install_dependencies_py_script --check
-```
-
-Use `grove_from_commit install_dependencies_py_script --check` from `@Py CLI - Before Installation` when the launcher or environment is missing.
+Exit 1 gives `{ "error": "<message>" }` if the report could not be built, the install or the resolution failed or both options were given. A failed install or resolution leaves the previous packages in place.

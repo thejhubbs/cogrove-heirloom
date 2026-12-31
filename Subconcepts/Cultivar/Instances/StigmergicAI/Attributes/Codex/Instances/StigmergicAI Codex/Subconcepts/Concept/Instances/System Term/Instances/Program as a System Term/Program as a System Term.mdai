@@ -42,7 +42,7 @@ A process can be a running program or a way of doing the work. A call site is a 
 
 `@Version Control Repository` holds a codebase and its history.
 `@Tended Codebase` is a project a `@Grove` looks after but someone else owns.
-`@Dependency` is something a file needs installed, such as a Python or npm package.
+`@Dependency` is something a file needs a `@Cultivar` to supply, such as a package, a command or a connected service.
 `@Command - Package` is what installs a particular `@Command` on one `@Operating System`.
 
 `@Executable` is what a host runs.

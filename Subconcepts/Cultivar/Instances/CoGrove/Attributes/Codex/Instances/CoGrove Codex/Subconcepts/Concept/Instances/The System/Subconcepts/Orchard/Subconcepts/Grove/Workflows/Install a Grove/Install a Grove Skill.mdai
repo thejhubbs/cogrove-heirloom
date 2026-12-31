@@ -42,7 +42,7 @@ Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - 
 
 ### Read the Check
 
-Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
+Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python.
 
 `@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
@@ -86,7 +86,7 @@ Run `pycli prepare_an_agent_py_script` in the installed `@Grove`. Read `warnings
 
 ## Completeness Condition
 
-`@Dependency - Inspection` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` could settle each choice once, including when the conversation began before the clone. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
+`@Dependency - Inspection` reports nothing that fails, and `@The User` knows what each remaining `warn` leaves unchecked. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` could settle each choice once, including when the conversation began before the clone. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
 
 ---
 

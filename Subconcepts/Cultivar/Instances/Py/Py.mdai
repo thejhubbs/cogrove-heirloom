@@ -52,7 +52,7 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 
 `requirements.lock` holds the versions the author chose under `@Install Dependencies - Choosing Versions`. The lockfile gives one exact version to each of the `## Python Packages` and to every package they need in turn. pip chooses every version anew, so a change to one requirement can move the other versions as well. The first line of the lockfile repeats the ranges the versions were chosen from, so a changed range sends the choice back to the author.
 
-An install takes the lockfile from the commit. A saved change to the lockfile stays where it is and has no say. The locked versions are installed and no others. If a locked version can no longer be had, the install stops and leaves the choice to the author. A package in the `## Virtualenv` that the lockfile leaves out is a fault, since that package could hide a choice nobody made. pip comes with the environment and needs no entry.
+The locked versions are installed and no others. If a locked version can no longer be had, the install stops and leaves the choice to the author. A package in the `## Virtualenv` that the lockfile leaves out is a fault, since that package could hide a choice nobody made. pip comes with the environment and needs no entry.
 
 ---
 

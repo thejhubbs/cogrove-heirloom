@@ -46,7 +46,7 @@ dict
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DependencyError` before anything is written when a request cannot be read, a provider refuses a repair or a shared file would lose a draft or change in an `@Heirloom`. Also for packages still in use after the wait, and for a repair that fails once the previous installation is back in place.
+`@Dependency Py Module Wrapper - DependencyError` before anything is written when a request cannot be read, a provider refuses a repair, a repair would replace a draft of a shared file or an `@Heirloom` would need a shared file changed. Also when the packages are still in use after the wait, and when a repair fails, once the previous installation is back in place.
 
 ---
 

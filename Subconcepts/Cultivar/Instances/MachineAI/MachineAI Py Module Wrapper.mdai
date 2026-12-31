@@ -84,7 +84,7 @@ list[dependency_py_module.Requirement]
 
 ## declared_ignores
 
-Read `@MachineAI - Version Control` from the shared files. Give one group for each file.
+Read `@MachineAI - Version Control` from the shared files. Give one group for each file. Keep Searchable can name only lines its own Ignores fence holds.
 
 ### Use
 
@@ -120,7 +120,7 @@ list[version_control_py_module.IgnoreGroup]
 
 ## needs
 
-Hand what was declared to `@Command`, `@IDE Extension Management` and `@Version Control`. Give a need for the commands, the extensions the editor holds, the ones this workspace recommends and the `@Version Control - Ignore Files`. A request that cannot be read stops an install.
+Give the needs under `@MachineAI - Manages Dependencies`.
 
 ### Use
 

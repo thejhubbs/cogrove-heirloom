@@ -56,6 +56,8 @@ The summary of a `@Landing` can end with steps under "Action needed:". Before cl
 
 ### What the Installer Reports
 
-Nothing that arrived is taken back when a step fails. A step that failed, or that was held back for an `@Agent` to judge, is reported with its reason and the `@Py CLI - Command - Line` that takes it.
+Nothing that arrived is taken back when a step fails. Each step that failed or was held back is reported with its reason and the `@Py CLI - Command - Line` that takes it.
 
-If the installer cannot start or cannot give a usable report, the caller keeps the result of the update and names `pycli install_what_arrived_py_script` as the step to retry. Repeating the update can tell us the files are current while installation is still unfinished.
+Clear the cause of a failed step. For a step held back for judgment, decide whether it may go ahead, ask `@The User` where they could lose something and run its line. Then run `pycli install_what_arrived_py_script` without options in the updated `@Grove` to take whatever is still left. Repeating the update instead finds the files current and leaves the installation unfinished.
+
+If the installer cannot start or cannot give a usable report, the caller keeps the result of the update and names that same line.

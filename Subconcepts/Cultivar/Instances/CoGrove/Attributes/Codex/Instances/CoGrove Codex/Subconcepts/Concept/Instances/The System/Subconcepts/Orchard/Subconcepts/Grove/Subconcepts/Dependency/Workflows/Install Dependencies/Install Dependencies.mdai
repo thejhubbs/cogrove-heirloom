@@ -1,34 +1,26 @@
 # Install Dependencies
 
-Ask each provider to prepare what this `@Grove` requires, apply the repairs and inspect the result. For a read-only report use `@Dependency - Inspection`. The author makes the package choices under `## Choosing Versions`.
-
----
-
-## Whatever Changed
-
-One `@Grove` keeps one `.venv` and one `node_modules/`. A change to a page needs no new packages. An install that finds the chosen versions in place leaves them there.
+Ask each provider to prepare what this `@Grove` requires, apply the repairs and inspect the result. An install that finds the chosen versions in place leaves them there. For a read-only report use `@Dependency - Inspection`. The author makes the package choices under `## Choosing Versions`.
 
 ---
 
 ## Choosing Versions
 
-The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
+The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the author which versions to try. The files under `@Py - Lockfile` and `@Ts - Lockfile` tell every `@Grove` which versions the author chose. An install takes those files from the commit, so a saved change to one of them has no say and stays where it is.
 
 Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for the `@Py - Lockfile`, `--resolve npm` for the `@Ts - Lockfile` or `--resolve both`. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
 
 Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and read the report under `check`.
 
-Resolution leaves the working installation alone. A saved declaration that reaches no provider stops the resolution before pip or npm is asked for versions. A saved or staged draft of a selected file stops the resolution too. If either choice fails, neither is written.
+Resolution leaves the working installation alone. A saved declaration that reaches no provider stops the resolution before pip or npm is asked for versions. A saved or staged draft of a selected file stops the resolution too. Nothing is written unless every selected choice succeeds.
 
 ---
 
 ## Before Writing
 
-Read every need under `@Dependency - Provides a Heading Hook - Manages Dependencies` in one scan and prepare its repair. Each repair names the shared files it would change. Report failures together and stop before writing if any read fails.
+The installer reads every need and prepares its repair before it changes anything. If any of that fails, the installer reports every failure together and stops. A section that reaches no provider counts as a failure, since a lost ignore rule could put a private path into shared history.
 
-Check every shared file again after preparing the packages and waiting under `@Dependency - While Packages Are in Use`. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
-
-An update can leave a file addressed to a `@Heading Hook` that is gone. Stop and name the file, since nothing says what its request was for. An exclusion lost this way could put a private path back into history. The summary of the `@Landing` that retired the hook says where each request goes.
+An install also stops where a repair would replace a saved or staged change to a shared file. The installer looks at those files again once the packages are ready and the running calls have finished, since a draft can arrive while it waits.
 
 ---
 

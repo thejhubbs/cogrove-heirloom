@@ -30,7 +30,7 @@ tuple[dict[str, set[str]], list[tuple[str, int, str]]]
 
 ## needs
 
-Give the needs under `@CoGrove - Manages Dependencies`: the declared peers, the repository, the commit identity and the forge sign-in. A missing or unreadable peer stops an install.
+Give the needs under `@CoGrove - Manages Dependencies`. A missing peer stops an install.
 
 ### Use
 

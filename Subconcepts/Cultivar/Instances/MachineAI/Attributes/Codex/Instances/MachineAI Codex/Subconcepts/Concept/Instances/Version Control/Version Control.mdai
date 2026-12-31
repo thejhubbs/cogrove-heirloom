@@ -62,11 +62,9 @@ A file a `@Version Control Repository` leaves out of its history on purpose. Ano
 
 ## Ignore Files
 
-`@MachineAI` reads `@MachineAI - Version Control` on the shared files and hands over the complete list. Never build the files from a partial one, which would let a private path into the history.
+`.gitignore` groups the lines each shared `@Concept` declares under `@MachineAI - Version Control` beneath the plain name of that `@Concept`. `.ignore` repeats each line of Keep Searchable with a leading `!`, so ripgrep and the `@IDE` still search those paths. Both files are built from the complete list, since a missing line could let a private path into the history.
 
-Group the lines of each shared `@Concept` under its plain name in `.gitignore`. In `.ignore` give each line of Keep Searchable a leading `!` so ripgrep and the `@IDE` still search those paths.
-
-`@Install Dependencies` writes a missing or different file whole and leaves one that already agrees untouched. `@Dependency - Inspection` compares them without writing. Correct a bad declaration on the file that supplied it. To refresh the files, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit the result.
+To change either file, commit the changed declaration, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit what the install wrote.
 
 ---
 
@@ -124,7 +122,7 @@ Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a 
 
 #### Description
 
-Written whole by `## Ignore Files`.
+The ignore lines under `## Ignore Files`.
 
 ### Ignore
 
@@ -134,4 +132,4 @@ Written whole by `## Ignore Files`.
 
 #### Description
 
-Written whole by `## Ignore Files`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.
+The searchable exceptions under `## Ignore Files`.

@@ -70,7 +70,7 @@ The local and remote commits for the `@Heirloom - Channel` already match, so not
 
 #### Means
 
-The `@Heirloom - Channel` advanced and nothing was rolled back, but at least one step is `failed` or `held`. Use the `command_line` for each unfinished step because running `@Sync Heirloom Py Script` again will not retry it.
+The `@Heirloom - Channel` advanced, but at least one step is `failed` or `held`. Finish as `@Install What Arrived - What Is Left Is Said` describes.
 
 #### Keys
 

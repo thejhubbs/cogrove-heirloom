@@ -48,7 +48,7 @@ dict[str, list[str]]
 
 ## needs
 
-Give the need for the services this copy requires. Its check asks the harness chosen for unattended work, and leaves the harness alone when nothing is declared. An install reads the service names without connecting an account.
+Give the needs under `@AIC - Manages Dependencies`.
 
 ### Use
 

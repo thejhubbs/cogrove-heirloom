@@ -92,7 +92,7 @@ str
 
 ## check_connectors
 
-Ask the harness for unattended work which services it has connected. Return `ok` if all are present or none are required, `warn` if the harness cannot answer and `fail` with the declaring paths and settings address if services are missing.
+Ask the harness under `@Coding Agent Harness - Declaration of Use - Default` which services it has connected. Return `ok` if all are present or none are required, `warn` if no harness is chosen or the harness cannot answer and `fail` with the declaring paths and settings address if services are missing.
 
 ### Use
 

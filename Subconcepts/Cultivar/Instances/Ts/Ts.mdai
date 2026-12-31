@@ -52,8 +52,6 @@ Use the npm name, including the scope where it has one. Write a range such as `^
 
 `package.json` holds the range of each of the `## Npm Packages`. `package-lock.json` holds one exact version for each of the `## Npm Packages` and for every package they need in turn. The author chooses the versions under `@Install Dependencies - Choosing Versions`. npm starts from the committed choice, so a change to one requirement can leave the other versions as they were.
 
-An install takes both files from the commit. A saved change to either file stays where it is and has no say.
-
 ---
 
 ## Node Modules

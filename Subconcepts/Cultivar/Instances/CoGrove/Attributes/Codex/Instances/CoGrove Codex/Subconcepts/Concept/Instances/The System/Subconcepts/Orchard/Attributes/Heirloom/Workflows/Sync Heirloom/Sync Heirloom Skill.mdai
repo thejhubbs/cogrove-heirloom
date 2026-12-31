@@ -52,15 +52,9 @@ On any other refusal, nothing moved. Explain `reason` in plain words and leave t
 
 ### Finish What It Left
 
-On `unfinished`, the `@Heirloom - Channel` has advanced. As `@Sync Heirloom Py Script Wrapper - Status Table - unfinished` explains, repeating the sync does not finish the remaining steps. In the `@Heirloom`, run the `command_line` of each step whose `state` is `failed` or `held`, in the order shown in `steps`.
+On both `unfinished` and `synced`, finish in the `@Heirloom` as `@Install What Arrived - What Is Left Is Said` describes. If a step fails again, tell `@The User` why and continue. Leave an issue that was there before the sync for `@The User` to resolve.
 
-For a step that fails again, make one last attempt only if `reason` suggests a temporary problem, such as an unreachable package index. If the failure persists or looks permanent, tell `@The User` why the step failed and continue. A `check` left to run after the sync covers the entire folder. Leave pre-existing issues for `@The User` to resolve.
-
-On both `unfinished` and `synced`, address each issue the sync left unresolved.
-
-#### landings
-
-Follow `@Install What Arrived - What Is Left Is Said - What the Author Asks For` for each entry.
+Then address each issue the sync names.
 
 #### findings
 

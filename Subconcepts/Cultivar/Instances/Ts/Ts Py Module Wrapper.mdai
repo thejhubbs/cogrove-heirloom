@@ -58,7 +58,7 @@ dependency_py_module.PackageSet
 
 ## needs
 
-Give the needs for `.nvmrc`, the map under `@Ts Module - Resolver` and the `node_modules/` this commit chooses.
+Give the needs under `@Ts - Manages Dependencies`.
 
 ### Use
 

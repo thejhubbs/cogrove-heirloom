@@ -94,7 +94,7 @@ dependency_py_module.PackageSet
 
 ## needs
 
-Give the needs for the Python of the `@Machine`, the shared launcher, the files that carry the `@Py - Python Minimum` and the `.venv` this commit chooses.
+Give the needs under `@Py - Manages Dependencies`.
 
 ### Use
 

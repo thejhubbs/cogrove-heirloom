@@ -191,7 +191,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 # After the Move
 # ---------------------------------------------------------------------------
 
-def _carried(base: dict, *, old: str, changed: list[str], before: dict | None) -> dict:
+def _carried(base: dict, *, old: str, changed: list[str], before: list[dict]) -> dict:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	head = version_control_py_module.current_commit()
 	report = {
@@ -210,7 +210,8 @@ def _carried(base: dict, *, old: str, changed: list[str], before: dict | None) -
 	report.update(
 		artifacts_wanted=arrived.get("artifacts_wanted", []),
 		steps=arrived["steps"],
-		findings=_new_findings(before=before, after=arrived["findings"]),
+		# What the folder lacked before the move is no news, and stays with `@The User` as it was.
+		findings=[found for found in arrived["findings"] if found not in before],
 		# A tracked file a step wrote, which the next sync would refuse over.
 		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
 	)
@@ -241,25 +242,13 @@ def _versions(*, old: str, new: str) -> list[str]:
 	return [grove_version_control_py_module.release_tag(number) for number in sorted(passed)]
 
 
-def _check(root: Path) -> dict | None:
+def _check(root: Path) -> list[dict]:
 	# What the folder lacks, by the `@Grove`'s own account of it. A check that
 	# cannot run answers nothing, and holds up nothing.
 	try:
-		report = py_cli_py_module.run_py_script(_CHECK, root=root, args=("--check",))
-		return {item["name"]: item for item in dependency_py_module.findings(report)}
+		return dependency_py_module.findings(py_cli_py_module.run_py_script(_CHECK, root=root, args=("--check",)))
 	except (RuntimeError, OSError, ValueError):
-		return None
-
-
-def _new_findings(*, before: dict | None, after: list[dict]) -> list[dict]:
-	# What the folder lacked before the `@Heirloom - Channel` moved is no news, and stays
-	# with `@The User` as it was. Only what the newer `@Heirloom` asks for is reported.
-	found = []
-	for check in after:
-		was = (before or {}).get(check["name"])
-		if was is None or (was["status"], was["detail"]) != (check["status"], check["detail"]):
-			found.append({"name": check["name"], "status": check["status"], "detail": check["detail"]})
-	return found
+		return []
 
 
 # ---------------------------------------------------------------------------

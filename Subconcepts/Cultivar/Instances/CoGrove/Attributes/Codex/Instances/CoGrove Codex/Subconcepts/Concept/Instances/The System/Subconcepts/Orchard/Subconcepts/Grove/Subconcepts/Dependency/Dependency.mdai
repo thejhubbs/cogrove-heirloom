@@ -6,9 +6,9 @@ What a file needs a `@Cultivar` to supply and keep working while the file is pre
 
 ## The Bar
 
-Declare what it takes to run the work. What a shared file declares is required of everyone. A provider can let a request say where it applies, as `@MachineAI - Commands` does for one `@Operating System`. What an `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
+Declare what it takes to run the work. What a shared file declares is required of everyone. A provider can let a request say where it applies, as `@MachineAI - Commands` does for one `@Operating System`. What an `@Artifact` declares is required wherever that file is present. Listing an outside system under Support does not ask anyone to install it.
 
-Where several files declare the same requirement, a finding names the declaring paths. The last removal ends the requirement. Removing the file leaves any account it used alone.
+A requirement lasts while any file declares it, and a finding names every file that does.
 
 ---
 
@@ -16,13 +16,11 @@ Where several files declare the same requirement, a finding names the declaring 
 
 ### Manages Dependencies
 
-Each `@Cultivar` that manages requirements answers on its `@Promise Facet`. Say what the `@Cultivar` checks there. On the same file provide a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
+Each `@Cultivar` that manages requirements answers on its `@Promise Facet` and says there what it checks and repairs. On the same file it provides a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
 
-`@Dependency` calls `needs(source)` on each answering `@Py Module` with the files of one commit. The `@Cultivar` answers with a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. A need holds how to read the requests, how to check what is here and how to put it right. The `@Cultivar` reads its own requests and hands them to each `@Concept` that does the checking. All of this runs before any package is installed, so a provider and everything it imports use the standard library alone.
+`@Dependency` calls `needs(source)` on the `@Py Module` of each answering `@Cultivar` with the files of one commit. The `@Cultivar` reads its own requests, hands them to each `@Concept` that does the checking and returns a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. Use `@Dependency Py Module Wrapper - kept_files` for a file whose whole text the `@Cultivar` can give. All of this runs before any package is installed, so a provider and everything it imports use the standard library alone.
 
-`@Dependency - Inspection` and `@Install Dependencies` go through the same list, so whatever can be repaired is also checked. Use `@Dependency Py Module Wrapper - kept_files` for a file whose whole text the `@Cultivar` can give.
-
-An unreadable request fails its own check, leaves every other check free to report and stops an install before anything is written.
+`@Dependency - Inspection` and `@Install Dependencies` go through the same needs, so whatever can be repaired is also checked. A request that cannot be read fails the checks that need it, and a `@Cultivar` that cannot answer fails `dependency providers`. Every other check still reports, and an install stops before it writes anything.
 
 ---
 
@@ -30,11 +28,7 @@ An unreadable request fails its own check, leaves every other check free to repo
 
 On the file that needs something, use one H2 named `Introduces <Name> Dependencies` per provider. The first line names its `@Heading Hook`. For example, `@Ts Language` uses `@Ts Language - Introduces Ts Dependencies` for packages and `@Ts Language - Introduces MachineAI Dependencies` for commands and ignore rules.
 
-The provider gives the groups it accepts. Each gets an H3, and each entry under it gets an H4. Leave out groups with no entries. The provider decides what each name and body mean, how to combine requests and which checks or repairs they need.
-
-`@CoGrove Gate` and `## Inspection` recognize a request by its first line or its exact title. Both report a request that would never be read and a provider that never reads its requests. Fenced examples ask for nothing.
-
-Read a recognized group only when the work needs it. An unknown H3 could hide a requested group and fails the read. A failed search names the `@Heading Hook`. Name each file that could not be read.
+The provider gives the groups it accepts and says what each name and body mean. Each group gets an H3, and each entry under it gets an H4. Leave out groups with no entries. A fenced example asks for nothing.
 
 ---
 
@@ -50,8 +44,6 @@ The locks belong to the working folder. Closing the files releases them, even if
 
 ## Inspection
 
-Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`. It needs Git and Python and can report on a missing or incomplete installation.
+Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`, needs only Git and Python and can report on a missing or incomplete installation. Inspecting leaves the installation and the declarations alone.
 
-The report names the folder and gives one `name`, `status` and `detail` per check. `dependency declarations` tells whether every request reaches its provider, and `dependency providers` whether every provider answers. A warning explains what remains uncertain or needs attention. A failure tells the reader what is missing or broken and how to proceed. Each provider can still report when another fails. Inspecting leaves the installation and the declarations alone.
-
-The exit status tells whether the report could be built. The `ok` field tells whether any check failed. See `@Install Dependencies Py Script Wrapper - Returns`.
+A `fail` tells the reader what is missing or broken and how to proceed. A `warn` explains what remains uncertain or needs attention. `dependency declarations` fails while a request reaches no provider, and `dependency providers` while a provider cannot answer. `@Dependency Py Module Wrapper - inspect` gives the shape of the report.

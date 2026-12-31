@@ -52,7 +52,7 @@ The `@Coding Agent Harness` and an `@AI Chat` are enough. An `@Agent` started wi
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Ask `@Coding Agent Harness Connector - Checking Requirements` about the harness chosen for unattended work.
+Check whether the `@Coding Agent Harness` chosen for unattended work has connected each service under `## Connectors`.
 
 ---
 
@@ -60,13 +60,13 @@ Ask `@Coding Agent Harness Connector - Checking Requirements` about the harness 
 
 ### Introduces `@AIC` Dependencies
 
-On each file that needs a service, give an H3 named Connectors with one H4 for each required service under `@AIC - Connectors`.
+Give an H3 named Connectors with one H4 per service, as `@AIC - Connectors` describes.
 
 ---
 
 ## Connectors
 
-Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Compare names without case. The last removal ends the requirement and leaves the account alone.
+Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. When the last file stops asking for a service, its account stays connected.
 
 ---
 
