@@ -24,7 +24,7 @@ Ready for review.
 
 ### Status Holds Until
 
-Another `@Agent` has reviewed the work. The last section of this card then goes into the summary of the `@Landing`.
+Another `@Agent` has reviewed the work.
 
 ---
 
@@ -223,7 +223,7 @@ An owner who leaves `@GroveCron` off has answered the warning about schedules wa
 
 ### Who misses a hosted service?
 
-Once a peer has gone, the `@Mdai Linter` names each source under `@DaySteward Cultivar Source - Uses` that still links to it. The `@GroveHost Program - Declaration` gives a service by its name on `pycli`, and no `@Quality Gate - Check` notices when that service goes, even without the directive in `@GroveHost Program File Template`. What tells someone who takes the `@Cultivar` of that service away?
+Once a peer has gone, the `@Mdai Linter` names each source under `@DaySteward Cultivar Source - Uses` that still links to it. The `@GroveHost Program - Declaration` gives a service by its name on `pycli`, and no `@Quality Gate - Check` notices when that service goes, even without the directive in `@GroveHost Program File Template`. What tells someone who takes the `@Cultivar` of that service away? A schedule that names a `@Skill` after `--concept` has the same gap.
 
 ### CAG-07 · What if nothing new arrives tomorrow?
 
@@ -236,11 +236,3 @@ Once a peer has gone, the `@Mdai Linter` names each source under `@DaySteward Cu
 ## What to try at a `@Landing`
 
 For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dependency Reach`. Have two files ask for npm and break one minimum. The reader should see the faulty file and the missing Caddy. After the repair, verify the higher minimum and both declaring paths.
-
----
-
-## What the `@Landing` asks of each `@Grove`
-
-`@Make a Landing Skill - The Steps - Land It - The Title and the Summary` puts such steps at the end of the summary. This is the draft.
-
-Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes an answer to `@Dependency - Provides a Heading Hook - Manages Dependencies` on the Promise Facet of the Cultivar, with `needs(source)` on its Py Module. The installer says nothing about peers left under Uses, and the Quality Gate names them. Python of your own that used `install_dependencies_py_module.using_packages` now uses `py_py_module.PACKAGES.using()` or `ts_py_module.PACKAGES.using()`, and a check in a Quality Gate of your own lists those sets under `packages` instead of `"python"` and `"npm"`. Other functions have gone or take other parameters, so look up what your Python calls on the Wrapper page of its module. A script of your own that reads the report of a `pycli` call needs the names that report uses now, such as `commit` and `title` for each commit. The Wrapper pages of the call list them. The reports of an update no longer hold `left_changed`, and a Landing no longer ends in `install_changed`. An install no longer writes `.gitignore`, `.ignore`, `.python-version`, `.nvmrc` or the number in `pyproject.toml`. When you change a request that one of these files follows from, run `pycli install_dependencies_py_script --resolve files` and commit what it writes together with the request. `--resolve both` has gone, so run `--resolve python` and `--resolve npm` one after the other. A minimum that a private file asks for now holds on its own machine and stays out of the shared files. An `install()` of your own under Runs When Work Arrives has to leave every file the commit holds as it is. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed, your private settings included, and run `pycli install_what_arrived_py_script`. If the result names a `--resolve` command, run the command, commit what it writes and run `pycli install_what_arrived_py_script` again without delay. Until then packages and databases stay as they were, while a hosted program already answers from the new files, or with an error where its Python packages changed. A Work Grove planted before this still reads the settings it was given then. Once its primary folder has this update and the moved settings, run `pycli plant_a_work_grove_py_script <name> --refresh-artifacts` inside the Work Grove and repeat `pycli install_what_arrived_py_script` there. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 takes these steps in place of the first step in #12, the move of its declarations, and then takes the other steps of #12. Nothing names the files that such a copy added itself under Attributes/Dependency/Instances, so move what those files ask for before you run `--resolve files` or commit anything else. Until their ignore lines have moved, `--resolve files` takes the lines out of `.gitignore`, and a private file can show up as new and be committed by mistake. The files of a Cultivar that the copy had removed come back, some without a conflict. Remove the whole folder of that Cultivar again and take the name of the Cultivar off each Cultivars list the installer then names. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine.
