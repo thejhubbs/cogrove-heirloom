@@ -90,6 +90,111 @@ str
 
 ---
 
+## refused
+
+The result of work that stopped before it was done: `base` with `ok` set to false, a `status` that names why it stopped and a `reason` to read aloud.
+
+### Use
+
+```
+refused(
+	<base>,
+	reason=<reason>,
+	status=<status>,
+	extra=<extra>
+)
+```
+
+### Arguments Table
+
+#### base
+
+##### Description
+
+What the work already knows, such as the `@Grove` it runs in.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### reason
+
+##### Required
+
+##### Type
+
+str
+
+#### status
+
+##### Type
+
+str
+
+##### Default
+
+"refused"
+
+#### extra
+
+##### Description
+
+Any other key the result carries.
+
+##### Repeatable
+
+##### Type
+
+object
+
+### Returns
+
+#### Type
+
+dict
+
+---
+
+## emit_result
+
+Print a result as JSON to stdout and return the exit code for it under `@Executable Script - CLI-Tool-First Contract`. A result whose `ok` is false also gets `error`, with the same value as `reason`.
+
+### Use
+
+```
+emit_result(
+	<result>
+)
+```
+
+### Arguments Table
+
+#### result
+
+##### Description
+
+A result with `ok`, and with `reason` when `ok` is false.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+int
+
+---
+
 ## said
 
 What an exception says, to give back in a report. The name of its type where it says nothing.

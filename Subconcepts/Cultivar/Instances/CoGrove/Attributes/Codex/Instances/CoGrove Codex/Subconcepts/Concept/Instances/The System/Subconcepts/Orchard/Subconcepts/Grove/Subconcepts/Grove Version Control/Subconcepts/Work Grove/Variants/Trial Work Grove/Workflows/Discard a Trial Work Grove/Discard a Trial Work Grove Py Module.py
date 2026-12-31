@@ -10,12 +10,8 @@ class DiscardATrialWorkGroveError(RuntimeError):
 	pass
 
 
-def _refused(base: dict, *, status: str, reason: str, **extra) -> dict:
-	return {**base, **extra, "ok": False, "status": status, "reason": reason}
-
-
 def _left_over(base: dict, *, folder: Path, trial_work_grove_branch_deleted: str | None) -> dict:
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="leftover",
 		reason=(
@@ -49,7 +45,7 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 		raise DiscardATrialWorkGroveError(str(exc)) from exc
 	base = {"name": name, "trial_work_grove_branch": trial_work_grove_branch, "work_grove": str(folder), "primary_grove_folder": str(grove)}
 	if work_grove_py_module.runs_inside(folder, root=root):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="inside",
 			reason=(
@@ -74,7 +70,7 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 		try:
 			version_control_worktree_py_module.remove_worktree(folder, name=trial_work_grove_branch, discard=True, root=grove)
 		except RuntimeError as exc:
-			return _refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
+			return py_lib_py_module.refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	trial_work_grove_branch_deleted = _delete_trial_work_grove_branch(trial_work_grove_branch, grove=grove)
 	if folder.exists():
 		return _left_over(base, folder=folder, trial_work_grove_branch_deleted=trial_work_grove_branch_deleted)

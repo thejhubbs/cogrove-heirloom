@@ -1,3 +1,4 @@
+import json
 import os
 import signal
 import stat
@@ -265,6 +266,18 @@ def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch:
 		assert target.read_bytes() == b"a value"
 		assert stat.S_IMODE(target.stat().st_mode) == py_lib_py_module._CLOSED_MODE == 0o600
 	assert held == [b"what it held, and longer", b""]
+
+
+# A table orders the fish, and it is gone. The waiter says why and brings the soup.
+def test_a_result_is_printed_with_its_exit_code(capsys: pytest.CaptureFixture[str]) -> None:
+	table = {"table": 4}
+	gone = py_lib_py_module.refused(table, status="sold_out", reason="The fish is gone.", left=["soup"])
+	assert gone == {"table": 4, "ok": False, "status": "sold_out", "reason": "The fish is gone.", "left": ["soup"]}
+	assert py_lib_py_module.emit_result(gone) == 1
+	assert json.loads(capsys.readouterr().out) == {"error": "The fish is gone.", **gone}
+	served = {**table, "ok": True, "status": "served"}
+	assert py_lib_py_module.emit_result(served) == 0
+	assert json.loads(capsys.readouterr().out) == served
 
 
 # Some exceptions carry no words, and the name of the type stands in for them.

@@ -230,7 +230,7 @@ def merge_turn(*, root: Path | None = None) -> Iterator[bool]:
 
 
 def merge_busy(base: dict) -> dict:
-	return _merge_refused(
+	return py_lib_py_module.refused(
 		base,
 		status="busy",
 		reason=(
@@ -254,7 +254,7 @@ def merge_in(
 	if base.get("head", head) != head:
 		raise RuntimeError("The open folder moved while the incoming work was being read. Nothing was merged.")
 	if version_control_py_module.merge_in_progress(root=root):
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="merge_open",
 			reason="A merge is already open in this folder. Conclude or abort it first.",
@@ -264,7 +264,7 @@ def merge_in(
 
 	blocking = version_control_merge_py_module.merge_blockers(commit, head=head, root=root)
 	if blocking:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="blocked",
 			reason=(
@@ -284,7 +284,7 @@ def merge_in(
 	)
 	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=head, new=merged, root=root)
 	if in_the_way:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="in_the_way",
 			reason=(
@@ -330,7 +330,7 @@ def conclude_merge_in(
 	head = version_control_py_module.current_commit(root=root)
 	marked = version_control_merge_py_module.unresolved_paths(root=root)
 	if marked:
-		return _merge_refused(
+		return py_lib_py_module.refused(
 			base,
 			status="unresolved",
 			reason="These files still hold a conflict marker: " + ", ".join(marked),
@@ -401,12 +401,8 @@ def brought_in(base: dict, *, old_head: str, root: Path | None = None) -> dict:
 	}
 
 
-def _merge_refused(base: dict, *, status: str, reason: str, **extra: list[str]) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
 def _merge_conflict(base: dict, *, label: str, conflicts: list[str]) -> dict:
-	return _merge_refused(
+	return py_lib_py_module.refused(
 		base,
 		status="conflict",
 		reason=(

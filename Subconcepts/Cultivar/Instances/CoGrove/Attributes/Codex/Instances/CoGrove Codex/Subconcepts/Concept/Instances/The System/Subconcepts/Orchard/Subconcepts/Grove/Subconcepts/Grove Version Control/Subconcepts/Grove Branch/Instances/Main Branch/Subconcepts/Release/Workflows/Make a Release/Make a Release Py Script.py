@@ -1,7 +1,7 @@
 import sys
 
 import py_bootstrap  # noqa: F401
-from py_lib_py_module import emit_json, emit_error, run_main
+from py_lib_py_module import emit_error, emit_result, run_main
 from py_script_wrapper_py_module import pycli_parser
 import make_a_release_py_module
 
@@ -17,11 +17,7 @@ def main(argv: list[str] | None = None) -> int:
 		emit_error(str(exc))
 		return 1
 
-	if result["ok"]:
-		emit_json(result)
-		return 0
-	emit_json({"error": result["reason"], **result})
-	return 1
+	return emit_result(result)
 
 
 if __name__ == "__main__":

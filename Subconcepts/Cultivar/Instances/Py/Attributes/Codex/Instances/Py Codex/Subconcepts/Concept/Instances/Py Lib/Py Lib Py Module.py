@@ -42,6 +42,18 @@ def emit_error(message: str) -> None:
 	emit_json({"error": message})
 
 
+def refused(base: dict, *, reason: str, status: str = "refused", **extra: object) -> dict:
+	return {**base, "ok": False, "status": status, "reason": reason, **extra}
+
+
+def emit_result(result: dict) -> int:
+	if result["ok"]:
+		emit_json(result)
+		return 0
+	emit_json({"error": result["reason"], **result})
+	return 1
+
+
 def said(exc: BaseException) -> str:
 	return str(exc).strip() or type(exc).__name__
 

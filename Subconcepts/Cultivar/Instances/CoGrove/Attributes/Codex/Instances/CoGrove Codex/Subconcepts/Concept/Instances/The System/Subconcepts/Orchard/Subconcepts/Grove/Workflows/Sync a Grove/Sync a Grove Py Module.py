@@ -37,7 +37,7 @@ def sync_a_grove(
 			return grove_version_control_py_module.merge_busy(base)
 		base = _read_source({**base, **_folder_base(root)}, address=address, root=root)
 		if reviewed is not None and reviewed != (base["head"], base["commit"]):
-			return _refused(
+			return py_lib_py_module.refused(
 				base,
 				status="preview_changed",
 				reason=(
@@ -137,7 +137,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	grove = py_lib_py_module.primary_grove_folder(root=root)
 	place, orchard = orchard_py_module.orchard_place(root=root)
 	if place == orchard_py_module.HEIRLOOM_GROVE:
-		return _refused(
+		return py_lib_py_module.refused(
 			{"folder": str(root)},
 			status="heirloom",
 			reason=(
@@ -151,7 +151,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	else:
 		source = version_control_remote_py_module.remote_address(_UPSTREAM, root=root)
 	if source is None and orchard is None:
-		return _refused(
+		return py_lib_py_module.refused(
 			{"folder": str(root)},
 			status="no_orchard",
 			reason=(
@@ -169,7 +169,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	own = version_control_remote_py_module.remote_address(_REMOTE, root=root)
 	official = version_control_remote_py_module.remote_address(_REMOTE, root=heirloom)
 	if own is not None and official is not None and version_control_remote_py_module.same_repository(own, right=official):
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="cloned",
 			reason=(
@@ -204,7 +204,7 @@ def _shared(base: dict, *, root: Path) -> str | None:
 
 
 def _no_shared_history(base: dict) -> dict:
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="no_shared_history",
 		reason=(
@@ -250,6 +250,3 @@ def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
 # ---------------------------------------------------------------------------
 # Reading and Saying
 # ---------------------------------------------------------------------------
-
-def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}

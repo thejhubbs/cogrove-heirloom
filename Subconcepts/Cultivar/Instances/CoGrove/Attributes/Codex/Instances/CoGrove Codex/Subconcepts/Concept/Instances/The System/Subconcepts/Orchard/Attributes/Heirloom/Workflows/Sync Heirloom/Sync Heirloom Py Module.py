@@ -35,7 +35,7 @@ def sync_heirloom() -> dict:
 	base: dict = {"heirloom": str(root), "version_control_branch": version_control_branch, "head": head}
 	if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 		on = f"on `{version_control_branch}`" if version_control_branch else "on no `@Version Control Branch`"
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="no_heirloom_channel",
 			reason=(
@@ -45,7 +45,7 @@ def sync_heirloom() -> dict:
 			),
 		)
 	if not version_control_remote_py_module.has_remote():
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="no_remote",
 			reason=(
@@ -56,7 +56,7 @@ def sync_heirloom() -> dict:
 	try:
 		remote = version_control_remote_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
 	except RuntimeError as exc:
-		return _refused(
+		return py_lib_py_module.refused(
 			base,
 			status="unreachable",
 			reason=f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {exc}",
@@ -85,7 +85,7 @@ def sync_heirloom() -> dict:
 		with dependency_py_module.changing_packages(root) if _may_change_packages(changed) else nullcontext():
 			version_control_merge_py_module.fast_forward(remote, expected=head)
 	except dependency_py_module.DependencyError as exc:
-		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
+		return py_lib_py_module.refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
 	try:
 		return _carried(base, old=old, changed=changed, before=before)
 	except Exception as exc:
@@ -123,7 +123,7 @@ def _elsewhere() -> dict | None:
 			f"{folder} sits in no `@Orchard`, so it is no `@Heirloom`, and `@Sync Heirloom` moves an "
 			"`@Heirloom` alone. Nothing changed."
 		)
-	return _refused({}, status="not_a_heirloom", reason=reason)
+	return py_lib_py_module.refused({}, status="not_a_heirloom", reason=reason)
 
 
 def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
@@ -149,7 +149,7 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 		found.append(f"These tracked files are changed: {_named(changed)}.")
 	if merge_open:
 		found.append("A merge is open in the folder.")
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="not_as_cloned",
 		reason=(
@@ -178,7 +178,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=old, new=new)
 	if not in_the_way:
 		return None
-	return _refused(
+	return py_lib_py_module.refused(
 		base,
 		status="in_the_way",
 		reason=(
@@ -238,10 +238,6 @@ def _check(root: Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Reading and Saying
 # ---------------------------------------------------------------------------
-
-def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
-	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
 
 def _count(number: int, *, noun: str) -> str:
 	return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
