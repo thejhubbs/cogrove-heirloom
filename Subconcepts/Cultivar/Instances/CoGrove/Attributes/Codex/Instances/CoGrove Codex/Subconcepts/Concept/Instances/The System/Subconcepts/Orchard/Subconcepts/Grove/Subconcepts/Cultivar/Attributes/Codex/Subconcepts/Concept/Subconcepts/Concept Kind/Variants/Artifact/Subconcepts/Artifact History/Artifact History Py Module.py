@@ -458,7 +458,12 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 		if py_lib_py_module.is_work_grove():
 			return {
 				"paths": private,
-				"not_kept": "A `@Work Grove` keeps its own copies. `@Retire a Work Grove` settles the changes in the `@Grove - Primary`.",
+				"not_kept": (
+					"A `@Work Grove` keeps its own copies, and its tools go on reading its snapshot of the committed settings. "
+					"`@Retire a Work Grove` settles this change in the `@Grove - Primary`. To use it here sooner, make and commit "
+					"the same change there and follow `@Plant a Work Grove Py Script Wrapper - Refresh Invocation`. "
+					"In a `@Trial Work Grove`, the change ends with the trial."
+				),
 			}
 		head = commit_paths(private, message=message)
 		if head is None and any((py_bootstrap.GROVE_FOLDER_ROOT / p).exists() for p in private):

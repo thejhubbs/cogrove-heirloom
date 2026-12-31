@@ -189,7 +189,7 @@ def test_commit_in_a_work_grove_says_the_artifact_is_not_kept(
 	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **_kwargs: True)
 	_write(grove, rel=_ARTIFACT)
 	said = grove_version_control_py_module.commit(message="note", paths=[_ARTIFACT])["artifact_history"]
-	assert said["paths"] == [_ARTIFACT] and "Retire a Work Grove" in said["not_kept"]
+	assert said["paths"] == [_ARTIFACT] and "Refresh Invocation" in said["not_kept"] and "Retire a Work Grove" in said["not_kept"]
 	assert not (grove / ".git" / "artifacts").exists()
 
 
