@@ -59,15 +59,15 @@ def grove_path(path: Path) -> str:
 
 
 # A file that holds a secret value is its owner's alone.
-CLOSED_MODE = 0o600
+_CLOSED_MODE = 0o600
 
 
 def write_closed(path: Path, *, content: bytes) -> None:
 	# The mode is set before a byte is written, so no value sits in a file
 	# another user reads, whatever the umask and however open the file stood.
-	descriptor = os.open(path, os.O_WRONLY | os.O_CREAT, CLOSED_MODE)
+	descriptor = os.open(path, os.O_WRONLY | os.O_CREAT, _CLOSED_MODE)
 	with open(descriptor, "wb") as handle:
-		os.fchmod(descriptor, CLOSED_MODE)
+		os.fchmod(descriptor, _CLOSED_MODE)
 		os.ftruncate(descriptor, 0)
 		handle.write(content)
 

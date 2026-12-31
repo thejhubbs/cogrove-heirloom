@@ -62,7 +62,7 @@ def _warning(response: heading_hook_py_module.Response) -> str:
 	return f"`@{response.section['concept']}` failed: {response.error}"
 
 
-def collect_problems() -> list[str]:
+def _collect_problems() -> list[str]:
 	responses = heading_hook_py_module.ask(
 		_RAISES_PROBLEMS,
 		respond=lambda section: heading_hook_py_module.consumer_module(section).problems(),
@@ -73,7 +73,7 @@ def collect_problems() -> list[str]:
 
 def read_after_update() -> dict:
 	# The warnings and instructions belong to the same call, after the update.
-	problems = collect_problems()
+	problems = _collect_problems()
 	report: dict = {"problems": problems}
 	try:
 		files = py_lib_py_module.CommittedFiles()

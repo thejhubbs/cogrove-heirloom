@@ -318,7 +318,7 @@ def test_only_the_requested_files_are_chosen(test_grove: Path, monkeypatch: pyte
 
 	def choose(folder: Path, *, source) -> None:
 		assert folder != test_grove
-		tokens = python._requirement_tokens(python.declared_packages(source.root))
+		tokens = python._requirement_tokens(python._declared_packages(source.root))
 		python._write_lock(folder, tokens=tokens, freeze="croniter==2.1\n")
 
 	_pip_chooses(monkeypatch, choose=choose)
@@ -360,7 +360,7 @@ def test_only_resolution_reads_a_request_before_it_is_committed(
 	seen = []
 
 	def read() -> dict[str, str]:
-		return {item.name: item.value for item in (*python.declared_packages(test_grove), *ts.declared_packages(test_grove))}
+		return {item.name: item.value for item in (*python._declared_packages(test_grove), *ts._declared_packages(test_grove))}
 
 	def choose(folder: Path, *, source) -> None:
 		seen.append(read())
@@ -654,7 +654,7 @@ def _keep(root: Path) -> None:
 
 
 def _choices(root: Path) -> list[str]:
-	declarations = python.declared_packages(root)
+	declarations = python._declared_packages(root)
 	python._write_lock(
 		root, tokens=python._requirement_tokens(declarations), freeze="croniter==1.0\n" if declarations else "",
 	)

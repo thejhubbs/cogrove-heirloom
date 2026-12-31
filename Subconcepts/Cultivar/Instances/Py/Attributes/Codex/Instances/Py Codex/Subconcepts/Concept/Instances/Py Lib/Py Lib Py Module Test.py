@@ -232,7 +232,7 @@ def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch:
 	for target in (stood, fresh):
 		py_lib_py_module.write_closed(target, content=b"a value")
 		assert target.read_bytes() == b"a value"
-		assert stat.S_IMODE(target.stat().st_mode) == py_lib_py_module.CLOSED_MODE == 0o600
+		assert stat.S_IMODE(target.stat().st_mode) == py_lib_py_module._CLOSED_MODE == 0o600
 	assert held == [b"what it held, and longer", b""]
 
 

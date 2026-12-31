@@ -124,7 +124,7 @@ def _codex_connectors(binary: str) -> set[str]:
 				server.kill()
 
 
-def connectors_on(*, preference: str | None = None) -> set[str] | None:
+def _connectors_on(*, preference: str | None = None) -> set[str] | None:
 	name = instance_path(preference=preference).stem
 	if name not in _COMMANDS:
 		raise CodingAgentHarnessError(f"Cannot check connectors for {name}")
@@ -137,7 +137,7 @@ def connectors_on(*, preference: str | None = None) -> set[str] | None:
 		return None
 
 
-def connectors_address(*, preference: str | None = None) -> str:
+def _connectors_address(*, preference: str | None = None) -> str:
 	document = instance_document(preference=preference)
 	try:
 		body = document.get_mdai_heading("Connectors").mdai_heading_body_text
@@ -154,8 +154,8 @@ def check_connectors(declared: dict[str, list[str]]) -> tuple[str, str]:
 		return "ok", "nothing declared under `@AIC - Connectors`"
 	try:
 		harness = instance_path()
-		where = connectors_address(preference=harness.stem)
-		on = connectors_on(preference=harness.stem)
+		where = _connectors_address(preference=harness.stem)
+		on = _connectors_on(preference=harness.stem)
 	except CodingAgentHarnessError as exc:
 		return "warn", f"Could not check {', '.join(declared)} for unattended work. {exc}"
 	if on is None:

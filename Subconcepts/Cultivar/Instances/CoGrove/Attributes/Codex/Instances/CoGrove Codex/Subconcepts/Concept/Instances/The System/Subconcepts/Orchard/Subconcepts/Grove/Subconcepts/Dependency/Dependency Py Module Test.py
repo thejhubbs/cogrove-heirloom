@@ -41,7 +41,7 @@ import system_probe_py_module
 
 def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Path) -> None:
 	with pytest.raises(ValueError, match="pycli -C"):
-		py_py_module.declared_packages(tmp_path)
+		py_py_module._declared_packages(tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -184,7 +184,7 @@ def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, pro
 def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
 	_answers(monkeypatch, answers=[("Notes.mdai", answer)])
 	with pytest.raises(dependency.DeclarationError, match="Notes.mdai"):
-		py_py_module.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
+		py_py_module._declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
 # A broken list from the desk must leave the shelves free to report.
@@ -195,7 +195,7 @@ def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
 		("Shelves.mdai", "### Unrecognized"),
 	])
 	with pytest.raises(ValueError) as raised:
-		py_py_module.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
+		py_py_module._declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
 	message = str(raised.value)
 	assert "Desk.mdai needs one H4" in message
 	assert "Shelves.mdai has an unexpected" in message

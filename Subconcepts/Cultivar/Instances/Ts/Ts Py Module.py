@@ -36,7 +36,7 @@ _PACKAGE_JSON_HEAD = {"name": "grove", "private": True, "type": "module"}
 _ANY_VERSION = "*"
 
 
-def declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
+def _declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
 	def read(answer, group):
 		items = []
 		for entry in dependency_py_module.entries(answer, group=group):
@@ -100,7 +100,7 @@ class _Declared:
 
 
 def _declared(root: Path) -> _Declared:
-	packages = declared_packages(root)
+	packages = _declared_packages(root)
 	return _Declared(
 		packages=packages, ranges=_npm_ranges(packages),
 		engines={name: f">={floor}" for name, floor in _floors(root, names=(_NODE, _NPM)).items()},

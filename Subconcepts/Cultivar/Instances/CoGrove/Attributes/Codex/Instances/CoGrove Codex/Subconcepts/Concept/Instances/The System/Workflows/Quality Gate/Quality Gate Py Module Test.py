@@ -14,11 +14,11 @@ import py_py_module
 import quality_gate_py_module
 import ts_py_module
 import version_control_py_module
-from quality_gate_py_module import Check, Finding, GateInstance
+from quality_gate_py_module import Check, Finding, _GateInstance
 
 
-_SHELF = GateInstance(cultivar="Shelf", concept="Shelf Gate", py_module="shelf_gate_py_module", path="Shelf/Shelf Gate Py Module.py")
-_DESK = GateInstance(cultivar="Desk", concept="Desk Gate", py_module="desk_gate_py_module", path="Desk/Desk Gate Py Module.py")
+_SHELF = _GateInstance(cultivar="Shelf", concept="Shelf Gate", py_module="shelf_gate_py_module", path="Shelf/Shelf Gate Py Module.py")
+_DESK = _GateInstance(cultivar="Desk", concept="Desk Gate", py_module="desk_gate_py_module", path="Desk/Desk Gate Py Module.py")
 
 
 @pytest.fixture(autouse=True)
@@ -28,8 +28,8 @@ def results_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	return folder
 
 
-def _gates(monkeypatch: pytest.MonkeyPatch, *, gates: dict[GateInstance, object]) -> None:
-	monkeypatch.setattr(quality_gate_py_module, "discover_instances", lambda files: list(gates))
+def _gates(monkeypatch: pytest.MonkeyPatch, *, gates: dict[_GateInstance, object]) -> None:
+	monkeypatch.setattr(quality_gate_py_module, "_discover_instances", lambda files: list(gates))
 	monkeypatch.setattr(quality_gate_py_module, "_load", lambda instance: gates[instance])
 
 
@@ -206,7 +206,7 @@ def test_a_tool_that_fails_unread_is_an_error() -> None:
 
 
 def test_each_filed_gate_is_found_with_the_path_of_its_py_module() -> None:
-	instances = {instance.concept: instance for instance in quality_gate_py_module.discover_instances()}
+	instances = {instance.concept: instance for instance in quality_gate_py_module._discover_instances()}
 	assert instances["CoGrove Gate"].py_module == "cogrove_gate_py_module"
 	assert instances["CoGrove Gate"].path.endswith("/Instances/CoGrove Gate/CoGrove Gate Py Module.py")
 

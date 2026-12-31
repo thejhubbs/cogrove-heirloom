@@ -37,7 +37,7 @@ import version_control_worktree_py_module
 def test_every_dispatchable_executable_wrapper_has_a_definition() -> None:
 	missing = [
 		py_cli_command.concept
-		for py_cli_command in py_cli_py_module.discover_py_cli_commands()
+		for py_cli_command in py_cli_py_module._discover_py_cli_commands()
 		if not py_cli_command.definition
 	]
 	assert missing == []
@@ -61,10 +61,10 @@ def test_discover_py_cli_commands_reads_siblings_from_the_py_script_wrapper_fold
 	(folder / "Scratch Tool Py Script.py").write_text("", encoding="utf-8")
 	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
-	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
+	py_cli_commands = py_cli_py_module._discover_py_cli_commands()
 
 	assert py_cli_commands == [
-		py_cli_py_module.PyCliCommand(
+		py_cli_py_module._PyCliCommand(
 			cultivar="Scratch Cultivar",
 			name="scratch_tool_py_script",
 			concept="Scratch Tool",
@@ -82,10 +82,10 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 	service = _scratch_service(cultivar, text="")
 	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
-	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
+	py_cli_commands = py_cli_py_module._discover_py_cli_commands()
 
 	assert py_cli_commands == [
-		py_cli_py_module.PyCliCommand(
+		py_cli_py_module._PyCliCommand(
 			cultivar="Scratch Cultivar",
 			name="scratch_tool_py_service",
 			concept="Scratch Tool",
@@ -97,7 +97,7 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 
 
 def test_print_help_lists_each_definition_beside_its_name(capsys) -> None:
-	py_cli_command = py_cli_py_module.PyCliCommand(
+	py_cli_command = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_script",
 		concept="Scratch Tool",
@@ -105,14 +105,14 @@ def test_print_help_lists_each_definition_beside_its_name(capsys) -> None:
 		path=Path("Scratch Tool Py Script.py"),
 		definition="Does a scratch thing.",
 	)
-	py_cli_py_module.print_help([py_cli_command])
+	py_cli_py_module._print_help([py_cli_command])
 	out = capsys.readouterr().out
 	assert "scratch_tool_py_script  Does a scratch thing." in out
 	assert "Each `@Py Service`" not in out
 
 
 def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> None:
-	py_cli_command = py_cli_py_module.PyCliCommand(
+	py_cli_command = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_script",
 		concept="Scratch Tool",
@@ -120,7 +120,7 @@ def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> N
 		path=Path("Scratch Tool Py Script.py"),
 		definition="Does a scratch thing.",
 	)
-	service = py_cli_py_module.PyCliCommand(
+	service = py_cli_py_module._PyCliCommand(
 		cultivar="Scratch Cultivar",
 		name="scratch_tool_py_service",
 		concept="Scratch Tool",
@@ -128,7 +128,7 @@ def test_print_help_lists_each_py_service_apart_from_each_py_script(capsys) -> N
 		path=Path("Scratch Tool Py Service.py"),
 		definition="Keeps a scratch thing running.",
 	)
-	py_cli_py_module.print_help([py_cli_command, service])
+	py_cli_py_module._print_help([py_cli_command, service])
 	py_scripts, services = capsys.readouterr().out.split("Each `@Py Service`, by `@Cultivar`")
 	assert "scratch_tool_py_script " in py_scripts
 	assert "scratch_tool_py_service" not in py_scripts
@@ -173,7 +173,7 @@ def test_dispatch_returns_a_services_refusal_as_its_own(
 def test_a_command_takes_no_python_settings_from_the_caller(monkeypatch) -> None:
 	for name in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "PYTHONUTF8"):
 		monkeypatch.setenv(name, "elsewhere")
-	env = py_cli_py_module.child_env()
+	env = py_cli_py_module._child_env()
 	assert env["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER) and env["PYTHONUTF8"] == "1"
 	assert not {"PYTHONHOME", "PYTHONPYCACHEPREFIX"} & env.keys()
 
@@ -190,7 +190,7 @@ def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
 			"import py_bootstrap; print(py_bootstrap.GROVE_FOLDER_ROOT)",
 		],
 		cwd=str(tmp_path),
-		env=py_cli_py_module.child_env(),
+		env=py_cli_py_module._child_env(),
 		capture_output=True,
 		text=True,
 	)

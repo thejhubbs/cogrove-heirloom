@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -210,8 +209,7 @@ def _asked(concept: str, *, commands: dict[str, str]) -> list[dependency_py_modu
 
 
 def _on(monkeypatch: pytest.MonkeyPatch, *, systems: list[str]) -> None:
-	records = [SimpleNamespace(name=name) for name in ("Mac OS", "Ubuntu OS", "Unix OS", "WSL OS")]
-	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: records)
+	monkeypatch.setattr(operating_system_py_module, "system_names", lambda: {"Mac OS", "Ubuntu OS", "Unix OS", "WSL OS"})
 	monkeypatch.setattr(operating_system_py_module, "detected_systems", lambda: systems)
 
 

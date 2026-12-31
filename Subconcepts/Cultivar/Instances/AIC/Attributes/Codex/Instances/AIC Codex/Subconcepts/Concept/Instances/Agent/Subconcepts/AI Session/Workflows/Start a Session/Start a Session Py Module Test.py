@@ -92,7 +92,7 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	)
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=broken))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: [overdue]))
-	assert start_a_session_py_module.collect_problems() == [
+	assert start_a_session_py_module._collect_problems() == [
 		f"`@{shelf_count}` failed: the shelf is locked",
 		overdue,
 	]
@@ -104,7 +104,7 @@ def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch, given: object)
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: given))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: ["three loans overdue"]))
-	failed, other = start_a_session_py_module.collect_problems()
+	failed, other = start_a_session_py_module._collect_problems()
 	assert "Shelf Count" in failed and "problems()" in failed
 	assert other == "three loans overdue"
 
@@ -114,7 +114,7 @@ def test_a_failed_search_is_one_warning(monkeypatch) -> None:
 		raise OSError("the catalogue is gone")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", broken)
-	assert start_a_session_py_module.collect_problems() == [
+	assert start_a_session_py_module._collect_problems() == [
 		"Could not collect `@Start a Session - Provides a Heading Hook - Raises Problems`. the catalogue is gone"
 	]
 
@@ -141,7 +141,7 @@ def test_the_problems_stand_when_the_new_skill_cannot_be_read(test_grove: Path, 
 	skill = next(test_grove.rglob("Start a Session Skill.mdai"))
 	skill.unlink()
 	_commit_all(test_grove, message="Remove the instructions")
-	monkeypatch.setattr(start_a_session_py_module, "collect_problems", lambda: ["the oven is off"])
+	monkeypatch.setattr(start_a_session_py_module, "_collect_problems", lambda: ["the oven is off"])
 	report = start_a_session_py_module.read_after_update()
 	assert "files" not in report
 	assert report["problems"][0] == "the oven is off"
@@ -350,7 +350,7 @@ def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path, monke
 		return types.SimpleNamespace(problems=lambda: [section["concept"]])
 
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", ledger)
-	raisers = start_a_session_py_module.collect_problems()
+	raisers = start_a_session_py_module._collect_problems()
 	assert {"Loan Ledger", "Shelf Count"} <= set(raisers)
 	assert "Reading Room" not in raisers
 
@@ -488,7 +488,7 @@ def overdue(title: str) -> str:
 
 
 def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> dict:
-	monkeypatch.setattr(start_a_session_py_module, "collect_problems", lambda: raised_problems or [])
+	monkeypatch.setattr(start_a_session_py_module, "_collect_problems", lambda: raised_problems or [])
 	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", start_a_session_py_module.read_after_update)
 	monkeypatch.setattr(start_a_session_py_module, "_tended_codebases_root", lambda: codebases or tmp_path / "none")
 	monkeypatch.setattr(start_a_session_py_module, "_tend_folder", lambda payload, *, warnings: None)

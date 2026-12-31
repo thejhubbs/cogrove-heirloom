@@ -40,97 +40,6 @@ tuple[str, ...]
 
 ---
 
-## PyCliCommand
-
-Frozen dataclass for one `@Py CLI - Command`, carrying `cultivar` (str), `name` (str), `concept` (str), `facet` (str), `path` (Path), and `definition` (str) of the `@Py Script` or `@Py Service` it names. `name` is the `@Py CLI - Command` itself. `facet` is `Py Script` or `Py Service`, and `path` is that file. Immutable and sortable by `(cultivar, name)`.
-
----
-
-## discover_py_cli_commands
-
-Walk each `@Cultivar` in `py_bootstrap.CODE_FOLDER` through `@Cultivar Py Module Wrapper - iter_peer_cultivars`. Pair each `@Py Script Wrapper` and `@Py Service Wrapper` with the executable beside it. Use `@Py Lib Py Module Wrapper - identifier_from_concept` for its name and the `@Mdai Definition` of the `@Executable Wrapper` for its description, empty when absent. Return the sorted list.
-
-### Use
-
-```
-discover_py_cli_commands()
-```
-
-### Returns
-
-#### Type
-
-list[PyCliCommand]
-
----
-
-## print_help
-
-Print the usage of `pycli`, then each `@Py Script` of `py_cli_commands` grouped by `@Cultivar`, then each `@Py Service` of `py_cli_commands` grouped by `@Cultivar` under a line of its own, which says a service runs until it is stopped. With no service in `py_cli_commands` that line is left out. Groups are sorted alphabetically by `@Cultivar - Name`; within each group entries keep the order of `py_cli_commands`, which `discover_py_cli_commands` returns in name order. Each entry shows name and definition on one line (or name alone if the definition is empty). Prints at the end the hint for the help of one `@Py Script` or `@Py Service`.
-
-### Use
-
-```
-print_help(
-	<py_cli_commands>
-)
-```
-
-### Arguments Table
-
-#### py_cli_commands
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[PyCliCommand]
-
----
-
-## suggest
-
-Return up to 3 close-match suggestions from ``py_cli_commands`` for an unknown ``name``, using `difflib.get_close_matches` with a 0.5 cutoff.
-
-### Use
-
-```
-suggest(
-	<name>,
-	py_cli_commands=<py_cli_commands>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### py_cli_commands
-
-##### Required
-
-##### Type
-
-list[PyCliCommand]
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
 ## command_line
 
 The words that start a `@Py CLI - Command` in the current folder, under `@Py CLI - Starting a New Call`. They name the launcher of this call, so they work while this call lasts.
@@ -365,27 +274,9 @@ dict
 
 ---
 
-## child_env
-
-Use `py_bootstrap.CODE_FOLDER` alone for `PYTHONPATH` in a copy of the environment. Drop an inherited `PYTHONHOME` and `PYTHONPYCACHEPREFIX` so the chosen interpreter and code folder govern imports and bytecode. Set `PYTHONUTF8`, so text is read and written as UTF-8 on every `@Machine`.
-
-### Use
-
-```
-child_env()
-```
-
-### Returns
-
-#### Type
-
-dict[str, str]
-
----
-
 ## dispatch
 
-Resolve `argv` against `## discover_py_cli_commands`. A bare call, `--help` or `-h` prints help and returns 0. An unknown or ambiguous name reports the problem on stderr and returns 1. Run the selected `@Py Script` or `@Py Service` under `## child_env` with the caller’s streams and return its exit code.
+Find the `@Py CLI - Command` that `argv` names under `@Py CLI - Dispatch`. A bare call, `--help` or `-h` prints help and returns 0. An unknown or ambiguous name reports the problem on stderr and returns 1. Run the selected `@Py Script` or `@Py Service` with the caller’s streams and return its exit code.
 
 ### Use
 

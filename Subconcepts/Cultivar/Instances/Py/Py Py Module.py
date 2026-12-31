@@ -45,7 +45,7 @@ _PIP_BOUND = re.compile(
 _VENV_MODULE = "ensurepip"
 
 
-def declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
+def _declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
 	def read(answer, group):
 		items = []
 		for entry in dependency_py_module.entries(answer, group=group):
@@ -138,7 +138,7 @@ def _python_pins(text: str, *, declarations: list[dependency_py_module.Requireme
 	return pins
 
 
-def python_versions(commit: str) -> dict[str, str]:
+def locked_versions(commit: str) -> dict[str, str]:
 	text = version_control_py_module.file_bytes_at(_LOCKFILE_NAME, commit=commit).decode("utf-8")
 	return _pinned_versions(text)
 
@@ -394,7 +394,7 @@ def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 
 
 def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
-	declarations = declared_packages(source.root)
+	declarations = _declared_packages(source.root)
 	tokens = _requirement_tokens(declarations)
 	python = _create_venv(folder)
 	if tokens:
@@ -492,7 +492,7 @@ def _installed_problem(source: py_lib_py_module.CommittedFiles, *, declarations:
 
 PACKAGES = dependency_py_module.PackageSet(
 	name="python", files=(_LOCKFILE_NAME,), choose=_resolve_packages,
-	problem=lambda root: _installed_problem(py_lib_py_module.CommittedFiles(root=root), declarations=declared_packages(root)),
+	problem=lambda root: _installed_problem(py_lib_py_module.CommittedFiles(root=root), declarations=_declared_packages(root)),
 )
 
 
@@ -549,7 +549,7 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 		dependency_py_module.Need(name="launcher", check=lambda _: py_cli_py_module.check_launcher(source)),
 		dependency_py_module.kept_files(root, name="python version files", expected=lambda: _version_files(source)),
 		dependency_py_module.Need(
-			name="venv", read=lambda: declared_packages(root), packages=PACKAGES,
+			name="venv", read=lambda: _declared_packages(root), packages=PACKAGES,
 			check=lambda declarations: _check_venv(source, declarations=declarations),
 			prepare=lambda declarations, folder: _environment(source, declarations=declarations, folder=folder),
 		),

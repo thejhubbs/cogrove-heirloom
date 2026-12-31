@@ -32,7 +32,7 @@ _ADDRESS = "https://example.com/connectors"
 # ---------------------------------------------------------------------------
 
 def test_each_harness_has_settings_of_its_own() -> None:
-	addresses = [connector.connectors_address(preference=name) for name in harness.supported_instances()]
+	addresses = [connector._connectors_address(preference=name) for name in harness.supported_instances()]
 	assert all(address.startswith("https://") for address in addresses)
 	assert len(set(addresses)) == len(addresses)
 
@@ -44,7 +44,7 @@ def test_each_harness_has_settings_of_its_own() -> None:
 # A service that moves its settings page is followed by editing its `@Instance` alone.
 def test_the_address_is_the_one_the_instance_opens_on(monkeypatch) -> None:
 	_instance(monkeypatch=monkeypatch, body=f"## Connectors\n\nGo to `{_ADDRESS}`, or use `/apps`.")
-	assert connector.connectors_address(preference="Book") == _ADDRESS
+	assert connector._connectors_address(preference="Book") == _ADDRESS
 
 
 # Directions that lead nowhere must not reach a person as if they were an address.
@@ -54,20 +54,20 @@ def test_the_address_is_the_one_the_instance_opens_on(monkeypatch) -> None:
 def test_an_instance_that_opens_on_no_address_is_refused(monkeypatch, body: str) -> None:
 	_instance(monkeypatch=monkeypatch, body=body)
 	with pytest.raises(harness.CodingAgentHarnessError, match="Book Harness - Connectors"):
-		connector.connectors_address(preference="Book")
+		connector._connectors_address(preference="Book")
 
 
 def test_connectors_on_names_each_connector_connected_without_the_prefix(tmp_path: Path, monkeypatch) -> None:
 	machine = _claude_listing(tmp_path, monkeypatch=monkeypatch, listing=_LISTING)
-	assert connector.connectors_on(preference="Claude Code") == {"Gmail", "Google Calendar", "Zoom for Claude"}
+	assert connector._connectors_on(preference="Claude Code") == {"Gmail", "Google Calendar", "Zoom for Claude"}
 	assert (machine / "asked").read_text(encoding="utf-8").splitlines() == ["mcp list"]
 
 
 def test_connectors_on_is_none_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_claude_listing(tmp_path, monkeypatch=monkeypatch, listing=_LISTING, exit_code=1)
-	assert connector.connectors_on(preference="Claude Code") is None
+	assert connector._connectors_on(preference="Claude Code") is None
 	monkeypatch.setattr(connector.shutil, "which", lambda name: None)
-	assert connector.connectors_on(preference="Claude Code") is None
+	assert connector._connectors_on(preference="Claude Code") is None
 
 
 def test_connectors_on_is_none_where_the_harness_overruns(tmp_path: Path, monkeypatch) -> None:
@@ -77,7 +77,7 @@ def test_connectors_on_is_none_where_the_harness_overruns(tmp_path: Path, monkey
 		raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
 
 	monkeypatch.setattr(connector, "_run_process", overrun)
-	assert connector.connectors_on(preference="Claude Code") is None
+	assert connector._connectors_on(preference="Claude Code") is None
 
 
 # Installed apps that cannot be used do not count as connected.
@@ -87,7 +87,7 @@ def test_installed_alone_does_not_count(tmp_path: Path, monkeypatch, enabled, ca
 		{"runtimeName": "Google Calendar", "enabled": enabled, "callable": callable_now},
 		{"runtimeName": "Gmail", "enabled": True, "callable": True},
 	]})
-	assert connector.connectors_on(preference="Codex") == {"Gmail"}
+	assert connector._connectors_on(preference="Codex") == {"Gmail"}
 
 
 # The empty set is reserved for a successful check.
@@ -96,14 +96,14 @@ def test_installed_alone_does_not_count(tmp_path: Path, monkeypatch, enabled, ca
 ])
 def test_unknown_is_distinct_from_empty(tmp_path: Path, monkeypatch, reply, expected) -> None:
 	_apps(tmp_path, monkeypatch=monkeypatch, reply=reply)
-	assert connector.connectors_on(preference="Codex") == expected
+	assert connector._connectors_on(preference="Codex") == expected
 
 
 # A server that never finishes its first line cannot hold up a check indefinitely.
 def test_a_stalled_server_is_ended(tmp_path: Path, monkeypatch) -> None:
 	_apps(tmp_path, monkeypatch=monkeypatch, reply={}, stall=True)
 	monkeypatch.setattr(connector, "_SECONDS", 0.1)
-	assert connector.connectors_on(preference="Codex") is None
+	assert connector._connectors_on(preference="Codex") is None
 
 
 # Both the result and the directions to connect must belong to the harness checked.
@@ -113,8 +113,8 @@ def test_only_the_default_connection_serves_the_schedule(tmp_path: Path, monkeyp
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
 	_declare_connectors(tmp_path, concept="Beta", connectors=["gmail"])
 	monkeypatch.setattr(connector, "instance_path", lambda: Path("Claude Code Harness.mdai"))
-	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: {"Gmail"} if preference == on else set())
-	monkeypatch.setattr(connector, "connectors_address", lambda *, preference: f"{preference} settings")
+	monkeypatch.setattr(connector, "_connectors_on", lambda *, preference: {"Gmail"} if preference == on else set())
+	monkeypatch.setattr(connector, "_connectors_address", lambda *, preference: f"{preference} settings")
 	need, = aic_py_module.needs(SimpleNamespace(root=tmp_path))
 	assert need.name == "connectors"
 	status, detail = need.check(need.read())
@@ -129,32 +129,32 @@ def test_without_a_default_the_check_warns_only_if_a_source_needs_it(tmp_path: P
 	def missing():
 		raise harness.CodingAgentHarnessError("Add ## Default")
 	monkeypatch.setattr(connector, "instance_path", missing)
-	assert connector.check_connectors(aic_py_module.declared_connectors(tmp_path))[0] == "ok"
+	assert connector.check_connectors(aic_py_module._declared_connectors(tmp_path))[0] == "ok"
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
-	status, detail = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	status, detail = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
 	assert status == "warn" and "Default" in detail
 
 
 def test_connectors_fail_for_each_missing_connection(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
 	assert result[1] == "nothing declared under `@AIC - Connectors`"
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
 	assert result == (
 		"fail",
 		f"not turned on and connected in Default Harness: Google Docs (Alpha.mdai); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
 	assert result == ("ok", "Gmail, Google Calendar, Google Docs")
 
 
 def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
 	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	result = connector.check_connectors(aic_py_module._declared_connectors(tmp_path))
 	assert result[0] == "warn"
 	assert result[1].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 
@@ -175,7 +175,7 @@ def test_docs_depends_on_the_tools_offered_by_drive(tmp_path: Path, monkeypatch,
 	_apps(tmp_path, monkeypatch=monkeypatch, reply={"apps": [
 		{"runtimeName": "Google Drive", "id": "files", "enabled": True, "callable": True},
 	]}, tools=tools)
-	assert connector.connectors_on(preference="Codex") == expected
+	assert connector._connectors_on(preference="Codex") == expected
 
 
 # The app server can supply the canonical name separately.
@@ -183,7 +183,7 @@ def test_missing_runtime_name_is_resolved_by_id(tmp_path: Path, monkeypatch) -> 
 	_apps(tmp_path, monkeypatch=monkeypatch, reply={"apps": [
 		{"runtimeName": None, "id": "mail", "enabled": True, "callable": True},
 	]}, details={"apps": [{"id": "mail", "name": "Gmail"}]})
-	assert connector.connectors_on(preference="Codex") == {"Gmail"}
+	assert connector._connectors_on(preference="Codex") == {"Gmail"}
 
 
 # ---------------------------------------------------------------------------
@@ -264,7 +264,7 @@ def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
 	monkeypatch.setattr(
 		connector, "instance_path", lambda: Path("Default Harness.mdai")
 	)
-	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: on)
+	monkeypatch.setattr(connector, "_connectors_on", lambda *, preference: on)
 	monkeypatch.setattr(
-		connector, "connectors_address", lambda *, preference: _ADDRESS
+		connector, "_connectors_address", lambda *, preference: _ADDRESS
 	)

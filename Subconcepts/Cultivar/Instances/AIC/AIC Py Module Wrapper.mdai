@@ -10,42 +10,6 @@ import aic_py_module
 
 ---
 
-## declared_connectors
-
-Read `@AIC - Connectors`. Give each name with every file that requests it, keeping the first spelling.
-
-### Use
-
-```
-declared_connectors(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-dict[str, list[str]]
-
-### Raises
-
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
-
----
-
 ## needs
 
 Give the needs under `@AIC - Manages Dependencies`.

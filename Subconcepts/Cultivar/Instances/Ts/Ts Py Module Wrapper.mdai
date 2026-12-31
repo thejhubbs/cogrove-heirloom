@@ -10,42 +10,6 @@ import ts_py_module
 
 ---
 
-## declared_packages
-
-Read `@Ts - Npm Packages`. Keep each valid npm name with its range and declaring path.
-
-### Use
-
-```
-declared_packages(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-list[dependency_py_module.Requirement]
-
-### Raises
-
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
-
----
-
 ## PACKAGES
 
 The npm packages in `node_modules/`.

@@ -42,81 +42,9 @@ Iterator[CheckedFiles]
 
 ## Check
 
-Each `@Quality Gate - Check` has a `name` and a `tier` (`"fast"` or `"full"`). Its `run` takes the run’s `CheckedFiles` and returns a list of `Finding`.
+Each `@Quality Gate - Check` has a `name` and a `tier` (`"fast"` or `"full"`). Its `run` takes the run’s `CheckedFiles` and returns a list of `Finding`. The `@Py Module` of each `@Instance` offers its list through `checks()`.
 
 `packages` is a tuple of each `@Dependency Py Module Wrapper - PackageSet` the check uses, such as `@Py Py Module Wrapper - PACKAGES`. The default is empty. See `@Quality Gate - Whole Coverage`.
-
----
-
-## GateInstance
-
-One filed `@Instance`: `cultivar`, `concept`, `py_module`, the programmatic name of its `@Py Module`, and `path`, the `@Grove - Path` of that `@Py Module`. The `@Py Module` of an `@Instance` offers `checks()`, which returns a list of `Check`.
-
----
-
-## emit_progress
-
-Print one line of progress on stderr, which is never part of the JSON on stdout.
-
-### Use
-
-```
-emit_progress(
-	<message>
-)
-```
-
-### Arguments Table
-
-#### message
-
-##### Positional
-
-##### Type
-
-str
-
-##### Default
-
-""
-
----
-
-## discover_instances
-
-Probe every `@Cultivar` for the `@Promise Facet` of each `@Instance` of `@Quality Gate`, and return one `GateInstance` for each.
-
-### Use
-
-```
-discover_instances(
-	<files>
-)
-```
-
-### Arguments Table
-
-#### files
-
-##### Description
-
-The files of this run of `@Quality Gate`. Omit to take the committed files for this call.
-
-##### Positional
-
-##### Type
-
-CheckedFiles | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[GateInstance]
 
 ---
 

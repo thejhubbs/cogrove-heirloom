@@ -116,7 +116,7 @@ On each call, `@Py CLI` takes the definition and implementation of each `## Comm
 
 The copy supplies the `@Cultivar`s to search, each `@Py Script Wrapper` and `@Py Service Wrapper` to list, and the executable beside it. Commit a new executable with its `@Executable Wrapper` to make it available by `@Concept - Programmatic Name`. Help, accepted arguments and defaults come from the same copy.
 
-`@Py CLI Py Module Wrapper - child_env` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there, and leaves the caller’s own Python settings out. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
+`@Py CLI` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there, and leaves the caller’s own Python settings out. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
 
 The launcher waits for the `@Py Script` or `@Py Service` to exit before removing its copy. A call already running keeps its code through a later commit.
 

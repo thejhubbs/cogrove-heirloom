@@ -10,50 +10,14 @@ import py_py_module
 
 ---
 
-## declared_packages
+## locked_versions
 
-Read `@Py - Python Packages`. Keep each name with its range and declaring path. A bad range names the file.
-
-### Use
-
-```
-declared_packages(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-list[dependency_py_module.Requirement]
-
-### Raises
-
-`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
-
----
-
-## python_versions
-
-Read the exact Python versions named by one commit in this `@Grove`. Return them by normalized distribution name. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
+The version of each Python package that one commit of this `@Grove` locks, by normalized distribution name. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
 
 ### Use
 
 ```
-python_versions(
+locked_versions(
 	<commit>
 )
 ```

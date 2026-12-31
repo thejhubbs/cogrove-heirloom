@@ -68,7 +68,7 @@ def test_a_compound_range_keeps_its_meaning(tmp_path: Path, pip: list[list[str]]
 def test_a_range_the_lock_cannot_answer_names_its_file(tmp_path: Path, value: str, problem: str) -> None:
 	_ask(tmp_path, file="Desk", packages={"paper": value})
 	with pytest.raises(ValueError, match=f"Desk.mdai declares paper.*{problem}"):
-		py_py_module.declared_packages(tmp_path)
+		py_py_module._declared_packages(tmp_path)
 
 
 # But no version of a package suits them both.

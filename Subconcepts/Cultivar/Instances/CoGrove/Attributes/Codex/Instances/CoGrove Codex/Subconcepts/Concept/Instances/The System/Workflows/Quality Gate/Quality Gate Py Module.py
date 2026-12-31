@@ -112,30 +112,30 @@ class Check:
 
 
 @dataclass(frozen=True)
-class GateInstance:
+class _GateInstance:
 	cultivar: str
 	concept: str
 	py_module: str
 	path: str
 
 
-def emit_progress(message: str = "") -> None:
+def _emit_progress(message: str = "") -> None:
 	print(message, file=sys.stderr)
 
 
-def discover_instances(files: CheckedFiles | None = None) -> list[GateInstance]:
+def _discover_instances(files: CheckedFiles | None = None) -> list[_GateInstance]:
 	payload = system_probe_py_module.probe_system(
 		facet=["promise_facet"],
 		concept_kind=["instance"],
 		parent_concept="Quality Gate",
 		system_probe_records=files.records if files is not None else None,
 	)
-	instances: list[GateInstance] = []
+	instances: list[_GateInstance] = []
 	for system_probe_record in payload["system_probe_records"]:
 		concept = system_probe_record["concept"]
 		promise_facet = PurePosixPath(system_probe_record["path"])
 		instances.append(
-			GateInstance(
+			_GateInstance(
 				cultivar=system_probe_record["cultivar"],
 				concept=concept,
 				py_module=py_lib_py_module.identifier_from_concept(concept) + "_py_module",
@@ -168,7 +168,7 @@ def run(*, tier: str = "full", gate: str | None = None) -> dict:
 
 
 def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) -> dict:
-	instances = discover_instances(files)
+	instances = _discover_instances(files)
 	if gate is not None:
 		instances = [instance for instance in instances if instance.concept == gate]
 		if not instances:
@@ -189,7 +189,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	results: list[dict] = []
 	findings: list[dict] = []
 	for i, (instance, check) in enumerate(planned, start=1):
-		emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
+		_emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
 		problem = next((unavailable[packages] for packages in check.packages if packages in unavailable), None)
 		report = [problem] if problem else _run_check(check, instance=instance, files=files)
 		found = [
@@ -237,7 +237,7 @@ def _write_result(payload: dict) -> None:
 		Path(written.name).unlink(missing_ok=True)
 
 
-def _checks(instance: GateInstance, *, tier: str) -> list[Check]:
+def _checks(instance: _GateInstance, *, tier: str) -> list[Check]:
 	try:
 		checks = _load(instance).checks()
 	except Exception as exc:
@@ -251,11 +251,11 @@ def _checks(instance: GateInstance, *, tier: str) -> list[Check]:
 	return [check for check in checks if tier == "full" or check.tier == "fast"]
 
 
-def _load(instance: GateInstance) -> ModuleType:
+def _load(instance: _GateInstance) -> ModuleType:
 	return importlib.import_module(instance.py_module)
 
 
-def _run_check(check: Check, *, instance: GateInstance, files: CheckedFiles) -> list[Finding]:
+def _run_check(check: Check, *, instance: _GateInstance, files: CheckedFiles) -> list[Finding]:
 	try:
 		return list(check.run(files))
 	except Exception as exc:
@@ -285,12 +285,12 @@ def _render_check(name: str, *, ok: bool, findings: list[dict]) -> None:
 	counts = ", ".join(
 		f"{count} {label}" for count, label in ((errors, "error(s)"), (warnings, "warning(s)")) if count
 	)
-	emit_progress(f"{'PASS' if ok else 'FAIL'} {name}" + (f": {counts}" if counts else ""))
+	_emit_progress(f"{'PASS' if ok else 'FAIL'} {name}" + (f": {counts}" if counts else ""))
 	for finding in findings[:_SHOWN_PER_CHECK]:
-		emit_progress(f"  {_line(finding)}")
+		_emit_progress(f"  {_line(finding)}")
 	if len(findings) > _SHOWN_PER_CHECK:
-		emit_progress(f"  … {len(findings) - _SHOWN_PER_CHECK} more on stdout")
-	emit_progress()
+		_emit_progress(f"  … {len(findings) - _SHOWN_PER_CHECK} more on stdout")
+	_emit_progress()
 
 
 def _render_verdict(
@@ -298,13 +298,13 @@ def _render_verdict(
 ) -> None:
 	errors = [finding for finding in findings if finding["severity"] == "error"]
 	if errors:
-		emit_progress("Errors:")
+		_emit_progress("Errors:")
 		for finding in errors[:_SHOWN_AT_THE_END]:
-			emit_progress(f"  {finding['gate']} · {finding['check']}: {_line(finding)}")
+			_emit_progress(f"  {finding['gate']} · {finding['check']}: {_line(finding)}")
 		if len(errors) > _SHOWN_AT_THE_END:
-			emit_progress(f"  … {len(errors) - _SHOWN_AT_THE_END} more on stdout")
+			_emit_progress(f"  … {len(errors) - _SHOWN_AT_THE_END} more on stdout")
 	failed = sum(1 for result in results if not result["ok"])
-	emit_progress(
+	_emit_progress(
 		f"{gate or 'Quality Gate'} ({tier}): {'PASS' if ok else 'FAIL'}, "
 		f"{failed} of {len(results)} check(s) failed "
 		f"[commit {files.commit[:12]}, artifacts {(files.artifact_commit or 'none')[:12]}]"

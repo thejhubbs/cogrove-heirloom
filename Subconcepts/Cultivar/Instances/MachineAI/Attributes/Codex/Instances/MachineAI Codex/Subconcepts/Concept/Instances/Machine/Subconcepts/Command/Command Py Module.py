@@ -33,7 +33,7 @@ def required(request: dependency_py_module.Requirement) -> RequiredCommand:
 			"Give a lowest version as `>=22.12`, one system as On `@Mac OS`, or both in that order"
 		)
 	floor, system = match.groups()
-	if system and system not in {record.name for record in operating_system_py_module.system_records()}:
+	if system and system not in operating_system_py_module.system_names():
 		raise ValueError(f"{request.path} declares {request.name} on `@{system}`, which is no `@Operating System`")
 	return RequiredCommand(
 		name=request.name,

@@ -21,7 +21,7 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 		for path, text in fixtures
 	])
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	assert aic_py_module.declared_connectors(root) == {
+	assert aic_py_module._declared_connectors(root) == {
 		"Calendar": ["Notes.mdai"],
 		"gmail": ["Alpha.mdai", "Beta.mdai", "Notes.mdai"],
 		"Google Docs": ["Beta.mdai"],

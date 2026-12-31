@@ -169,7 +169,7 @@ def test_non_literal_default_is_refused(tmp_path: Path) -> None:
 def test_every_dispatchable_executable_wrapper_builds_a_parser(capsys) -> None:
 	# `--help` builds the whole parser, evaluating every Type and Default,
 	# then exits 0 before any required argument is checked.
-	for py_cli_command in py_cli_py_module.discover_py_cli_commands():
+	for py_cli_command in py_cli_py_module._discover_py_cli_commands():
 		with pytest.raises(SystemExit) as exit_info:
 			py_script_wrapper_py_module.pycli_parser(
 				file=str(py_cli_command.path), argv=["--help"]

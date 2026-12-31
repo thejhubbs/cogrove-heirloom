@@ -58,7 +58,7 @@ def test_packages_are_read_with_their_ranges(tmp_path: Path) -> None:
 		"@scope/tool": "^1.2.0", "desk": "1.0 - 2.1", "left-pad": "", "print": ">=1.2.3-beta.1 <2.0.0 || 4.x",
 	}
 	_ask(tmp_path, file="Page", packages={**ranges, "spaced": ">=1.2   <2"})
-	declarations = ts_py_module.declared_packages(tmp_path)
+	declarations = ts_py_module._declared_packages(tmp_path)
 	assert {item.name: item.value for item in declarations} == {**ranges, "spaced": ">=1.2 <2"}
 	assert {item.path for item in declarations} == {"Page.mdai"}
 
@@ -71,7 +71,7 @@ def test_packages_are_read_with_their_ranges(tmp_path: Path) -> None:
 def test_a_request_npm_cannot_use_names_its_file(tmp_path: Path, name: str, value: str, problem: str) -> None:
 	_ask(tmp_path, file="Page", packages={name: value})
 	with pytest.raises(ValueError, match=f"Page.mdai.*{problem}"):
-		ts_py_module.declared_packages(tmp_path)
+		ts_py_module._declared_packages(tmp_path)
 
 
 # But the two files disagree about the version.

@@ -11,7 +11,7 @@ from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_sh
 from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
 
 
-NO_SYSTEM_DETECTED = "no `@Operating System` `@Instance` matches this `@Machine`"
+_NO_SYSTEM_DETECTED = "no `@Operating System` `@Instance` matches this `@Machine`"
 HOW_TO_INSTALL = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
@@ -20,20 +20,24 @@ class OperatingSystemError(RuntimeError):
 
 
 @dataclass(frozen=True)
-class SystemRecord:
+class _SystemRecord:
 	name: str
 	detection: tuple[MdaiKeyLine, ...]
 	parent: str | None
 
 
-def system_records() -> list[SystemRecord]:
+def _system_records() -> list[_SystemRecord]:
 	with py_lib_py_module.one_commit() as source:
 		home = source.named("Operating System.mdai").parent
 		records = _records_in(home / "Instances", source=source, parent=None)
 		return sorted(records, key=lambda record: record.name)
 
 
-def _records_in(folder: Path, *, source: py_lib_py_module.CommittedFiles, parent: str | None) -> Iterator[SystemRecord]:
+def system_names() -> set[str]:
+	return {record.name for record in _system_records()}
+
+
+def _records_in(folder: Path, *, source: py_lib_py_module.CommittedFiles, parent: str | None) -> Iterator[_SystemRecord]:
 	# Each `@Variant` carries the system whose Variants folder holds it.
 	prefix = folder.relative_to(source.root).as_posix() + "/"
 	for path in source.paths:
@@ -43,22 +47,16 @@ def _records_in(folder: Path, *, source: py_lib_py_module.CommittedFiles, parent
 		if filename != f"{child}.mdai":
 			continue
 		doc = MdaiFile.from_text(source.read_text(source.root / path))
-		yield SystemRecord(name=child, detection=doc.key_block("Detection", required=False) or (), parent=parent)
+		yield _SystemRecord(name=child, detection=doc.key_block("Detection", required=False) or (), parent=parent)
 		yield from _records_in(folder / child / "Variants", source=source, parent=child)
 
 
-def release_fields() -> dict[str, str]:
+def _release_fields() -> dict[str, str]:
 	# The release file is a Linux convention, and an `@Operating System` without one has no field.
 	try:
 		return freedesktop_os_release()
 	except OSError:
 		return {}
-
-
-def kernel_release() -> str:
-	# What `uname -r` prints. It reads the same to every process, where a job cron
-	# starts holds none of the variables a login session is given.
-	return platform_release()
 
 
 def _holds(
@@ -84,16 +82,16 @@ def _holds(
 	raise ValueError(f"unknown detection test {written!r}")
 
 
-def resolve_systems(
-	records: list[SystemRecord],
+def _resolve_systems(
+	records: list[_SystemRecord],
 	*,
 	environ: Mapping[str, str],
 	platform: str,
 	release: Mapping[str, str],
 	kernel: str,
-) -> tuple[list[SystemRecord], list[str]]:
+) -> tuple[list[_SystemRecord], list[str]]:
 	warnings: list[str] = []
-	matched: list[SystemRecord] = []
+	matched: list[_SystemRecord] = []
 	for record in records:
 		# An `@Operating System` `@Instance` with no test is reached only through a `@Variant` of it.
 		if not record.detection:
@@ -115,14 +113,14 @@ def resolve_systems(
 		if holds:
 			matched.append(record)
 	by_name = {record.name: record for record in records}
-	carried: list[SystemRecord] = []
+	carried: list[_SystemRecord] = []
 	for record in matched:
-		step: SystemRecord | None = record
+		step: _SystemRecord | None = record
 		while step is not None and step not in carried:
 			carried.append(step)
 			step = by_name.get(step.parent) if step.parent else None
 	if not matched:
-		warnings.append(NO_SYSTEM_DETECTED)
+		warnings.append(_NO_SYSTEM_DETECTED)
 	return carried, warnings
 
 
@@ -131,12 +129,13 @@ def this_system() -> str:
 
 
 def detected_systems() -> list[str]:
-	carried, warnings = resolve_systems(
-		system_records(),
+	carried, warnings = _resolve_systems(
+		_system_records(),
 		environ=os.environ,
 		platform=sys.platform,
-		release=release_fields(),
-		kernel=kernel_release(),
+		release=_release_fields(),
+		# Every process reads the same kernel, even a job cron starts without the variables of a login session.
+		kernel=platform_release(),
 	)
 	if not carried:
 		raise OperatingSystemError(", ".join(warnings))

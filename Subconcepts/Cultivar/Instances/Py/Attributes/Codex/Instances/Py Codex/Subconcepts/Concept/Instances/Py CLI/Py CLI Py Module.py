@@ -29,7 +29,7 @@ _EXECUTABLE_WRAPPER_GLOB = "* Wrapper.mdai"
 
 
 @dataclass(frozen=True)
-class PyCliCommand:
+class _PyCliCommand:
 	cultivar: str
 	name: str
 	concept: str
@@ -38,8 +38,8 @@ class PyCliCommand:
 	definition: str
 
 
-def discover_py_cli_commands() -> list[PyCliCommand]:
-	found: list[PyCliCommand] = []
+def _discover_py_cli_commands() -> list[_PyCliCommand]:
+	found: list[_PyCliCommand] = []
 	for cultivar_root in cultivar_py_module.iter_peer_cultivars(py_bootstrap.CODE_FOLDER):
 		for executable_wrapper in cultivar_root.rglob(_EXECUTABLE_WRAPPER_GLOB):
 			concept = executable_wrapper.parent.name
@@ -49,7 +49,7 @@ def discover_py_cli_commands() -> list[PyCliCommand]:
 				# The definition and executable come from the same folder.
 				definition = mdai_file_py_module.MdaiFile.from_path(executable_wrapper).definition
 				found.append(
-					PyCliCommand(
+					_PyCliCommand(
 						cultivar=cultivar_root.name,
 						name=py_lib_py_module.identifier_from_concept(f"{concept} {facet}"),
 						concept=concept,
@@ -61,8 +61,8 @@ def discover_py_cli_commands() -> list[PyCliCommand]:
 	return sorted(found, key=lambda s: (s.cultivar, s.name))
 
 
-def _print_by_cultivar(py_cli_commands: list[PyCliCommand], *, width: int) -> None:
-	groups: dict[str, list[PyCliCommand]] = {}
+def _print_by_cultivar(py_cli_commands: list[_PyCliCommand], *, width: int) -> None:
+	groups: dict[str, list[_PyCliCommand]] = {}
 	for s in py_cli_commands:
 		groups.setdefault(s.cultivar, []).append(s)
 	for cultivar in sorted(groups):
@@ -75,7 +75,7 @@ def _print_by_cultivar(py_cli_commands: list[PyCliCommand], *, width: int) -> No
 				print(f"	{s.name}")
 
 
-def print_help(py_cli_commands: list[PyCliCommand]) -> None:
+def _print_help(py_cli_commands: list[_PyCliCommand]) -> None:
 	print("usage: pycli <py_cli_command> [args...]")
 	print()
 	print("The CLI for the CoGrove lineage. Walks the tree of each")
@@ -98,7 +98,7 @@ def print_help(py_cli_commands: list[PyCliCommand]) -> None:
 	print("Help for one: pycli <py_cli_command> --help")
 
 
-def suggest(name: str, *, py_cli_commands: list[PyCliCommand]) -> list[str]:
+def _suggest(name: str, *, py_cli_commands: list[_PyCliCommand]) -> list[str]:
 	return difflib.get_close_matches(
 		name, [s.name for s in py_cli_commands], n=3, cutoff=0.5
 	)
@@ -155,7 +155,7 @@ def run_py_script(name: str, *, root: Path, args: Sequence[str] = ()) -> dict:
 	return payload
 
 
-def child_env() -> dict[str, str]:
+def _child_env() -> dict[str, str]:
 	# Only the selected code supplies imports, even on a registry miss.
 	env = dict(os.environ)
 	env.pop("PYTHONHOME", None)
@@ -167,17 +167,17 @@ def child_env() -> dict[str, str]:
 
 def dispatch(argv: list[str] | None = None, *, replace_process: bool = False) -> int:
 	args = list(sys.argv[1:] if argv is None else argv)
-	py_cli_commands = discover_py_cli_commands()
+	py_cli_commands = _discover_py_cli_commands()
 
 	if not args or args[0] in ("--help", "-h"):
-		print_help(py_cli_commands)
+		_print_help(py_cli_commands)
 		return 0
 
 	name, *rest = args
 	matches = [s for s in py_cli_commands if s.name == name]
 	if not matches:
 		print(f"ERROR: no `@Py Script` or `@Py Service` is named {name!r}", file=sys.stderr)
-		suggestions = suggest(name, py_cli_commands=py_cli_commands)
+		suggestions = _suggest(name, py_cli_commands=py_cli_commands)
 		if suggestions:
 			print(f"Did you mean: {', '.join(suggestions)}?", file=sys.stderr)
 		return 1
@@ -201,8 +201,8 @@ def dispatch(argv: list[str] | None = None, *, replace_process: bool = False) ->
 	command = [sys.executable, str(target.path), *rest]
 	if replace_process and os.name == "posix":
 		# The launcher waits for this process before removing the code.
-		os.execve(sys.executable, command, child_env())
-	return subprocess.run(command, env=child_env()).returncode
+		os.execve(sys.executable, command, _child_env())
+	return subprocess.run(command, env=_child_env()).returncode
 
 
 # ---------------------------------------------------------------------------

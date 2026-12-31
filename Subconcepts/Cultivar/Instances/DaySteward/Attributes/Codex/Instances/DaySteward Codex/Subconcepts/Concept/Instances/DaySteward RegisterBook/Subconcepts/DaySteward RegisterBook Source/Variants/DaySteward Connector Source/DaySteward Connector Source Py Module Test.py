@@ -223,10 +223,10 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	assert need.prepare(need.read(), tmp_path) == dependency_py_module.Repair()
 
 	monkeypatch.setattr(connectors, "instance_path", lambda: Path("Default Harness.mdai"))
-	monkeypatch.setattr(connectors, "connectors_address", lambda *, preference: "settings")
-	monkeypatch.setattr(connectors, "connectors_on", lambda *, preference: set())
+	monkeypatch.setattr(connectors, "_connectors_address", lambda *, preference: "settings")
+	monkeypatch.setattr(connectors, "_connectors_on", lambda *, preference: set())
 	for remaining in ([first, second], [second], []):
-		status, detail = connectors.check_connectors(aic_py_module.declared_connectors(test_grove))
+		status, detail = connectors.check_connectors(aic_py_module._declared_connectors(test_grove))
 		assert status == ("fail" if remaining else "ok")
 		for path in (first, second):
 			assert (path.relative_to(test_grove).as_posix() in detail) == (path in remaining)
