@@ -53,11 +53,11 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 
 
 def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> None:
-	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Bakery"
-	step = folder / "Bakery.mdai"
+	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "SampleBakery"
+	step = folder / "SampleBakery.mdai"
 	step.parent.mkdir(parents=True)
 	step.write_text(
-		"# Bakery\n\n---\n\n## Before opening\n\n"
+		"# SampleBakery\n\n---\n\n## Before opening\n\n"
 		"`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`\n\n"
 		"Check the flour.\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n"
 		"`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
@@ -65,14 +65,14 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 		"### IDE Extensions\n\n#### bakery.proofing\n", encoding="utf-8",
 	)
 	before = readme_py_module.render()
-	assert "[`@Bakery`](" not in before
+	assert "[`@SampleBakery`](" not in before
 	assert "grain-mill" not in before and "bakery.proofing" not in before
 	version_control_py_module.commit_paths(
 		[step.relative_to(test_grove).as_posix()], message="Check supplies at setup", root=test_grove,
 	)
 	step.unlink()
 	generated = readme_py_module.render()
-	assert generated.count("[`@Bakery`](") == 1
+	assert generated.count("[`@SampleBakery`](") == 1
 	assert "Check the flour." not in generated
 	path = step.relative_to(test_grove).as_posix()
 	assert f"[`grain-mill >= 3.5`]({path}) ·" in generated
@@ -82,11 +82,11 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 
 
 def test_the_setup_list_reads_commands_and_extensions_even_with_a_bad_package(test_grove: Path) -> None:
-	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Bakery"
-	step = folder / "Bakery.mdai"
+	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "SampleBakery"
+	step = folder / "SampleBakery.mdai"
 	folder.mkdir()
 	step.write_text(
-		"# Bakery\n\n---\n\n## Introduces `@Py` Dependencies\n\n`@Py - Provides a Heading Hook - Introduces Py Dependencies`\n\n"
+		"# SampleBakery\n\n---\n\n## Introduces `@Py` Dependencies\n\n`@Py - Provides a Heading Hook - Introduces Py Dependencies`\n\n"
 		"### Python Packages\n\n#### flour\n\nwrong\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
 		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n### IDE Extensions\n\n#### bakery.proofing\n"
 	)

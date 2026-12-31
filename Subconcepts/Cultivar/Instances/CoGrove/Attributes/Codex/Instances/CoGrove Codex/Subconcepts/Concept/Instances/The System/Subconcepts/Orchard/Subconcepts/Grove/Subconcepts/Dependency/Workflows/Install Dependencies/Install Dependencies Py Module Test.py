@@ -4,13 +4,17 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+import py_bootstrap
+
 import concept_py_module
 import dependency_py_module
+import heading_hook_py_module
 import ide_py_module
 import install_dependencies_py_module as installer
 import install_dependencies_py_script
@@ -32,6 +36,8 @@ pytestmark = pytest.mark.usefixtures("dependency_sections")
 
 # A library keeps its catalogue in a Grove. The desk, the press and the reading
 # room each ask for what they use, and one install puts the folder in step.
+
+_PROVIDERS = {"MachineAI": machineai_py_module, "Py": python, "Ts": ts}
 
 
 # ---------------------------------------------------------------------------
@@ -343,12 +349,13 @@ def test_only_the_requested_files_are_chosen(test_grove: Path, monkeypatch: pyte
 	assert (test_grove / "package-lock.json").read_text() == "draft\n" and held.read_text() == "still here\n"
 
 
-# The author asks for another Python and Node and keeps one more file private. An earlier edit is still in one of the files that follow,
-# and another holds a setting for the desk and the line endings of an old editor. Each file is written from the saved requests as
-# a commit will hold it, and named until it is committed.
+# The author asks for the very Python in use and for another Node, and keeps one more file private. An earlier edit is still in one of
+# the files that follow, and another holds a setting for the desk and the line endings of an old editor. Each file is written from the
+# saved requests as a commit will hold it, and named until it is committed.
 def test_the_files_that_follow_are_written_for_one_commit(test_grove: Path) -> None:
+	running = ".".join(map(str, sys.version_info[:3]))
 	saved = {
-		"Py Language.mdai": (r"(#### python\n\n).*", r"\1>=3.1"), "Ts Language.mdai": (r"(#### node\n\n).*", r"\1>=99.2"),
+		"Py Language.mdai": (r"(#### python\n\n).*", rf"\g<1>>={running}"), "Ts Language.mdai": (r"(#### node\n\n).*", r"\1>=99.2"),
 		"Env File.mdai": (r"\n\.env\n", "\n.env\n.env.old\n"),
 	}
 	changed = []
@@ -364,8 +371,8 @@ def test_the_files_that_follow_are_written_for_one_commit(test_grove: Path) -> N
 	project.write_text(held + "\n[tool.desk]\nlamp = true\n", newline="\r\n")
 	written = installer.resolve(test_grove, choice="files")["changed"]
 	assert sorted(written) == [".gitignore", ".nvmrc", ".python-version", "pyproject.toml"]
-	assert (test_grove / ".python-version").read_text() == "3.1\n" and (test_grove / ".nvmrc").read_text() == "99.2\n"
-	settled = re.sub("(requires-python = ).*", r'\1">=3.1"', held) + "\n[tool.desk]\nlamp = true\n"
+	assert (test_grove / ".python-version").read_text() == f"{running}\n" and (test_grove / ".nvmrc").read_text() == "99.2\n"
+	settled = re.sub("(requires-python = ).*", rf'\g<1>">={running}"', held) + "\n[tool.desk]\nlamp = true\n"
 	assert project.read_bytes() == settled.encode()
 	assert ".env.old" in (test_grove / ".gitignore").read_text().splitlines()
 	assert installer.resolve(test_grove, choice="files")["changed"] == written
@@ -454,7 +461,7 @@ def test_nothing_is_written_from_a_page_that_is_a_link(test_grove: Path, tmp_pat
 
 # But no provider offers what the author asks for.
 def test_an_unknown_choice_names_the_ones_there_are(test_grove: Path) -> None:
-	with pytest.raises(DependencyError, match="Choose --resolve files, python, npm"):
+	with pytest.raises(DependencyError, match="^Choose --resolve .*files.*python.*npm"):
 		installer.resolve(test_grove, choice="pip")
 
 
@@ -668,6 +675,20 @@ def test_resolve_refuses_an_heirloom(tmp_path: Path) -> None:
 # Staging
 # ---------------------------------------------------------------------------
 
+# The other providers look after things the library does not have. A copy of the `@Grove` has them all.
+@pytest.fixture(autouse=True)
+def _the_library_asks_its_own_providers(monkeypatch: pytest.MonkeyPatch) -> None:
+	ask, grove = heading_hook_py_module.ask, py_bootstrap.GROVE_FOLDER_ROOT
+
+	def asked(hook: str, **kwargs) -> list[heading_hook_py_module.Response]:
+		answers = ask(hook, **kwargs)
+		if py_bootstrap.GROVE_FOLDER_ROOT != grove:
+			return answers
+		return [answer for answer in answers if answer.section is None or answer.section["concept"] in _PROVIDERS]
+
+	monkeypatch.setattr(heading_hook_py_module, "ask", asked)
+
+
 @pytest.fixture
 def python_in_step(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The environment agrees with the lock, so no install has to build one.
@@ -755,7 +776,7 @@ def _choices(root: Path) -> list[str]:
 def _in_step(root: Path) -> list[str]:
 	# Each file that follows from the requests, as `--resolve files` writes it.
 	source = SimpleNamespace(root=root, paths=())
-	needs = [need for provider in (machineai_py_module, python, ts) for need in provider.needs(source) if need.choice == "files"]
+	needs = [need for provider in _PROVIDERS.values() for need in provider.needs(source) if need.choice == "files"]
 	return [*_choices(root), *(name for need in needs for name in _write(root, files=need.resolve(root)))]
 
 

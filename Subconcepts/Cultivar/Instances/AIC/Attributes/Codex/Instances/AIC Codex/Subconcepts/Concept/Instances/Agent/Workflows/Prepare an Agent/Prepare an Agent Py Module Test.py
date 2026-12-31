@@ -345,7 +345,8 @@ def test_a_file_its_section_and_its_group_share_one_reading_of_each_history(test
 	assert files["Bakery Guide"] == promise
 	assert files["Bakery Recipe"] == original
 	assert files["Bakery Recipe - Baking"].strip() == "## Baking\n\nBake for an hour."
-	assert files[flags] == {"Bakery Recipe": original, "Bakery Guide": promise}
+	# The `@Grove` can have pages of its own by that name.
+	assert files[flags].items() >= {"Bakery Recipe": original, "Bakery Guide": promise}.items()
 	later = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
 	assert later["Bakery Recipe"] == later[flags]["Bakery Recipe"] == path.read_text(encoding="utf-8")
 	assert "half an hour" in later["Bakery Recipe - Baking"]

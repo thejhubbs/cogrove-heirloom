@@ -613,7 +613,8 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert "Could not check installed extensions" in details["ide extensions"]
 	assert "nothing declared" in details["connectors"]
 	assert "claude" not in details["commands"] and "codex" not in details["commands"]
-	assert set(statuses) == {
+	# A provider of the `@Grove`'s own adds its checks to these.
+	assert set(statuses) >= {
 		"dependency declarations", "dependency providers", "git", "git identity", "forge sign-in", "cultivars", "connectors",
 		"command requests", "commands", "ide extensions", "python venv", "launcher", "venv", "node modules", *kept, *committed,
 	}
