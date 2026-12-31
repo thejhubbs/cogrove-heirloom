@@ -88,7 +88,7 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	shelf_count = "Shelf Count"
 	overdue = "A loan of The Long Way Home is three weeks overdue."
 	monkeypatch.setattr(
-		heading_hook_py_module, "collect", lambda hook: [{"concept": shelf_count}, {"concept": "Loan Ledger"}]
+		heading_hook_py_module, "collect", lambda hook, **_: [{"concept": shelf_count}, {"concept": "Loan Ledger"}]
 	)
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=broken))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: [overdue]))
@@ -98,10 +98,11 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	]
 
 
-# The shelf count sends something the opening report cannot print.
-def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
-	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: [object()]))
+# The shelf count sends something the opening report cannot print as lines.
+@pytest.mark.parametrize("given", [[object()], "one loan overdue", None])
+def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch, given: object) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
+	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: given))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: ["three loans overdue"]))
 	failed, other = start_a_session_py_module.collect_problems()
 	assert "Shelf Count" in failed and "problems()" in failed
@@ -109,7 +110,7 @@ def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch) -> None:
 
 
 def test_a_failed_search_is_one_warning(monkeypatch) -> None:
-	def broken(hook):
+	def broken(hook, **_):
 		raise OSError("the catalogue is gone")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", broken)

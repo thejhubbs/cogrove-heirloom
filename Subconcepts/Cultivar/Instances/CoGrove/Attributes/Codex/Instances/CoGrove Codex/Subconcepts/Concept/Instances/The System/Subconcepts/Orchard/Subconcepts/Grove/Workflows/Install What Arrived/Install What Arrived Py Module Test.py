@@ -94,7 +94,7 @@ def test_the_concepts_are_run_without_installing_again(monkeypatch: pytest.Monke
 
 
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [])
 	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
 	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert result["ok"] is True
@@ -155,7 +155,7 @@ def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch
 		"Oven Arrival": SimpleNamespace(install=broken),
 		"Shelf Arrival": SimpleNamespace(install=lambda: [done]),
 	}
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": name} for name in modules])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": name} for name in modules])
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: modules[section["concept"]])
 	failed, other = install_what_arrived_py_module.install_concepts()
 	assert (failed["step"], failed["state"], failed["reason"]) == ("Oven Arrival", "failed", "the oven is cold")
@@ -171,7 +171,7 @@ def test_a_long_reason_keeps_its_start_and_its_cause(monkeypatch: pytest.MonkeyP
 	def broken() -> list[dict]:
 		raise RuntimeError(message)
 
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "Oven Arrival"}])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": "Oven Arrival"}])
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(install=broken))
 	(failed,) = install_what_arrived_py_module.install_concepts()
 	reason = failed["reason"]
@@ -196,7 +196,7 @@ def test_a_bad_step_names_its_source_and_the_other_steps_reach_the_caller(monkey
 		"Oven Arrival": SimpleNamespace(install=lambda: [bad]),
 		"Shelf Arrival": SimpleNamespace(install=lambda: [done]),
 	}
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": name} for name in modules])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{"concept": name} for name in modules])
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: modules[section["concept"]])
 	result = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
 	assert not result["ok"]
@@ -208,7 +208,7 @@ def test_a_bad_step_names_its_source_and_the_other_steps_reach_the_caller(monkey
 
 
 def test_a_failed_search_leaves_a_step_and_the_final_check_still_runs(bakery: _Grove, tmp_path: Path, monkeypatch) -> None:
-	def unavailable(hook):
+	def unavailable(hook, **_):
 		raise OSError("cannot list files")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
@@ -295,6 +295,7 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 	{},
 	{"ok": False, "steps": [], "findings": []},
 	{"ok": True, "steps": [{}], "findings": []},
+	{"ok": True, "steps": {}, "findings": []},
 	{"ok": True, "steps": [], "findings": [{}]},
 ])
 def test_an_incomplete_report_names_the_installation_to_retry(bakery: _Grove, tmp_path: Path, report: dict) -> None:

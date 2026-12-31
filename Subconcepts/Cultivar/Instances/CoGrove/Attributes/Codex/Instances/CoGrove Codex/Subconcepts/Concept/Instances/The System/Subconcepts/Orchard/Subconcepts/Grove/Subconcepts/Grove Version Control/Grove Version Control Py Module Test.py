@@ -241,19 +241,9 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 		assert not (grove / ".git/artifacts").exists()
 
 
-@pytest.mark.parametrize("refusal", ["merge", "before"])
-def test_a_refusal_never_hands_off_the_artifacts(
-	grove: Path, monkeypatch: pytest.MonkeyPatch, refusal: str
-) -> None:
-	if refusal == "merge":
-		_diverge(grove)
-		_merge_theirs(grove)
-	else:
-		run = heading_hook_py_module.run
-		required = heading_hook_py_module.Hook(
-			reference="Missing - Provides a Heading Hook - Required", respond=lambda *_: pytest.fail(), on_error="fail"
-		)
-		monkeypatch.setattr(heading_hook_py_module, "run", lambda **kwargs: run(before=[required], **kwargs))
+def test_a_refusal_never_hands_off_the_artifacts(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	_diverge(grove)
+	_merge_theirs(grove)
 	monkeypatch.setattr(artifact_history_py_module, "after_writeset", lambda *a, **kw: pytest.fail("commit to Artifact History"))
 	before = _git("rev-parse", "HEAD", root=grove)
 	_write(grove, rel=_ARTIFACT)

@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from functools import cache, cached_property, partial
 from pathlib import Path
 from types import ModuleType
-from typing import Literal
 
 import py_bootstrap
 
@@ -116,16 +115,16 @@ def records() -> list[dict]:
 	return _read.get()(py_bootstrap.GROVE_FOLDER_ROOT).records
 
 
-def _shared_promise_facets(provider: str, *, commit: str, root: Path | None) -> list[tuple[str, str, str]]:
+def _shared_promise_facets(provider: str, *, commit: str) -> list[tuple[str, str, str]]:
 	# The provider's own title and every consumer's reference name the
 	# provider. Search that commit alone, even while its files are being edited.
 	files = []
 	for path in version_control_py_module.paths_containing(
-		provider, commit=commit, root=root, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
+		provider, commit=commit, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
 	):
 		promise_facet = Path(path)
 		if promise_facet.stem == promise_facet.parent.name and not py_lib_py_module.is_artifact_path(path):
-			text = version_control_py_module.text_at(path, commit=commit, root=root)
+			text = version_control_py_module.text_at(path, commit=commit)
 			if text is None:
 				raise RuntimeError(f"Could not read {path} at {commit}")
 			files.append((promise_facet.stem, path, text))
@@ -157,14 +156,14 @@ def one_scan(
 			_read.reset(token)
 
 
-def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, root: Path | None = None) -> list[dict]:
+def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None) -> list[dict]:
 	hook = _hook_reference(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
 	files = (
 		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT).files
 		if shared_promise_facets_at is None
-		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at, root=root)
+		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at)
 	)
 	if hook not in _provided(file for file in files if file[0] == hook[0]):
 		raise ValueError(f"{heading_hook} names no `@Heading Hook` on the `@Promise Facet` of {hook[0]!r}")
@@ -207,7 +206,7 @@ def disconnected() -> list[tuple[str, int, str]]:
 
 
 # ---------------------------------------------------------------------------
-# Running
+# Asking Each Consumer
 # ---------------------------------------------------------------------------
 
 def consumer_module(section: dict) -> ModuleType:
@@ -218,8 +217,7 @@ def consumer_module(section: dict) -> ModuleType:
 @dataclass(frozen=True, kw_only=True)
 class Response:
 	reference: str
-	section: dict | None
-	status: Literal["ok", "warn", "fail"]
+	section: dict | None = None
 	value: object = None
 	error: str | None = None
 
@@ -228,88 +226,26 @@ def _message(exc: Exception) -> str:
 	return str(exc).strip() or type(exc).__name__
 
 
-@dataclass(frozen=True, kw_only=True)
-class Hook:
-	reference: str
-	respond: Callable[[dict, object], object]
-	on_error: Literal["warn", "fail"]
-	problem: Callable[[object], str | None] | None = None
-	shared_promise_facets_at: Callable[[object], str] | None = None
-	root: Path | None = None
-
-	def __post_init__(self) -> None:
-		if self.on_error not in ("warn", "fail"):
-			raise ValueError("on_error must be 'warn' or 'fail'")
-
-	@artifact_history_py_module.one_snapshot()
-	def gather(self, *, report_error: Callable[[Response], object]) -> list:
-		entries = []
-		for response in self._responses(gather=True):
-			if response.status == "ok":
-				entries.extend(response.value)
-			else:
-				entries.append(report_error(response))
-		return entries
-
-	def _responses(self, *, result: object = None, gather: bool = False) -> list[Response]:
-		try:
-			if self.shared_promise_facets_at is None:
-				sections = collect(self.reference)
-			else:
-				sections = collect(
-					self.reference, shared_promise_facets_at=self.shared_promise_facets_at(result), root=self.root
-				)
-		except Exception as exc:
-			return [Response(reference=self.reference, section=None, status=self.on_error, error=_message(exc))]
-
-		responses = []
-		for section in sections:
-			value = None
-			try:
-				value = self.respond(section, result)
-				if gather and not isinstance(value, list):
-					raise TypeError("Expected a list of entries")
-				error = self.problem(value) if self.problem is not None else None
-			except Exception as exc:
-				error = _message(exc)
-			responses.append(Response(
-				reference=self.reference, section=section, value=value,
-				status="ok" if error is None else self.on_error, error=error,
-			))
-		return responses
-
-
-@dataclass(frozen=True, kw_only=True)
-class Outcome:
-	before: list[Response]
-	result: object
-	succeeded: bool
-	after: list[Response]
-	error: str | None = None
-
-	@property
-	def ok(self) -> bool:
-		return self.succeeded and all(response.status != "fail" for response in self.after)
-
-
 @artifact_history_py_module.one_snapshot()
-def run(
+def ask(
+	heading_hook: str,
 	*,
-	before: Iterable[Hook] = (),
-	operation: Callable[[list], object],
-	succeeded: Callable[[object], bool] | None = None,
-	after: Iterable[Hook] = (),
-) -> Outcome:
-	prepared = [response for hook in before for response in hook._responses()]
-	if any(response.status == "fail" for response in prepared):
-		return Outcome(before=prepared, result=None, succeeded=False, after=[])
-
-	result = None
+	respond: Callable[[dict], object],
+	problem: Callable[[object], str | None] | None = None,
+	shared_promise_facets_at: str | None = None,
+) -> list[Response]:
 	try:
-		result = operation([response.value for response in prepared if response.status == "ok"])
-		success = succeeded is None or succeeded(result)
+		sections = collect(heading_hook, shared_promise_facets_at=shared_promise_facets_at)
 	except Exception as exc:
-		return Outcome(before=prepared, result=result, succeeded=False, after=[], error=_message(exc))
+		return [Response(reference=heading_hook, error=_message(exc))]
 
-	followed = [response for hook in after for response in hook._responses(result=result)] if success else []
-	return Outcome(before=prepared, result=result, succeeded=success, after=followed)
+	responses = []
+	for section in sections:
+		value = None
+		try:
+			value = respond(section)
+			error = problem(value) if problem is not None else None
+		except Exception as exc:
+			error = _message(exc)
+		responses.append(Response(reference=heading_hook, section=section, value=value, error=error))
+	return responses

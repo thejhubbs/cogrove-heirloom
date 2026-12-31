@@ -250,15 +250,13 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[Need]:
 			names.add(need.name)
 		return None
 
-	providers = heading_hook_py_module.Hook(
-		reference=_MANAGES, respond=lambda section, _: heading_hook_py_module.consumer_module(section).needs(source),
-		problem=unusable, on_error="fail",
+	answers = heading_hook_py_module.ask(
+		_MANAGES, respond=lambda section: heading_hook_py_module.consumer_module(section).needs(source), problem=unusable,
 	)
-	answers = heading_hook_py_module.run(before=[providers], operation=lambda _: None).before
-	found = [need for answer in answers if answer.status == "ok" for need in answer.value]
+	found = [need for answer in answers if not answer.error for need in answer.value]
 
 	def answered() -> None:
-		unreachable = [_problem(answer) for answer in answers if answer.status != "ok"]
+		unreachable = [_problem(answer) for answer in answers if answer.error]
 		if unreachable:
 			raise DependencyError(" | ".join(unreachable))
 		if not found:
@@ -386,17 +384,15 @@ def read_group[Entry](
 	if root.resolve() != py_bootstrap.GROVE_FOLDER_ROOT.resolve():
 		raise ValueError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
 
-	def respond(answer: dict, _) -> list[Entry]:
+	def respond(answer: dict) -> list[Entry]:
 		selected = group(answer, hook=hook, kinds=kinds, kind=kind)
 		return [] if selected is None else read(answer, selected)
 
-	report = heading_hook_py_module.run(
-		before=[heading_hook_py_module.Hook(reference=hook, respond=respond, on_error="fail")],
-		operation=lambda answers: answers,
-	)
-	if not report.ok:
-		raise DeclarationError([response for response in report.before if response.status == "fail"])
-	return [item for items in report.result for item in items]
+	responses = heading_hook_py_module.ask(hook, respond=respond)
+	failures = [response for response in responses if response.error]
+	if failures:
+		raise DeclarationError(failures)
+	return [item for response in responses for item in response.value]
 
 
 def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -> list[Requirement]:

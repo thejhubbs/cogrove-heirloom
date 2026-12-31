@@ -164,7 +164,7 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 		if root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT.resolve():
 			return read(root, **kwargs)
 
-		def collect(hook: str) -> list[dict]:
+		def collect(hook: str, **_) -> list[dict]:
 			name = hook.rsplit(" - ", 1)[1].rstrip("`")
 			found = []
 			for file in sorted(root.glob("*.mdai")):

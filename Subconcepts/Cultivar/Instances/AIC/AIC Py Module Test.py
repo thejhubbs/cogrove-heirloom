@@ -16,7 +16,7 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 		("Beta.mdai", "### Connectors\n\n#### Gmail\n\n#### Google Docs"),
 		("Notes.mdai", "### Connectors\n\n#### GMAIL\n\n#### Calendar"),
 	]
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
 		{"path": path, "mdai_heading": "Introduces AIC Dependencies", "answer": text}
 		for path, text in fixtures
 	])

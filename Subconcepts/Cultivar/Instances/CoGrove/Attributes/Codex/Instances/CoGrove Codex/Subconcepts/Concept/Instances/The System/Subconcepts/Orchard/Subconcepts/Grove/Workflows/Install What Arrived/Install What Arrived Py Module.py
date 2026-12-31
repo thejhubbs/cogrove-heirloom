@@ -52,7 +52,9 @@ def _short_reason(reason: str) -> str:
 # Each Participating `@Concept`
 # ---------------------------------------------------------------------------
 
-def _step_problem(steps: list) -> str | None:
+def _step_problem(steps: object) -> str | None:
+	if not isinstance(steps, list):
+		return "install() must return a list of steps"
 	for taken in steps:
 		if not isinstance(taken, dict) or not isinstance(taken.get("step"), str) or not isinstance(taken.get("command_line"), str):
 			return "install() must give each step a name and command_line"
@@ -68,20 +70,20 @@ def _step_problem(steps: list) -> str | None:
 	return None
 
 
-def install_concepts() -> list[dict]:
-	def respond(section, _):
-		return heading_hook_py_module.consumer_module(section).install()
-
-	def failed(response):
-		name = response.section["concept"] if response.section is not None else response.reference
-		return step(
-			name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error)
-		)
-
-	hook = heading_hook_py_module.Hook(
-		reference=_RUNS_WHEN_WORK_ARRIVES, respond=respond, on_error="fail", problem=_step_problem,
+def _failed(response: heading_hook_py_module.Response) -> dict:
+	name = response.section["concept"] if response.section is not None else response.reference
+	return step(
+		name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error)
 	)
-	return hook.gather(report_error=failed)
+
+
+def install_concepts() -> list[dict]:
+	responses = heading_hook_py_module.ask(
+		_RUNS_WHEN_WORK_ARRIVES,
+		respond=lambda section: heading_hook_py_module.consumer_module(section).install(),
+		problem=_step_problem,
+	)
+	return [taken for response in responses for taken in ([_failed(response)] if response.error else response.value)]
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +105,7 @@ def _concepts(root: Path) -> list[dict]:
 	if report is None:
 		return [taken]
 	steps = report.get("steps")
-	if not isinstance(steps, list) or _step_problem(steps) or report.get("ok") is not verdict(steps)["ok"]:
+	if _step_problem(steps) or report.get("ok") is not verdict(steps)["ok"]:
 		taken.update(state=FAILED, reason="the installer returned an incomplete list of steps")
 		return [taken]
 	return steps
@@ -167,7 +169,7 @@ def _usable_report(report: dict) -> bool:
 		return False
 	if not report["ok"] and not isinstance(report.get("reason"), str):
 		return False
-	if not isinstance(report.get("steps"), list) or _step_problem(report["steps"]) is not None:
+	if _step_problem(report.get("steps")):
 		return False
 	findings = report.get("findings")
 	return isinstance(findings, list) and all(

@@ -152,7 +152,7 @@ def test_the_editor_has_to_confirm_the_recommendation(tmp_path: Path, monkeypatc
 
 # The Standard of a Concept asks on its behalf, and the lines stand under the name of the Concept.
 def test_an_ignore_line_stands_under_the_concept_that_asks(monkeypatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{
 		"concept": "Book", "path": "Book Standard.mdai", "mdai_heading": "Introduces MachineAI Dependencies",
 		"answer": "### Version Control\n\n#### Ignores\n\n```\n*.draft\n```",
 	}])
@@ -161,7 +161,7 @@ def test_an_ignore_line_stands_under_the_concept_that_asks(monkeypatch) -> None:
 
 # But a private file asks, and its line would reach the shared history.
 def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
-	def answers(hook):
+	def answers(hook, **_):
 		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
 			"mdai_heading": "Introduces MachineAI Dependencies", "answer": "### Version Control\n\n#### Ignores\n\n```\n*.secret\n```"}]
 

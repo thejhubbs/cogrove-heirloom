@@ -3,7 +3,6 @@ from pathlib import Path
 
 import py_bootstrap
 
-import artifact_history_py_module
 import bring_staging_in_py_module
 import grove_version_control_py_module
 import heading_hook_py_module
@@ -51,6 +50,12 @@ def _tended_codebases(root: Path, *, warnings: list[str]) -> list[dict]:
 	return codebases
 
 
+def _lines_problem(lines: object) -> str | None:
+	if isinstance(lines, list) and all(isinstance(line, str) for line in lines):
+		return None
+	return "problems() must return a list of strings"
+
+
 def _warning(response: heading_hook_py_module.Response) -> str:
 	if response.section is None:
 		return f"Could not collect {response.reference}. {response.error}"
@@ -58,14 +63,12 @@ def _warning(response: heading_hook_py_module.Response) -> str:
 
 
 def collect_problems() -> list[str]:
-	hook = heading_hook_py_module.Hook(
-		reference=_RAISES_PROBLEMS,
-		respond=lambda section, _: heading_hook_py_module.consumer_module(section).problems(),
-		on_error="warn",
-		problem=lambda lines: None if all(isinstance(line, str) for line in lines) else "problems() must return a list of strings",
+	responses = heading_hook_py_module.ask(
+		_RAISES_PROBLEMS,
+		respond=lambda section: heading_hook_py_module.consumer_module(section).problems(),
+		problem=_lines_problem,
 	)
-	with artifact_history_py_module.one_snapshot():
-		return hook.gather(report_error=_warning)
+	return [line for response in responses for line in ([_warning(response)] if response.error else response.value)]
 
 
 def read_after_update() -> dict:

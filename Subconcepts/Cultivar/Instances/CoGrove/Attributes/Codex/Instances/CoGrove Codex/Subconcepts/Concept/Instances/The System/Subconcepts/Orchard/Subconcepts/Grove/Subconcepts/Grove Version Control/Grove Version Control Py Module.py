@@ -141,23 +141,17 @@ def commit_writeset(
 	shared = [path for path in paths if not py_lib_py_module.is_artifact_path(path)]
 	artifacts = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
 
-	def respond(section: dict, _head: object) -> dict | None:
+	def respond(section: dict) -> dict | None:
 		consumer = heading_hook_py_module.consumer_module(section)
 		return consumer.after_writeset(paths.copy(), message=message)
 
-	outcome = heading_hook_py_module.run(
-		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
-		after=[heading_hook_py_module.Hook(
-			reference=_SEPARATE_HISTORY, respond=respond, on_error="warn",
-			shared_promise_facets_at=lambda head: head,
-			problem=lambda report: report.get("error") if report is not None else None,
-		)],
+	head = version_control_py_module.commit_paths(shared, message=message)
+	responses = heading_hook_py_module.ask(
+		_SEPARATE_HISTORY, respond=respond, shared_promise_facets_at=head,
+		problem=lambda report: report.get("error") if report is not None else None,
 	)
-	if not outcome.succeeded:
-		reasons = [response.error for response in outcome.before if response.error]
-		raise RuntimeError(outcome.error or "\n".join(reasons) or "Writeset refused")
-	result = {"committed": outcome.result}
-	report = _artifact_report(artifacts, responses=outcome.after)
+	result = {"committed": head}
+	report = _artifact_report(artifacts, responses=responses)
 	if report is not None:
 		result["artifact_history"] = report
 	return result

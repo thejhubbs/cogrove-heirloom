@@ -146,7 +146,7 @@ def test_needs_cannot_replace_each_other(monkeypatch, name: str) -> None:
 	"### IDE Extensions\n\nprose instead of an entry",
 ])
 def test_a_named_group_can_be_read_beside_a_broken_one(monkeypatch, unrelated: str) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [{
 		"path": "Desk.mdai", "mdai_heading": "Introduces MachineAI Dependencies",
 		"answer": f"{unrelated}\n\n### Commands\n\n#### press",
 	}])
@@ -167,7 +167,7 @@ def test_an_unknown_group_cannot_look_like_an_empty_group() -> None:
 	"#### orphan",
 ])
 def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, problem: str) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
 		{"path": path, "mdai_heading": "Introduces MachineAI Dependencies", "answer": text}
 		for path, text in [("One.mdai", "### Commands\n\n#### binder"), ("Two.mdai", problem)]
 	])
@@ -204,7 +204,7 @@ def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
 
 
 def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
-	def unavailable(hook):
+	def unavailable(hook, **_):
 		raise RuntimeError("cannot list files")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
@@ -274,14 +274,14 @@ def test_report_guards_every_check(test_grove: Path, monkeypatch) -> None:
 
 
 def test_no_missing_hook_can_give_an_all_clear(monkeypatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [])
 	report = dependency.inspect()
 	assert not report["ok"]
 	assert any("Manages Dependencies" in item["detail"] for item in report["checks"])
 
 
 def test_failure_to_collect_is_a_finding(monkeypatch) -> None:
-	def unavailable(hook):
+	def unavailable(hook, **_):
 		raise RuntimeError("git ls-files failed")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
@@ -621,7 +621,7 @@ def test_a_failed_repair_still_returns_the_checks_after_an_update(test_grove: Pa
 # ---------------------------------------------------------------------------
 
 def _answers(monkeypatch, *, answers: list[tuple[str, str]]) -> None:
-	def give(hook):
+	def give(hook, **_):
 		return [
 			{"concept": "Notes", "path": path, "mdai_heading": "Introduces Py Dependencies", "answer": text}
 			for path, text in answers if "Introduces Py Dependencies" in hook
@@ -645,7 +645,7 @@ def _packages(name: str, *, problem: Callable[[Path], str | None] = lambda root:
 def _providers(monkeypatch, *, offering: dict) -> None:
 	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
 	monkeypatch.setattr(heading_hook_py_module, "disconnected", lambda: [])
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
 		{"concept": name, "path": f"{name}.mdai"} for name in offering
 	])
 	for name, needs in offering.items():
