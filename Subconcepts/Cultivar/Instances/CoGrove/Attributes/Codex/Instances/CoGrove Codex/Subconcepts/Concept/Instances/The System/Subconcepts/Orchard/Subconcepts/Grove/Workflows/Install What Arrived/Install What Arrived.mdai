@@ -12,7 +12,7 @@ Put what new work brought into a `@Grove` to use there, so that the `@Grove` run
 
 ## One Owner
 
-After an update, the caller knows what changed. The commit that arrived knows how to install it. `@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` run `pycli install_what_arrived_py_script` without options in the updated `@Grove`. That copy chooses the steps, their order and their arguments.
+After an update, the caller knows what changed. The commit that arrived knows how to install it. The caller runs `pycli install_what_arrived_py_script` without options in the updated `@Grove`, and that copy chooses the steps, their order and their arguments.
 
 Each `@Concept` keeps its own steps beside the work they apply to.
 

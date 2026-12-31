@@ -64,13 +64,10 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 	def fake_run_py_script(name: str, *, root: Path, args=()) -> dict:
 		seen.append((name, root))
 		assert name == "install_what_arrived_py_script" and args == ()
-		checks = [
-			{"name": "git", "status": "ok", "detail": ""},
-			{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"},
-		]
 		return {
-			"ok": True, "steps": [], "findings": checks[1:],
-			"install_dependencies": {"changed": []}, "check": {"ok": True, "checks": checks},
+			"ok": True,
+			"steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}],
+			"findings": [{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"}],
 		}
 
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", fake_run_py_script)
@@ -113,30 +110,11 @@ def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, ste
 	}
 
 	assert steps == [("install_what_arrived_py_script", work_grove)]
-	assert planted["check_a_grove"] == {
-		"ok": True,
-		"not_ok": [{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"}],
-	}
+	assert planted["steps"] == [{"step": "oven", "state": "done", "command_line": "pycli heat"}]
+	assert planted["findings"] == [{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"}]
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("status", "--porcelain", root=work_grove) == ""
 	assert _git("symbolic-ref", "--short", "HEAD", root=grove) == "dev"
-
-
-@pytest.mark.parametrize("missing", ["install_dependencies", "check"])
-def test_a_missing_installation_result_leaves_a_rerunnable_work_grove(grove: Path, steps: list, monkeypatch, missing: str) -> None:
-	arrival = plant_a_work_grove_py_module.install_what_arrived_py_module
-	install = arrival.install_in_updated_grove
-
-	def incomplete(*, root):
-		report = install(root=root)
-		del report[missing]
-		return report
-
-	with monkeypatch.context() as patch:
-		patch.setattr(arrival, "install_in_updated_grove", incomplete)
-		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted.*again finishes it"):
-			plant_a_work_grove_py_module.plant("alpha", root=grove)
-	assert plant_a_work_grove_py_module.plant("alpha", root=grove)["resumed"]
 
 
 def test_plant_from_inside_a_work_grove_plants_beside_it(grove: Path, steps: list) -> None:

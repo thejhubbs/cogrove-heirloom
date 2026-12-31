@@ -133,14 +133,9 @@ def stage_lint_grove(test_grove: Path) -> Callable[..., Path]:
 def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
 	import install_what_arrived_py_module
 
-	def installed(*, root: Path) -> dict:
-		checks = [{"name": "git", "status": "ok", "detail": "ready"}]
-		return {
-			"ok": True, "steps": [], "findings": [], "install_dependencies": {"changed": []},
-			"check": {"root": str(root), "ok": True, "checks": checks},
-		}
-
-	monkeypatch.setattr(install_what_arrived_py_module, "install_in_updated_grove", installed)
+	monkeypatch.setattr(
+		install_what_arrived_py_module, "install_in_updated_grove", lambda *, root: {"ok": True, "steps": [], "findings": []}
+	)
 
 
 @pytest.fixture
