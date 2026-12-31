@@ -1,4 +1,3 @@
-from collections.abc import Callable
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -26,8 +25,7 @@ _NAMED = 10
 _CHECK = "install_dependencies_py_script"
 
 
-def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
-	run_in_grove = run_in_grove or py_cli_py_module.run_py_script
+def sync_heirloom() -> dict:
 	elsewhere = _elsewhere()
 	if elsewhere is not None:
 		return elsewhere
@@ -76,7 +74,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
-	before = _check(run_in_grove, root=root)
+	before = _check(root)
 	changed = version_control_py_module.changed_paths(old=head, new=remote)
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
@@ -86,13 +84,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	except dependency_py_module.DependencyError as exc:
 		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
 	try:
-		return _carried(
-			base,
-			old=head,
-			changed=changed,
-			before=before,
-			run_in_grove=run_in_grove,
-		)
+		return _carried(base, old=head, changed=changed, before=before)
 	except Exception as exc:
 		raise RuntimeError(
 			f"The `@Heirloom` moved from {head} to {remote} on `{version_control_branch}`, and what followed "
@@ -199,14 +191,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 # After the Move
 # ---------------------------------------------------------------------------
 
-def _carried(
-	base: dict,
-	*,
-	old: str,
-	changed: list[str],
-	before: dict | None,
-	run_in_grove: Callable[..., dict],
-) -> dict:
+def _carried(base: dict, *, old: str, changed: list[str], before: dict | None) -> dict:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	head = version_control_py_module.current_commit()
 	report = {
@@ -221,7 +206,7 @@ def _carried(
 			old_head=old, head=head
 		),
 	}
-	arrived = install_what_arrived_py_module.install_in_updated_grove(root=root, run_in_grove=run_in_grove)
+	arrived = install_what_arrived_py_module.install_in_updated_grove(root=root)
 	report.update(
 		artifacts_wanted=arrived.get("artifacts_wanted", []),
 		steps=arrived["steps"],
@@ -256,11 +241,11 @@ def _versions(*, old: str, new: str) -> list[str]:
 	return [grove_version_control_py_module.release_tag(number) for number in sorted(passed)]
 
 
-def _check(run_in_grove: Callable[..., dict], *, root: Path) -> dict | None:
+def _check(root: Path) -> dict | None:
 	# What the folder lacks, by the `@Grove`'s own account of it. A check that
 	# cannot run answers nothing, and holds up nothing.
 	try:
-		report = run_in_grove(_CHECK, root=root, args=("--check",))
+		report = py_cli_py_module.run_py_script(_CHECK, root=root, args=("--check",))
 		return {item["name"]: item for item in dependency_py_module.findings(report)}
 	except (RuntimeError, OSError, ValueError):
 		return None

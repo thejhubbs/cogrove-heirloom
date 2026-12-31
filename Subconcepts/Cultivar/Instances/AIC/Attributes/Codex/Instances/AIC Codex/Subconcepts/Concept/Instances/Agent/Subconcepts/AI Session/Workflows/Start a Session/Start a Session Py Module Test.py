@@ -503,11 +503,12 @@ def _installed(name: str, *, root: Path, args) -> dict:
 
 
 def _install_with(monkeypatch, *, run) -> None:
-	def stood_in(name: str, **kwargs: object) -> dict:
+	def stood_in(name: str, *, root: Path, args=()) -> dict:
 		if name == "start_a_session_py_script":
 			return start_a_session_py_module.read_after_update()
-		assert name == "install_what_arrived_py_script" and kwargs["args"] == ()
-		return install_what_arrived_py_module.install_what_arrived(root=kwargs["root"], run_in_grove=run)
+		if name == "install_what_arrived_py_script" and not args:
+			return install_what_arrived_py_module.install_what_arrived(root=root)
+		return run(name, root=root, args=args)
 
 	monkeypatch.setattr(py_cli_py_module, "run_py_script", stood_in)
 

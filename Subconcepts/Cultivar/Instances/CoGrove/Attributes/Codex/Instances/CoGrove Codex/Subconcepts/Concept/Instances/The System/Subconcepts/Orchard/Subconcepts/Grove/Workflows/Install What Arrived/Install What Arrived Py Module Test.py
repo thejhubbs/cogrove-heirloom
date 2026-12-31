@@ -33,7 +33,7 @@ class _Grove:
 			_CHECK: {"ok": True, "checks": [{"name": "git", "status": "ok", "detail": "ready"}]},
 		}
 
-	def run(self, name: str, *, root: Path, args=()) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		if name == _INSTALL and args:
 			name = self.ran[-1]
@@ -43,12 +43,10 @@ class _Grove:
 
 
 @pytest.fixture
-def bakery() -> _Grove:
-	return _Grove()
-
-
-def _arrive(bakery: _Grove, *, tmp_path: Path) -> dict:
-	return install_what_arrived_py_module.install_what_arrived(root=tmp_path, run_in_grove=bakery.run)
+def bakery(monkeypatch: pytest.MonkeyPatch) -> _Grove:
+	grove = _Grove()
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", grove.run_py_script)
+	return grove
 
 
 def test_the_packages_come_before_the_steps_that_use_them(bakery: _Grove, tmp_path: Path) -> None:
@@ -56,7 +54,7 @@ def test_the_packages_come_before_the_steps_that_use_them(bakery: _Grove, tmp_pa
 	bakery.gives[_ARRIVED] = {"ok": True, "steps": [oven]}
 	warning = {"name": "launcher", "status": "warn", "detail": "cannot check"}
 	bakery.gives[_CHECK]["checks"].append(warning)
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert bakery.ran == [_INSTALL, _CONCEPTS, _CHECK]
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "oven", "check"]
@@ -67,7 +65,7 @@ def test_the_packages_come_before_the_steps_that_use_them(bakery: _Grove, tmp_pa
 def test_the_steps_can_finish_while_the_final_check_still_fails(bakery: _Grove, tmp_path: Path) -> None:
 	missing = {"name": "ide extensions", "status": "fail", "detail": "missing reader.tool"}
 	bakery.gives[_CHECK] = {"ok": False, "checks": [missing]}
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert result["ok"] and not result["check"]["ok"]
 	assert result["findings"] == [missing]
 
@@ -80,7 +78,7 @@ def test_the_steps_can_finish_while_the_final_check_still_fails(bakery: _Grove, 
 ])
 def test_losing_the_report_is_a_failed_step(bakery: _Grove, tmp_path: Path, report: dict) -> None:
 	bakery.gives[_CHECK] = report
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert not result["ok"] and result["check"] is None
 	assert result["steps"][-1]["state"] == "failed"
 	assert f"retry `pycli {_ARRIVED}`" in result["reason"]
@@ -98,14 +96,14 @@ def test_the_concepts_are_run_without_installing_again(monkeypatch: pytest.Monke
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
 	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "check"]
 
 
 def test_a_failed_install_holds_each_concept_and_is_said(bakery: _Grove, tmp_path: Path) -> None:
 	bakery.fails[_INSTALL] = "pip refused\nflour==2.0"
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert result["ok"] is False
 	assert [(step["step"], step["state"]) for step in result["steps"]] == [
 		("dependencies", "failed"), ("concepts", "held"), ("check", "done")
@@ -117,7 +115,7 @@ def test_a_failed_install_holds_each_concept_and_is_said(bakery: _Grove, tmp_pat
 # The work that arrived is too old to hold this `@Workflow`, or a step of its own broke.
 def test_a_grove_that_cannot_run_the_concepts_says_so(bakery: _Grove, tmp_path: Path) -> None:
 	bakery.fails[_ARRIVED] = "no such `@Py Script`"
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert result["ok"] is False
 	assert "no such `@Py Script`" in result["reason"]
 
@@ -215,7 +213,7 @@ def test_a_failed_search_leaves_a_step_and_the_final_check_still_runs(bakery: _G
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
 	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
-	result = _arrive(bakery, tmp_path=tmp_path)
+	result = install_what_arrived_py_module.install_what_arrived(root=tmp_path)
 	assert bakery.ran[-1] == _CHECK
 	assert not result["ok"]
 	assert result["steps"][1]["step"] == _ARRIVAL_HOOK
@@ -265,14 +263,16 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 	(test_grove / "py_entry.py").unlink()
 	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
 	seen = []
+	run_py_script = py_cli_py_module.run_py_script
 
 	def run(name, *, root, args):
 		seen.append((name, args))
-		report = py_cli_py_module.run_py_script(name, root=root, args=args)
+		report = run_py_script(name, root=root, args=args)
 		assert report["install_dependencies"]["commit"] == report["check"]["commit"] == arrived
 		return report
 
-	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"}, run_in_grove=run)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", run)
+	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"})
 	assert result["ok"], result
 	assert seen == [(_ARRIVED, ())]
 	assert result["steps"][1]["commit"] == arrived
@@ -284,7 +284,7 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 	held = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="held", reason="no flour")
 	finding = {"name": "flour", "status": "warn", "detail": "none left"}
 	bakery.gives[_ARRIVED] = {**install_what_arrived_py_module.verdict([held]), "findings": [finding]}
-	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"}, run_in_grove=bakery.run)
+	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"})
 	assert result["status"] == "unfinished" and not result["ok"]
 	assert "pycli heat" in result["reason"]
 	assert result["steps"] == [held] and result["findings"] == [finding]
@@ -299,7 +299,7 @@ def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_clean
 ])
 def test_an_incomplete_report_names_the_installation_to_retry(bakery: _Grove, tmp_path: Path, report: dict) -> None:
 	bakery.gives[_ARRIVED] = report
-	result = install_what_arrived_py_module.install_in_updated_grove(root=tmp_path, run_in_grove=bakery.run)
+	result = install_what_arrived_py_module.install_in_updated_grove(root=tmp_path)
 	assert not result["ok"] and result["findings"] == []
 	assert result["steps"][0]["state"] == "failed"
 	assert f"`pycli {_ARRIVED}`" in result["reason"] and "incomplete report" in result["reason"]
@@ -307,5 +307,5 @@ def test_an_incomplete_report_names_the_installation_to_retry(bakery: _Grove, tm
 
 def test_a_merge_that_brought_nothing_in_is_returned_as_it_is(bakery: _Grove, tmp_path: Path) -> None:
 	result = {"ok": False, "status": "conflict"}
-	assert install_what_arrived_py_module.install_after_merge(result, root=tmp_path, run_in_grove=bakery.run) is result
+	assert install_what_arrived_py_module.install_after_merge(result, root=tmp_path) is result
 	assert bakery.ran == []

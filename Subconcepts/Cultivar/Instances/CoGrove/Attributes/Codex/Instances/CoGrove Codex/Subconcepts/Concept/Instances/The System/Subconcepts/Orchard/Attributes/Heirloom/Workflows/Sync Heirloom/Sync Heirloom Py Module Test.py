@@ -12,6 +12,7 @@ import dependency_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_py_module
 import sync_heirloom_py_module
 
@@ -552,7 +553,7 @@ class _Machine:
 		self.before: list[dict] | None = []
 		self.after: list[dict] = []
 
-	def run_in_grove(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		self.ran_in.append(root)
 		if self.ran[-1] == _CHECK:
@@ -562,7 +563,7 @@ class _Machine:
 		if name == _ARRIVED and not args:
 			with pytest.MonkeyPatch.context() as patch:
 				patch.setattr(py_bootstrap, "CALL_COMMIT", _head(root))
-				return install_what_arrived_py_module.install_what_arrived(root=root, run_in_grove=self.run_in_grove)
+				return install_what_arrived_py_module.install_what_arrived(root=root)
 		for rel, text in self.writes.get(name, {}).items():
 			_write(root / rel, text=text)
 		if name == _CHECK:
@@ -592,7 +593,7 @@ class _Orchard:
 		self.machine = machine
 
 	def sync(self) -> dict:
-		return sync_heirloom_py_module.sync_heirloom(run_in_grove=self.machine.run_in_grove)
+		return sync_heirloom_py_module.sync_heirloom()
 
 	def remote_commit(self, version_control_branch: str) -> str:
 		return _head(self.official, ref=f"refs/heads/{version_control_branch}")
@@ -656,6 +657,7 @@ def orchard_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str
 
 		machine = _Machine()
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", heirloom)
+		monkeypatch.setattr(py_cli_py_module, "run_py_script", machine.run_py_script)
 		# This small `@Heirloom` holds no `@Cultivar` that manages packages, so Py and Ts answer for it.
 		monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
 			{"concept": concept, "path": f"{concept}.mdai"} for concept in ("Py", "Ts")

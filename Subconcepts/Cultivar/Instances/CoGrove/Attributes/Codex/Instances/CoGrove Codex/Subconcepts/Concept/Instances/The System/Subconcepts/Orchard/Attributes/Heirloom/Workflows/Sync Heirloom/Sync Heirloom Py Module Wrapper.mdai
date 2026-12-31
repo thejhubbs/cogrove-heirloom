@@ -18,31 +18,13 @@ import sync_heirloom_py_module
 
 `sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. An untracked file at a path the newer `@Heirloom` tracks also blocks the update. If an update is available, neither condition applies and `@Sync Heirloom - Before a Change of Packages` allows the move, `sync_heirloom` fast-forwards the `@Heirloom - Channel` through `@Version Control Merge Py Module Wrapper - fast_forward`.
 
-After the `@Heirloom - Channel` advances, `@Install What Arrived Py Module Wrapper - install_in_updated_grove` uses `run_in_grove` to start the full installation. The updated `@Heirloom` returns its steps, findings and each missing `@Artifact`. The caller compares the findings with the earlier check.
+After the `@Heirloom - Channel` advances, `@Install What Arrived Py Module Wrapper - install_in_updated_grove` starts the full installation. The updated `@Heirloom` returns its steps, findings and each missing `@Artifact`. The caller compares the findings with the earlier check.
 
 ### Use
 
 ```
-sync_heirloom(
-	run_in_grove=<run_in_grove>
-)
+sync_heirloom()
 ```
-
-### Arguments Table
-
-#### run_in_grove
-
-##### Description
-
-The `@Function` that runs a `@Py Script` of the `@Grove` in the specified folder. The call `run_in_grove(<name>, root=<folder>, args=<words>)` returns the output of the `@Py Script` as a dict or raises `RuntimeError` if the `@Py Script` fails. The default for `run_in_grove` is `@Py CLI Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
-
-##### Default
-
-None
 
 ### Returns
 

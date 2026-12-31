@@ -1,5 +1,4 @@
 import re
-from collections.abc import Callable
 from pathlib import Path
 
 import py_bootstrap
@@ -32,7 +31,6 @@ def sync_a_grove(
 	source: str | None = None,
 	open_merge: bool = False,
 	reviewed: tuple[str, str] | None = None,
-	run_in_grove: Callable[..., dict] | None = None,
 ) -> dict:
 	found = _find(folder, source=source)
 	if isinstance(found, dict):
@@ -65,7 +63,7 @@ def sync_a_grove(
 			message=f"Merge {_name(base)} at {base['commit'][:8]}{into}",
 			root=root,
 		)
-		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)
+		return install_what_arrived_py_module.install_after_merge(merged, root=root)
 
 
 def preview_sync(*, folder: Path | None = None, source: str | None = None) -> dict:
@@ -171,9 +169,7 @@ def join_histories(planted_from: str, *, folder: Path | None = None, source: str
 		}
 
 
-def conclude_sync(
-	*, folder: Path | None = None, run_in_grove: Callable[..., dict] | None = None
-) -> dict:
+def conclude_sync(*, folder: Path | None = None) -> dict:
 	root = _folder(folder)
 	base = _folder_base(root)
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
@@ -183,7 +179,7 @@ def conclude_sync(
 			base={**base, **_merging(base, root=root)},
 			root=root,
 		)
-		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)
+		return install_what_arrived_py_module.install_after_merge(merged, root=root)
 
 
 def abort_sync(*, folder: Path | None = None) -> dict:

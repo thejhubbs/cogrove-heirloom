@@ -1,5 +1,4 @@
 import json
-from collections.abc import Callable
 from pathlib import Path
 
 import py_bootstrap
@@ -99,8 +98,8 @@ def _artifacts_wanted(root: Path) -> dict:
 	return {"artifacts_wanted": [rel for rel in named if not (root / rel).is_file()]}
 
 
-def _concepts(run: Callable[..., dict], *, root: Path) -> list[dict]:
-	report, taken = _run(run, name="concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
+def _concepts(root: Path) -> list[dict]:
+	report, taken = _run("concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
 	if report is None:
 		return [taken]
 	steps = report.get("steps")
@@ -110,21 +109,20 @@ def _concepts(run: Callable[..., dict], *, root: Path) -> list[dict]:
 	return steps
 
 
-def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None) -> dict:
+def install_what_arrived(*, root: Path | None = None) -> dict:
 	# Each step runs in a process of its own: an install that rebuilds `.venv` can
 	# be rebuilding the one this process runs in, and what follows it has to read
 	# the code that arrived.
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
-	run = run_in_grove or py_cli_py_module.run_py_script
-	installed, dependencies = _run(run, name="dependencies", py_script=_INSTALL, root=root)
+	installed, dependencies = _run("dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
 		concepts = [step(
 			"concepts", command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=HELD,
 			reason="the install did not finish, and the newer code may need what it installs",
 		)]
 	else:
-		concepts = _concepts(run, root=root)
-	checked, check = _run(run, name="check", py_script=_INSTALL, root=root, args=(_CHECK_FLAG,))
+		concepts = _concepts(root)
+	checked, check = _run("check", py_script=_INSTALL, root=root, args=(_CHECK_FLAG,))
 	findings = []
 	if check["state"] == DONE:
 		try:
@@ -155,12 +153,10 @@ def verdict(steps: list[dict]) -> dict:
 	return {"ok": False, "steps": steps, "reason": f"What arrived is in and stays, and this is left, in this order: {each}"}
 
 
-def _run(
-	run: Callable[..., dict], *, name: str, py_script: str, root: Path, args: tuple[str, ...] = ()
-) -> tuple[dict | None, dict]:
+def _run(name: str, *, py_script: str, root: Path, args: tuple[str, ...] = ()) -> tuple[dict | None, dict]:
 	command_line = " ".join(["pycli", py_script, *args])
 	try:
-		payload = run(py_script, root=root, args=args)
+		payload = py_cli_py_module.run_py_script(py_script, root=root, args=args)
 	except (RuntimeError, OSError) as exc:
 		return None, step(name, command_line=command_line, state=FAILED, reason=said(exc))
 	return payload, step(name, command_line=command_line, state=DONE)
@@ -182,11 +178,8 @@ def _usable_report(report: dict) -> bool:
 
 # The earlier commit knows how to start the installation, even when the
 # commit that arrived changed its steps or the arguments they take.
-def install_in_updated_grove(
-	*, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None,
-) -> dict:
-	run = run_in_grove or py_cli_py_module.run_py_script
-	report, attempt = _run(run, name="installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
+def install_in_updated_grove(*, root: Path | None = None) -> dict:
+	report, attempt = _run("installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
 	if report is not None and _usable_report(report):
 		return report
 	if attempt["state"] == DONE:
@@ -194,11 +187,11 @@ def install_in_updated_grove(
 	return {**verdict([attempt]), "findings": []}
 
 
-def install_after_merge(result: dict, *, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None) -> dict:
+def install_after_merge(result: dict, *, root: Path | None = None) -> dict:
 	if result["status"] != "brought_in":
 		return result
 	before = set(version_control_py_module.uncommitted_paths(root=root))
-	arrived = install_in_updated_grove(root=root, run_in_grove=run_in_grove)
+	arrived = install_in_updated_grove(root=root)
 	report = {
 		**result,
 		"steps": arrived["steps"],

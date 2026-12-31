@@ -6,6 +6,7 @@ import pytest
 
 import py_bootstrap
 import orchard_py_module
+import py_cli_py_module
 import sync_a_grove_py_module
 import sync_a_grove_py_script
 import grove_version_control_py_module
@@ -286,7 +287,7 @@ def test_a_work_grove_takes_the_heirloom_in_and_the_primary_grove_stays_as_it_wa
 	arrived = orchard.land("a-new-page", files={"page.txt": "new\n"})
 	grove_head = _head(orchard.grove)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work_grove)
-	result = sync_a_grove_py_module.sync_a_grove(run_in_grove=orchard.run_in_grove)
+	result = sync_a_grove_py_module.sync_a_grove()
 	assert (result["status"], result["version_control_branch"]) == ("brought_in", "work/sync")
 	assert result["folder"] == str(work_grove)
 	assert _parents(work_grove)[1] == arrived
@@ -303,9 +304,7 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 	arrived = orchard.land("a-new-concept", files={"theirs.txt": "theirs"})
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
 	heirloom_was = _refs(orchard.heirloom)
-	result = sync_a_grove_py_module.sync_a_grove(
-		folder=orchard.grove, run_in_grove=orchard.run_in_grove
-	)
+	result = sync_a_grove_py_module.sync_a_grove(folder=orchard.grove)
 	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
 	assert result["head"] == _head(orchard.grove)
 	assert _parents(orchard.grove) == [mine, arrived]
@@ -481,9 +480,7 @@ def test_a_reviewed_sync_stops_when_either_commit_changes(
 	assert not _merge_open(orchard.grove)
 	# A new review can authorize exactly that pair.
 	preview = sync_a_grove_py_module.preview_sync()
-	result = sync_a_grove_py_module.sync_a_grove(
-		reviewed=(preview["head"], preview["commit"]), run_in_grove=orchard.run_in_grove
-	)
+	result = sync_a_grove_py_module.sync_a_grove(reviewed=(preview["head"], preview["commit"]))
 	assert result["status"] == "brought_in"
 	assert (orchard.grove / "page.txt").read_text(encoding="utf-8") == ("later" if moved == "source" else "reviewed")
 
@@ -518,9 +515,7 @@ def test_a_local_commit_during_the_source_read_stops_the_reviewed_merge(
 
 	monkeypatch.setattr(version_control_remote_py_module, "source_commit", meanwhile)
 	with pytest.raises(RuntimeError, match="open folder moved"):
-		sync_a_grove_py_module.sync_a_grove(
-			reviewed=(before, source), run_in_grove=orchard.run_in_grove
-		)
+		sync_a_grove_py_module.sync_a_grove(reviewed=(before, source))
 	assert not _merge_open(orchard.grove)
 	assert not (orchard.grove / "page.txt").exists()
 	assert (orchard.grove / "mine").read_text(encoding="utf-8") == "later"
@@ -863,7 +858,7 @@ class _Orchard:
 		self.planted_from = planted_from
 		self.arrived_in: list[Path] = []
 
-	def run_in_grove(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		assert not _merge_open(root)
 		assert name == "install_what_arrived_py_script" and args == ()
 		self.arrived_in.append(root)
@@ -874,13 +869,10 @@ class _Orchard:
 			folder=self.grove if folder is ... else folder,
 			source=source,
 			open_merge=open_merge,
-			run_in_grove=self.run_in_grove,
 		)
 
 	def conclude(self) -> dict:
-		return sync_a_grove_py_module.conclude_sync(
-			folder=self.grove, run_in_grove=self.run_in_grove
-		)
+		return sync_a_grove_py_module.conclude_sync(folder=self.grove)
 
 	# A `@Landing` that arrives in the `@Heirloom`, named for its `@Staging Changeset`, which
 	# was made on a `@Version Control Branch` of its own. `@Make a Landing` makes one in
@@ -922,6 +914,11 @@ def _orchard_root(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -> Path:
 	return root
 
 
+def _stand_in(orchard: _Orchard, *, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", orchard.run_py_script)
+	return orchard
+
+
 # An `@Orchard` whose `@Grove` was planted with its source's history.
 @pytest.fixture
 def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
@@ -929,7 +926,7 @@ def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	grove = orchard_py_module.groves_folder(root) / "Bakery"
 	_plant(grove, source=orchard_py_module.heirloom_folder(root))
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _Orchard(root=root, grove=grove, planted_from=_head(grove))
+	return _stand_in(_Orchard(root=root, grove=grove, planted_from=_head(grove)), monkeypatch=monkeypatch)
 
 
 # An `@Orchard` whose `@Grove` was planted before a plant kept its history, and in
@@ -942,4 +939,4 @@ def old_orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	_old_plant(grove, source=orchard_py_module.heirloom_folder(root), named=planted_from)
 	_commit(grove, files={"README.md": "MINE\ntwo\nthree\n"}, message="My README")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _Orchard(root=root, grove=grove, planted_from=planted_from)
+	return _stand_in(_Orchard(root=root, grove=grove, planted_from=planted_from), monkeypatch=monkeypatch)

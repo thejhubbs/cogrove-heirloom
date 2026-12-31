@@ -25,8 +25,7 @@ sync_a_grove(
 	folder=<folder>,
 	source=<source>,
 	open_merge=<open_merge>,
-	reviewed=<reviewed>,
-	run_in_grove=<run_in_grove>
+	reviewed=<reviewed>
 )
 ```
 
@@ -83,20 +82,6 @@ The `head` and `commit` from `## preview_sync`, in that order. If either has cha
 ##### Type
 
 tuple[str, str] | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-`run_in_grove(<name>, root=<folder>, args=<words>)` runs the folder's own `@Py Script` there and returns its output as a dict. If the `@Py Script` fails, `run_in_grove` raises `RuntimeError`. The default is `@Py CLI Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
@@ -257,8 +242,7 @@ Take the folder's merge lock and use `@Grove Version Control Py Module Wrapper -
 
 ```
 conclude_sync(
-	folder=<folder>,
-	run_in_grove=<run_in_grove>
+	folder=<folder>
 )
 ```
 
@@ -273,20 +257,6 @@ The same argument as in `sync_a_grove`.
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-The same argument as in `sync_a_grove`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 

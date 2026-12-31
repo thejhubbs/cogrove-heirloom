@@ -192,8 +192,7 @@ After an update, use `## install_in_updated_grove` so the commit that arrived ch
 
 ```
 install_what_arrived(
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	root=<root>
 )
 ```
 
@@ -208,20 +207,6 @@ A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is runn
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-What runs a `@Py Script` of a `@Grove` in its folder, called as `run_in_grove(<name>, root=<folder>, args=<words>)`. Defaults to `@Py CLI Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
@@ -245,8 +230,7 @@ Start `pycli install_what_arrived_py_script` without options in `root`. The upda
 
 ```
 install_in_updated_grove(
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	root=<root>
 )
 ```
 
@@ -261,20 +245,6 @@ A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is runn
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-What runs a `@Py Script` of a `@Grove` in its folder, called as `run_in_grove(<name>, root=<folder>, args=<words>)`. Defaults to `@Py CLI Py Module Wrapper - run_py_script`.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
@@ -333,8 +303,7 @@ When `status` is `brought_in`, call `## install_in_updated_grove`. Return the re
 ```
 install_after_merge(
 	<result>,
-	root=<root>,
-	run_in_grove=<run_in_grove>
+	root=<root>
 )
 ```
 
@@ -363,20 +332,6 @@ As `install_what_arrived` takes it.
 ##### Type
 
 Path | None
-
-##### Default
-
-None
-
-#### run_in_grove
-
-##### Description
-
-As `install_what_arrived` takes it.
-
-##### Type
-
-Callable[..., dict] | None
 
 ##### Default
 
